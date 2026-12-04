@@ -14,11 +14,15 @@ local Data = ns.Data
 local sessionCooldowns = {}
 
 --[[
-    Praise held back by combat: [sourceGUID] = { name, spellID }, one per player,
-    so a player who buffs you several times in a fight is thanked once. Sent by
-    ns.FlushCombatThanks when combat ends. In memory only.
+    Praise held back by combat: [sourceGUID] = { name, spellIDs, seen }, one
+    entry per player with every buff they cast in order (seen marks those
+    already listed), so a player who buffs you several times in
+    a fight is thanked once. Sent by ns.FlushCombatThanks when combat ends. In
+    memory only. holdingThanks holds praise out of combat too, while
+    Buff-Tracking catches up on a fight (ns.HoldCombatThanks).
 ]]
 local combatThanks = {}
+local holdingThanks = false
 
 --------------------------------------------------------------------------------
 -- Cooldowns
@@ -313,9 +317,23 @@ local function HandleStrangersBuff(sourceGUID, sourceName, spellID)
 		return
 	end
 
-	-- In combat the praise waits for it to end (ns.FlushCombatThanks); the notifications above don't.
-	if InCombatLockdown() then
-		combatThanks[sourceGUID] = { name = sourceName, spellID = spellID }
+	--[[
+	    In combat, or while Buff-Tracking catches up on a fight, the praise waits
+	    (ns.FlushCombatThanks); the notifications above don't. Every buff the
+	    player cast is kept, so one that wore off can't cost them the thank-you
+	    another still earns.
+	]]
+	if InCombatLockdown() or holdingThanks then
+		local entry = combatThanks[sourceGUID]
+		if not entry then
+			entry = { spellIDs = {}, seen = {} }
+			combatThanks[sourceGUID] = entry
+		end
+		entry.name = sourceName
+		if not entry.seen[spellID] then
+			entry.seen[spellID] = true
+			entry.spellIDs[#entry.spellIDs + 1] = spellID
+		end
 		return
 	end
 
@@ -325,9 +343,20 @@ end
 ns.HandleStrangersBuff = HandleStrangersBuff
 
 --[[
-    Combat has ended: send the praise it held back, under the same switches,
-    Ignored Buffs and cooldowns as any other. A buff that wore off during the
-    fight is let go. The print and the sound already went out when it landed.
+    Buff-Tracking's post-combat catch-up holds praise while it hands over the
+    fight's buffs, then flushes, so each player is thanked once however many
+    buffs they cast.
+]]
+function ns.HoldCombatThanks(hold)
+	holdingThanks = hold and true or false
+end
+
+--[[
+    Combat has ended: send the praise it held back, one per player, under the
+    same switches, Ignored Buffs and cooldowns as any other. A player is
+    thanked if any buff they cast is still on you and not ignored; one whose
+    buffs all wore off during the fight is let go. The print and the sound
+    already went out when each buff landed.
 ]]
 function ns.FlushCombatThanks()
 	if InCombatLockdown() or not next(combatThanks) then
@@ -340,8 +369,11 @@ function ns.FlushCombatThanks()
 		return
 	end
 	for sourceGUID, entry in pairs(held) do
-		if not ns.IsBuffIgnored(entry.spellID) and ns.GetBuffDuration("player", entry.spellID) then
-			TryPraise(db, sourceGUID, entry.name, ns.GetBuffLink(entry.spellID))
+		for _, spellID in ipairs(entry.spellIDs) do
+			if not ns.IsBuffIgnored(spellID) and ns.GetBuffDuration("player", spellID) then
+				TryPraise(db, sourceGUID, entry.name, ns.GetBuffLink(spellID))
+				break
+			end
 		end
 	end
 end

@@ -453,9 +453,13 @@ local function CatchUpCombatAuras()
 		return
 	end
 	catchUpPending = false
+	-- Praise is held while the fight's buffs are handed over, then sent once per player.
+	ns.HoldCombatThanks(true)
 	for _, aura in ipairs(fresh) do
 		HandleAddedAura(aura)
 	end
+	ns.HoldCombatThanks(false)
+	ns.FlushCombatThanks()
 	ns.ReadKnownAuras()
 end
 

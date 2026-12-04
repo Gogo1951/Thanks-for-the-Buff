@@ -201,8 +201,12 @@ Data.THANK_YOU_DEFAULT_ICON = 134411
     step (ns.NextStepUp), so no timer gets shorter.
 ]]
 
--- Praise Cooldown: the gap between any two praises, whoever buffed you. 0 is Off.
-Data.PRAISE_COOLDOWN_CHOICES = { 0, 1, 2, 3, 5, 10, 15, 30, 60 }
+--[[
+    Praise Cooldown: the gap between any two praises, whoever buffed you. 0 is
+    Off. It runs to 5 Minutes so the old list's 89 and 144 seconds move up, not
+    down.
+]]
+Data.PRAISE_COOLDOWN_CHOICES = { 0, 1, 2, 3, 5, 10, 15, 30, 60, 120, 300 }
 
 --[[
     Same-Player Praise Cooldown's Once per Session: each player is thanked once
