@@ -33,6 +33,8 @@ L["MESSAGE_CANT_THANK_SELF"] = "Ihr könnt Euch nicht selbst danken!"
 
 L["UNKNOWN_SPELL"] = "Unbekannter Zauber"
 L["SAMPLE_EXAMPLE"] = "Beispiel"
+-- The cooldown choice shared by Give Thanks and Wave to Friends.
+L["ONCE_PER_SESSION"] = "Einmal pro Sitzung"
 
 --------------------------------------------------------------------------------
 -- Options: Main Panel
@@ -201,7 +203,7 @@ L["IGNORED_BUFFS_ADD_RECENT_DESCRIPTION"] =
 L["IGNORED_BUFFS_RECENT_FROM"] = "%s, von %s"
 L["IGNORED_BUFFS_ADD"] = "Buff hinzufügen"
 L["IGNORED_BUFFS_ADD_DESCRIPTION"] =
-	"Gebt eine Zauber-ID ein oder fügt den Link eines Buffs per Shift-Klick in das Feld ein und drückt dann die Eingabetaste."
+	"Gebt eine Zauber-ID ein oder fügt den Link eines Buffs per Shift + Linksklick in das Feld ein und drückt dann die Eingabetaste."
 L["IGNORED_BUFFS_EMPTY"] = "Noch keine Buffs ignoriert. Fügt oben einen hinzu."
 L["IGNORED_BUFFS_REMOVE"] = "Entfernt diesen Buff von der Liste."
 L["IGNORED_BUFFS_NOT_FOUND"] = "Kein Buff für %s gefunden."
@@ -244,12 +246,24 @@ L["BUTTON_WHISPER_DESCRIPTION"] =
 	"Legt fest, was dieser Knopf Eurem Ziel zuflüstert. {name} wird zu seinem Namen. Bleibt das Feld leer, wird nichts geflüstert."
 L["BUTTON_TOKENS"] = "Platzhalter: %s wem Ihr dankt"
 
--- Return Buff
+--------------------------------------------------------------------------------
+-- Options: Return the Favor
+--------------------------------------------------------------------------------
+
 L["TAB_RETURN_BUFF"] = "Gefallen erwidern"
 L["RETURN_BUFF_DESCRIPTION"] =
 	"Revanchiert Euch. Jedes Mal, wenn Euch ein Spieler außerhalb Eurer Gruppe bufft, zielt das Makro %s auf ihn, sodass ein Tastendruck Euren Buff zurück auf ihn wirkt."
 L["RETURN_BUFF_ENABLE_DESCRIPTION"] =
 	"Erstellt ein Makro namens %s, das Euren Buff auf den letzten Spieler außerhalb Eurer Gruppe wirkt, der Euch gebufft hat, und löscht es wieder, wenn Ihr dies ausschaltet."
+L["RETURN_BUFF_FEATURE_DESCRIPTION"] =
+	"Aktiviert das Makro für Gefallen erwidern, das Euren Buff auf den letzten Spieler außerhalb Eurer Gruppe wirkt, der Euch gebufft hat."
+-- %s is the macro's name.
+L["RETURN_BUFF_MENU_DESCRIPTION"] =
+	"Ein Tastendruck auf Euer Makro %s wirkt Euren Buff auf den letzten Spieler außerhalb Eurer Gruppe, der Euch gebufft hat."
+-- %s is the player the macro casts on; %d their level.
+L["RETURN_BUFF_MENU_AIMED"] = "Zielt auf %s."
+L["RETURN_BUFF_MENU_AIMED_LEVEL"] = "Zielt auf %s (Stufe %d)."
+L["RETURN_BUFF_MENU_NOBODY"] = "Noch hat Euch niemand gebufft, daher wirkt es auf Euer Ziel."
 L["RETURN_BUFF_SPELL"] = "Zu wirkender Buff"
 L["RETURN_BUFF_SPELL_DESCRIPTION"] = "Legt fest, welchen Eurer Buffs das Makro wirkt."
 L["RETURN_BUFF_EXAMPLE"] = "%s hat Euch zuletzt gebufft, also wirkt das Makro %s auf diesen Spieler."
@@ -276,7 +290,6 @@ L["WAVE_RESTING_ENABLE"] = "Nur in der Stadt"
 L["WAVE_RESTING_ENABLE_DESCRIPTION"] = "Winkt nur, während Ihr Euch ausruht, in einer Stadt oder einem Gasthaus."
 L["WAVE_COOLDOWN"] = "Abklingzeit für denselben Spieler"
 L["WAVE_COOLDOWN_DESCRIPTION"] = "Legt fest, wie lange es dauert, bis derselbe Spieler erneut begrüßt werden kann."
-L["WAVE_COOLDOWN_ONCE_PER_SESSION"] = "Einmal pro Sitzung"
 -- %s is the default emotes' slash commands, as the client names them.
 L["WAVE_EMOTES_RESET_DEFAULTS_DESCRIPTION"] = "Setzt die Liste auf ausschließlich %s zurück."
 
@@ -370,13 +383,13 @@ L["MENU_WHISPER"] = "Danksagungs-Flüstern"
 L["MENU_PRINT"] = "Textmeldungen"
 L["MENU_SOUND"] = "Soundeffekte"
 
--- %d is how many emotes the Emotes List has ticked.
+-- %d is how many emotes the Emotes List has checked.
 L["MENU_CHECKED"] = "%d ausgewählt"
 L["MENU_CHOOSE_EMOTES"] = "Emotes auswählen"
 L["MENU_RECENT"] = "Letzte Buffs"
-L["MENU_RECENT_NOTE"] = "Klickt auf einen Buff, um ihn zu ignorieren."
+L["MENU_RECENT_HELP"] = "Klickt, um diesen Buff auf diesem Charakter zu ignorieren."
 L["MENU_RECENT_EMPTY"] = "Noch keine Buffs von anderen Spielern."
-L["MENU_IGNORED_NOTE"] = "Klickt auf einen Buff, um ihn nicht mehr zu ignorieren."
+L["MENU_IGNORED_HELP"] = "Klickt, um diesen Buff nicht mehr zu ignorieren."
 L["MENU_IGNORED_EMPTY"] = "Noch keine Buffs ignoriert."
 
 -- %s is the buff's link.

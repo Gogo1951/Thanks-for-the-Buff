@@ -333,25 +333,13 @@ local function DefineCooldownSelect()
 		values = function()
 			local values = {}
 			for _, seconds in ipairs(Data.WAVE_COOLDOWN_CHOICES) do
-				values[seconds] = seconds == 0 and L["WAVE_COOLDOWN_ONCE_PER_SESSION"] or ns.FormatDuration(seconds)
+				values[seconds] = seconds == 0 and L["ONCE_PER_SESSION"] or ns.FormatDuration(seconds)
 			end
 			return values
 		end,
+		-- A saved timer that isn't on the list shows as the next step up, never an empty box.
 		get = function()
-			local stored = Settings().cooldown
-			-- 0 is Once per Session, never the nearest neighbor of a short timer.
-			if stored == 0 then
-				return 0
-			end
-			-- The nearest listed timer, so an off-scale saved number never shows an empty box.
-			local best, bestGap = nil, nil
-			for _, choice in ipairs(Data.WAVE_COOLDOWN_CHOICES) do
-				local gap = math.abs(choice - stored)
-				if choice ~= 0 and (not bestGap or gap < bestGap) then
-					best, bestGap = choice, gap
-				end
-			end
-			return best
+			return ns.NextStepUp(Data.WAVE_COOLDOWN_CHOICES, Settings().cooldown)
 		end,
 		set = Kit.Set("profile", "wave.cooldown"),
 	}

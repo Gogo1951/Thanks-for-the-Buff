@@ -236,7 +236,7 @@ ns.GOOD_NEWS_ABILITIES = {
 How We Got the Data
 
 Last Validated
-	2026-11-26, wago.tools, WoW Forever 1.60.1.71139
+	2026-12-03, wago.tools, WoW Forever 1.60.1.71139
 
 Notes
 	- The spells and items you cast on another player that Good News can whisper them about (Features/Good-News.lua). One entry is one checkbox on the Tracked Abilities panel. Hand-picked, not queried: each is a buff, cooldown or rescue cast on one other player, where knowing who gave it is worth a whisper.
@@ -268,7 +268,7 @@ wago.tools
 	https://wago.tools/db2/ItemSparse?build=1.60.1.71139
 	https://wago.tools/db2/ItemEffect?build=1.60.1.71139
 	https://wago.tools/db2/ItemXItemEffect?build=1.60.1.71139
-	https://wago.tools/db2/Talent?build=1.60.1.70450
+	https://wago.tools/db2/Talent?build=1.60.1.71139
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Forever/foreverItemDB.lua

@@ -63,3 +63,13 @@
 - **Departs from:** DATA → Default-Settings.lua, "A macro the add-on writes starts on, never off."
 - **Instead:** Only Thank You Button 1's macro starts on; the Return Buff macro and Thank You Buttons 2 to 5 start off until the player turns each one on.
 - **Why:** These macros either need the player's own setup before they do anything or rewrite themselves on their own, so each is made only when the player asks for it.
+
+## Rejected Ideas
+
+- **Thank players who resurrect you.** Declined: not needed.
+- **Add your current target to Wave to Friends from Options.** Declined: the Options Interface covers most of the screen, so targeting someone while it's open isn't practical.
+- **List the /thankyou commands in Options**, under /Commands or on each Thank You Button. Kept as is on the UX Review wireframe.
+- **Wave Back**, waving back at a friend, guildmate or anyone who waves at you. Kept as is on the UX Review wireframe.
+- **Players Give Thanks skips**, an Ignored Players page or a Skip My Guild switch. Kept as is on the UX Review wireframe.
+- **An Example line under Wave to Friends' emote lists.** Kept as is on the UX Review wireframe.
+- **A Thank You Button section in the mini-map menu.** Declined: the menu has no Thank You Button section.

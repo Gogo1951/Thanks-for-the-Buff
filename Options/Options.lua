@@ -29,7 +29,7 @@ function ns.RegisterOptionsPanels()
 
 	Kit.RegisterPanel("WaveToFriends", ns.BuildWaveToFriendsOptions, L["TAB_WAVE_TO_FRIENDS"])
 
-	-- Good News isn't loaded on WoW Forever, so its panels aren't there to register.
+	-- Good News isn't loaded on WoW Forever or Retail, so its panels aren't there to register.
 	if ns.BuildGoodNewsOptions then
 		Kit.RegisterPanel("GoodNews", ns.BuildGoodNewsOptions, L["TAB_GOOD_NEWS"])
 		Kit.RegisterPanel(

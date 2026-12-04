@@ -32,6 +32,8 @@ L["MESSAGE_CANT_THANK_SELF"] = "자신에게는 감사할 수 없습니다!"
 
 L["UNKNOWN_SPELL"] = "알 수 없는 주문"
 L["SAMPLE_EXAMPLE"] = "예시"
+-- The cooldown choice shared by Give Thanks and Wave to Friends.
+L["ONCE_PER_SESSION"] = "접속당 한 번"
 
 --------------------------------------------------------------------------------
 -- Options: Main Panel
@@ -205,7 +207,7 @@ L["IGNORED_BUFFS_ADD_RECENT_DESCRIPTION"] =
 L["IGNORED_BUFFS_RECENT_FROM"] = "%s, 시전자: %s"
 L["IGNORED_BUFFS_ADD"] = "버프 추가"
 L["IGNORED_BUFFS_ADD_DESCRIPTION"] =
-	"주문 ID를 입력하거나 버프 링크를 Shift-클릭하여 칸에 넣은 다음 Enter 키를 누르세요."
+	"주문 ID를 입력하거나 버프 링크를 Shift + 왼쪽 클릭하여 칸에 넣은 다음 Enter 키를 누르세요."
 L["IGNORED_BUFFS_EMPTY"] = "아직 무시하는 버프가 없습니다. 위에서 추가하세요."
 L["IGNORED_BUFFS_REMOVE"] = "이 버프를 목록에서 제거합니다."
 L["IGNORED_BUFFS_NOT_FOUND"] = "%s에 해당하는 버프를 찾을 수 없습니다."
@@ -247,12 +249,24 @@ L["BUTTON_WHISPER_DESCRIPTION"] =
 	"이 버튼이 대상에게 보낼 귓속말을 설정합니다. {name}은 대상의 이름으로 바뀝니다. 비워 두면 귓속말을 보내지 않습니다."
 L["BUTTON_TOKENS"] = "토큰: %s 감사할 대상"
 
--- Return Buff
+--------------------------------------------------------------------------------
+-- Options: Return the Favor
+--------------------------------------------------------------------------------
+
 L["TAB_RETURN_BUFF"] = "은혜 갚기"
 L["RETURN_BUFF_DESCRIPTION"] =
 	"받은 호의를 돌려주세요. 파티 밖의 플레이어가 버프를 걸어 줄 때마다 %s 매크로가 그 플레이어를 대상으로 삼으므로, 한 번 누르면 내 버프를 돌려줄 수 있습니다."
 L["RETURN_BUFF_ENABLE_DESCRIPTION"] =
 	"나에게 마지막으로 버프를 걸어 준 파티 밖 플레이어에게 내 버프를 시전하는 %s 매크로를 만들고, 이 옵션을 끄면 다시 삭제합니다."
+L["RETURN_BUFF_FEATURE_DESCRIPTION"] =
+	"나에게 마지막으로 버프를 걸어 준 파티 밖 플레이어에게 내 버프를 시전하는 은혜 갚기 매크로를 켭니다."
+-- %s is the macro's name.
+L["RETURN_BUFF_MENU_DESCRIPTION"] =
+	"%s 매크로를 한 번 누르면 나에게 마지막으로 버프를 걸어 준 파티 밖 플레이어에게 내 버프를 시전합니다."
+-- %s is the player the macro casts on; %d their level.
+L["RETURN_BUFF_MENU_AIMED"] = "%s님을 대상으로 합니다."
+L["RETURN_BUFF_MENU_AIMED_LEVEL"] = "%s님(%d레벨)을 대상으로 합니다."
+L["RETURN_BUFF_MENU_NOBODY"] = "아직 버프를 걸어 준 플레이어가 없어 현재 대상에게 시전합니다."
 L["RETURN_BUFF_SPELL"] = "시전할 버프"
 L["RETURN_BUFF_SPELL_DESCRIPTION"] = "매크로가 시전할 내 버프를 설정합니다."
 L["RETURN_BUFF_EXAMPLE"] =
@@ -282,7 +296,6 @@ L["WAVE_RESTING_ENABLE"] = "마을에서만"
 L["WAVE_RESTING_ENABLE_DESCRIPTION"] = "도시나 여관에서 휴식 중일 때만 인사합니다."
 L["WAVE_COOLDOWN"] = "같은 플레이어 대기시간"
 L["WAVE_COOLDOWN_DESCRIPTION"] = "같은 플레이어에게 다시 인사하기까지의 시간을 설정합니다."
-L["WAVE_COOLDOWN_ONCE_PER_SESSION"] = "접속당 한 번"
 -- %s is the default emotes' slash commands, as the client names them.
 L["WAVE_EMOTES_RESET_DEFAULTS_DESCRIPTION"] = "목록을 %s만 선택된 상태로 되돌립니다."
 
@@ -379,13 +392,13 @@ L["MENU_WHISPER"] = "감사하기 귓속말"
 L["MENU_PRINT"] = "텍스트 알림"
 L["MENU_SOUND"] = "효과음"
 
--- %d is how many emotes the Emotes List has ticked.
+-- %d is how many emotes the Emotes List has checked.
 L["MENU_CHECKED"] = "%d개 선택됨"
 L["MENU_CHOOSE_EMOTES"] = "감정 표현 선택"
 L["MENU_RECENT"] = "최근 버프"
-L["MENU_RECENT_NOTE"] = "버프를 클릭하면 무시합니다."
+L["MENU_RECENT_HELP"] = "클릭하면 이 캐릭터에서 이 버프를 무시합니다."
 L["MENU_RECENT_EMPTY"] = "아직 다른 플레이어에게 받은 버프가 없습니다."
-L["MENU_IGNORED_NOTE"] = "버프를 클릭하면 더 이상 무시하지 않습니다."
+L["MENU_IGNORED_HELP"] = "클릭하면 이 버프를 더 이상 무시하지 않습니다."
 L["MENU_IGNORED_EMPTY"] = "아직 무시하는 버프가 없습니다."
 
 -- %s is the buff's link.

@@ -41,7 +41,8 @@ ns.DATABASE_DEFAULTS = {
 		--[[
             Praise (the outgoing whisper and emote) carries its own throttles here:
             `praiseCooldown` is the gap between any two praises whoever buffed you,
-            `cooldown` the gap between two praises of the SAME player. The overall
+            `cooldown` the gap between two praises of the SAME player, or
+            Data.ONCE_PER_SESSION to praise each player once until a reload. The overall
             one ships at 0 (off), so out of the box only the per-source limit
             applies. `praiseDelay` is only read while `praiseDelayEnabled` is set,
             and its values are the ones the dropdown offers (Data.PRAISE_DELAY_CHOICES).
@@ -68,12 +69,8 @@ ns.DATABASE_DEFAULTS = {
 			praiseDelay = 2,
 			praiseCooldown = 0,
 			cooldown = 3,
-			--[[
-			    21, not 25: the nearest step on Data.SECONDS_CHOICES. A default that
-			    is not on the scale would show up snapped anyway, so storing the
-			    snapped value keeps what is saved and what is shown identical.
-			]]
-			minBuffDuration = 21,
+			-- A step on Data.MIN_DURATION_CHOICES, so what is saved and what is shown match.
+			minBuffDuration = 30,
 			soundEnabled = false,
 			--[[
 			    Any client emote, not just the curated defaults: a token set true is

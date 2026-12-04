@@ -32,6 +32,8 @@ L["MESSAGE_CANT_THANK_SELF"] = "Você não pode agradecer a si mesmo!"
 
 L["UNKNOWN_SPELL"] = "Feitiço desconhecido"
 L["SAMPLE_EXAMPLE"] = "Exemplo"
+-- The cooldown choice shared by Give Thanks and Wave to Friends.
+L["ONCE_PER_SESSION"] = "Uma vez por sessão"
 
 --------------------------------------------------------------------------------
 -- Options: Main Panel
@@ -199,7 +201,7 @@ L["IGNORED_BUFFS_ADD_RECENT_DESCRIPTION"] =
 L["IGNORED_BUFFS_RECENT_FROM"] = "%s, de %s"
 L["IGNORED_BUFFS_ADD"] = "Adicionar buff"
 L["IGNORED_BUFFS_ADD_DESCRIPTION"] =
-	"Digite um ID de feitiço, ou clique com Shift no link de um buff para colocá-lo na caixa, e depois pressione Enter."
+	"Digite um ID de feitiço, ou use Shift + clique esquerdo no link de um buff para colocá-lo na caixa, e depois pressione Enter."
 L["IGNORED_BUFFS_EMPTY"] = "Nenhum buff ignorado ainda. Adicione um acima."
 L["IGNORED_BUFFS_REMOVE"] = "Remove este buff da lista."
 L["IGNORED_BUFFS_NOT_FOUND"] = "Nenhum buff encontrado para %s."
@@ -240,12 +242,24 @@ L["BUTTON_WHISPER_DESCRIPTION"] =
 	"Define o que este botão sussurra para o seu alvo. {name} vira o nome dele. Deixe em branco para não enviar sussurro."
 L["BUTTON_TOKENS"] = "Marcadores: %s quem você está agradecendo"
 
--- Return Buff
+--------------------------------------------------------------------------------
+-- Options: Return the Favor
+--------------------------------------------------------------------------------
+
 L["TAB_RETURN_BUFF"] = "Retribuir o favor"
 L["RETURN_BUFF_DESCRIPTION"] =
 	"Retribua o favor. Sempre que um jogador fora do seu grupo te dá um buff, a macro %s mira nele, então um toque lança seu buff de volta nele."
 L["RETURN_BUFF_ENABLE_DESCRIPTION"] =
 	"Cria uma macro chamada %s que lança seu buff no último jogador fora do seu grupo que te deu buff, e a apaga de novo quando você desativa isto."
+L["RETURN_BUFF_FEATURE_DESCRIPTION"] =
+	"Ativa a macro Retribuir o favor, que lança seu buff no último jogador fora do seu grupo que te deu buff."
+-- %s is the macro's name.
+L["RETURN_BUFF_MENU_DESCRIPTION"] =
+	"Um toque na sua macro %s lança seu buff no último jogador fora do seu grupo que te deu buff."
+-- %s is the player the macro casts on; %d their level.
+L["RETURN_BUFF_MENU_AIMED"] = "Mirando em %s."
+L["RETURN_BUFF_MENU_AIMED_LEVEL"] = "Mirando em %s (nível %d)."
+L["RETURN_BUFF_MENU_NOBODY"] = "Ninguém te deu buff ainda, então ela lança no seu alvo."
 L["RETURN_BUFF_SPELL"] = "Buff a lançar"
 L["RETURN_BUFF_SPELL_DESCRIPTION"] = "Define qual dos seus buffs a macro lança."
 L["RETURN_BUFF_EXAMPLE"] = "%s foi quem te deu buff por último, então a macro lança %s nele."
@@ -272,7 +286,6 @@ L["WAVE_RESTING_ENABLE"] = "Só na cidade"
 L["WAVE_RESTING_ENABLE_DESCRIPTION"] = "Acena somente enquanto você está descansando, em uma cidade ou estalagem."
 L["WAVE_COOLDOWN"] = "Recarga para o mesmo jogador"
 L["WAVE_COOLDOWN_DESCRIPTION"] = "Define quanto tempo leva até o mesmo jogador poder ser cumprimentado de novo."
-L["WAVE_COOLDOWN_ONCE_PER_SESSION"] = "Uma vez por sessão"
 -- %s is the default emotes' slash commands, as the client names them.
 L["WAVE_EMOTES_RESET_DEFAULTS_DESCRIPTION"] = "Volta a lista para apenas %s."
 
@@ -368,13 +381,13 @@ L["MENU_WHISPER"] = "Sussurro de agradecimento"
 L["MENU_PRINT"] = "Avisos de texto"
 L["MENU_SOUND"] = "Efeitos sonoros"
 
--- %d is how many emotes the Emotes List has ticked.
+-- %d is how many emotes the Emotes List has checked.
 L["MENU_CHECKED"] = "%d marcados"
 L["MENU_CHOOSE_EMOTES"] = "Escolher expressões"
 L["MENU_RECENT"] = "Buffs recentes"
-L["MENU_RECENT_NOTE"] = "Clique em um buff para ignorá-lo."
+L["MENU_RECENT_HELP"] = "Clique para ignorar este buff neste personagem."
 L["MENU_RECENT_EMPTY"] = "Nenhum buff de outros jogadores ainda."
-L["MENU_IGNORED_NOTE"] = "Clique em um buff para deixar de ignorá-lo."
+L["MENU_IGNORED_HELP"] = "Clique para deixar de ignorar este buff."
 L["MENU_IGNORED_EMPTY"] = "Nenhum buff ignorado ainda."
 
 -- %s is the buff's link.

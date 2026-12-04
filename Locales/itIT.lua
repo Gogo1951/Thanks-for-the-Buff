@@ -33,6 +33,8 @@ L["MESSAGE_CANT_THANK_SELF"] = "Non puoi ringraziare te stesso!"
 
 L["UNKNOWN_SPELL"] = "Incantesimo sconosciuto"
 L["SAMPLE_EXAMPLE"] = "Esempio"
+-- The cooldown choice shared by Give Thanks and Wave to Friends.
+L["ONCE_PER_SESSION"] = "Una volta per sessione"
 
 --------------------------------------------------------------------------------
 -- Options: Main Panel
@@ -201,7 +203,7 @@ L["IGNORED_BUFFS_ADD_RECENT_DESCRIPTION"] =
 L["IGNORED_BUFFS_RECENT_FROM"] = "%s, da %s"
 L["IGNORED_BUFFS_ADD"] = "Aggiungi potenziamento"
 L["IGNORED_BUFFS_ADD_DESCRIPTION"] =
-	"Digita un ID incantesimo, oppure fai Maiusc-clic sul link di un potenziamento per inserirlo nel campo, poi premi Invio."
+	"Digita un ID incantesimo, oppure fai Maiusc + clic sinistro sul link di un potenziamento per inserirlo nel campo, poi premi Invio."
 L["IGNORED_BUFFS_EMPTY"] = "Nessun potenziamento ignorato per ora. Aggiungine uno qui sopra."
 L["IGNORED_BUFFS_REMOVE"] = "Rimuove questo potenziamento dall'elenco."
 L["IGNORED_BUFFS_NOT_FOUND"] = "Nessun potenziamento trovato per %s."
@@ -243,12 +245,24 @@ L["BUTTON_WHISPER_DESCRIPTION"] =
 	"Imposta cosa sussurra questo pulsante al tuo bersaglio. {name} diventa il suo nome. Se il campo resta vuoto, non viene inviato alcun sussurro."
 L["BUTTON_TOKENS"] = "Segnaposto: %s chi stai ringraziando"
 
--- Return Buff
+--------------------------------------------------------------------------------
+-- Options: Return the Favor
+--------------------------------------------------------------------------------
+
 L["TAB_RETURN_BUFF"] = "Ricambiare il favore"
 L["RETURN_BUFF_DESCRIPTION"] =
 	"Ricambia il favore. Ogni volta che un giocatore fuori dal tuo gruppo ti potenzia, la macro %s punta su di lui, così una pressione gli rilancia il tuo potenziamento."
 L["RETURN_BUFF_ENABLE_DESCRIPTION"] =
 	"Crea una macro chiamata %s che lancia il tuo potenziamento sull'ultimo giocatore fuori dal tuo gruppo che ti ha potenziato, e la elimina quando disattivi questa opzione."
+L["RETURN_BUFF_FEATURE_DESCRIPTION"] =
+	"Attiva la macro Ricambiare il favore, che lancia il tuo potenziamento sull'ultimo giocatore fuori dal tuo gruppo che ti ha potenziato."
+-- %s is the macro's name.
+L["RETURN_BUFF_MENU_DESCRIPTION"] =
+	"Una pressione della tua macro %s lancia il tuo potenziamento sull'ultimo giocatore fuori dal tuo gruppo che ti ha potenziato."
+-- %s is the player the macro casts on; %d their level.
+L["RETURN_BUFF_MENU_AIMED"] = "Punta su %s."
+L["RETURN_BUFF_MENU_AIMED_LEVEL"] = "Punta su %s (livello %d)."
+L["RETURN_BUFF_MENU_NOBODY"] = "Nessuno ti ha ancora potenziato, quindi lancia sul tuo bersaglio."
 L["RETURN_BUFF_SPELL"] = "Potenziamento da lanciare"
 L["RETURN_BUFF_SPELL_DESCRIPTION"] = "Imposta quale dei tuoi potenziamenti lancia la macro."
 L["RETURN_BUFF_EXAMPLE"] = "%s è stato l'ultimo a potenziarti, quindi la macro gli lancia %s."
@@ -276,7 +290,6 @@ L["WAVE_RESTING_ENABLE_DESCRIPTION"] = "Saluta solo mentre riposi, in una città
 L["WAVE_COOLDOWN"] = "Recupero per lo stesso giocatore"
 L["WAVE_COOLDOWN_DESCRIPTION"] =
 	"Imposta quanto tempo deve passare prima che lo stesso giocatore possa essere salutato di nuovo."
-L["WAVE_COOLDOWN_ONCE_PER_SESSION"] = "Una volta per sessione"
 -- %s is the default emotes' slash commands, as the client names them.
 L["WAVE_EMOTES_RESET_DEFAULTS_DESCRIPTION"] = "Riporta l'elenco solo a %s."
 
@@ -369,13 +382,13 @@ L["MENU_WHISPER"] = "Sussurro di ringraziamento"
 L["MENU_PRINT"] = "Messaggi di testo"
 L["MENU_SOUND"] = "Effetti sonori"
 
--- %d is how many emotes the Emotes List has ticked.
+-- %d is how many emotes the Emotes List has checked.
 L["MENU_CHECKED"] = "%d selezionati"
 L["MENU_CHOOSE_EMOTES"] = "Scegli le emote"
 L["MENU_RECENT"] = "Potenziamenti recenti"
-L["MENU_RECENT_NOTE"] = "Fai clic su un potenziamento per ignorarlo."
+L["MENU_RECENT_HELP"] = "Fai clic per ignorare questo potenziamento su questo personaggio."
 L["MENU_RECENT_EMPTY"] = "Ancora nessun potenziamento da altri giocatori."
-L["MENU_IGNORED_NOTE"] = "Fai clic su un potenziamento per smettere di ignorarlo."
+L["MENU_IGNORED_HELP"] = "Fai clic per smettere di ignorare questo potenziamento."
 L["MENU_IGNORED_EMPTY"] = "Ancora nessun potenziamento ignorato."
 
 -- %s is the buff's link.

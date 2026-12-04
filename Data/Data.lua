@@ -41,12 +41,15 @@ ns.SPELL_LINK_COLOR = "71d5ff"
 --------------------------------------------------------------------------------
 
 --[[
-    Classes through Mists, so the table is the same on every flavor: a client
-    without Death Knights or Monks simply never looks those keys up.
+    Every class through Retail, so the table is the same on every flavor: a
+    client without Death Knights, Monks or Evokers simply never looks those
+    keys up.
 ]]
 Data.CLASS_COLORS = {
 	DEATHKNIGHT = "C41E3A",
+	DEMONHUNTER = "A330C9",
 	DRUID = "FF7C0A",
+	EVOKER = "33937F",
 	HUNTER = "AAD372",
 	MAGE = "3FC7EB",
 	MONK = "00FF98",
@@ -69,10 +72,10 @@ ns.SAMPLE_NAMES = {
 	ROGUE = "Fathom",
 	DRUID = "Aero",
 	WARRIOR = "Prima",
-	WARLOCK = "Greasy",
+	WARLOCK = "Rodlock",
 	PALADIN = "Aiek",
 	MAGE = "Portalrico",
-	SHAMAN = "Moondragon",
+	SHAMAN = "Xoya",
 }
 
 --------------------------------------------------------------------------------
@@ -190,30 +193,41 @@ Data.RETURN_BUFF_RANK_GAP = 10
 Data.THANK_YOU_DEFAULT_ICON = 134411
 
 --[[
-    Praise Delay lengths, in seconds. Doubles as the dropdown's display order; the
-    labels themselves come from the client's own duration strings at panel-build
-    time (see DefinePraiseDelaySelect in Options/Options-Give-Thanks.lua).
+    Every timer in the add-on offers a slice of one standard list of times:
+    Off, 1, 2, 3, 5, 10, 15, 30 Seconds, 1, 2, 5, 10, 15, 30 Minutes, 1 Hour.
+    Each list is in seconds and doubles as its dropdown's display order. The
+    labels come from ns.FormatDuration, in Seconds, Minutes and Hours, so 60
+    reads "1 Minute". A stored value that isn't on its list moves up to the next
+    step (ns.NextStepUp), so no timer gets shorter.
 ]]
-Data.PRAISE_DELAY_CHOICES = { 1, 2, 3, 4 }
 
 --[[
-    The seconds scale behind the cooldown and duration dropdowns.
-
-    Straight Fibonacci, and every entry is labeled in SECONDS -- 144 stays 144,
-    not "2 Minutes". Mixing units inside one list makes two adjacent options look
-    like different kinds of thing, and the reader has to convert to compare them.
-
-    The point of the curve is resolution where the choice matters: the difference
-    between 1 and 2 seconds is a real decision, the difference between 88 and 89
-    is not.
+    Praise Cooldown: the gap between any two praises, whoever buffed you. 0 is
+    Off. It runs to 5 Minutes so the old list's 89 and 144 seconds move up, not
+    down.
 ]]
-Data.SECONDS_CHOICES = { 0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144 }
+Data.PRAISE_COOLDOWN_CHOICES = { 0, 1, 2, 3, 5, 10, 15, 30, 60, 120, 300 }
 
 --[[
-    Wave to Friends' per-player cooldown, in seconds. Waves are social, not
-    reactive, so this scale runs in minutes and the dropdown words it that way
-    (ns.FormatDuration without forceSeconds). The trailing 0 is Once per
-    Session: greet each player once until the next /reload or login.
+    Same-Player Praise Cooldown's Once per Session: each player is thanked once
+    until the next /reload or login. Give Thanks uses 0 for Off, so it can't
+    borrow Wave's 0.
+]]
+Data.ONCE_PER_SESSION = -1
+
+-- Same-Player Praise Cooldown: the gap between two praises of the same player. 0 is Off; Once per Session is last.
+Data.SOURCE_COOLDOWN_CHOICES = { 0, 1, 2, 3, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, Data.ONCE_PER_SESSION }
+
+-- Minimum Buff Duration: a buff shorter than this is not reacted to. 0 is Off.
+Data.MIN_DURATION_CHOICES = { 0, 5, 10, 15, 30, 60, 120, 300 }
+
+-- Praise Delay lengths. Its switch is the Off; the menu lists Off first (Features/Minimap-Menu.lua).
+Data.PRAISE_DELAY_CHOICES = { 1, 2, 3, 5 }
+
+--[[
+    Wave to Friends' per-player cooldown. Waves are social, not reactive, so
+    its slice starts at 1 Minute. The trailing 0 is Once per Session: greet each
+    player once until the next /reload or login.
 ]]
 Data.WAVE_COOLDOWN_CHOICES = { 60, 120, 300, 600, 900, 1800, 3600, 0 }
 

@@ -277,8 +277,9 @@ function ns.GetBuffBackTargetLevel()
 	return ns.db and ns.db.char.buffBackTargetLevel or nil
 end
 
-ns.SetEventHandler("PLAYER_REGEN_ENABLED", function()
+-- Core's PLAYER_REGEN_ENABLED handler: a macro edit held back by combat goes through.
+function ns.OnBuffBackCombatEnd()
 	if pending then
 		ns.ReconcileBuffBack()
 	end
-end)
+end

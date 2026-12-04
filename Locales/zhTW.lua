@@ -32,6 +32,8 @@ L["MESSAGE_CANT_THANK_SELF"] = "你不能感謝自己！"
 
 L["UNKNOWN_SPELL"] = "未知法術"
 L["SAMPLE_EXAMPLE"] = "範例"
+-- The cooldown choice shared by Give Thanks and Wave to Friends.
+L["ONCE_PER_SESSION"] = "每次登入一次"
 
 --------------------------------------------------------------------------------
 -- Options: Main Panel
@@ -197,7 +199,7 @@ L["IGNORED_BUFFS_ADD_RECENT_DESCRIPTION"] =
 L["IGNORED_BUFFS_RECENT_FROM"] = "%s，來自 %s"
 L["IGNORED_BUFFS_ADD"] = "新增增益"
 L["IGNORED_BUFFS_ADD_DESCRIPTION"] =
-	"輸入法術 ID，或按住 Shift 點擊增益連結將其放入輸入框，然後按 Enter 鍵。"
+	"輸入法術 ID，或按 Shift + 左鍵點擊增益連結將其放入輸入框，然後按 Enter 鍵。"
 L["IGNORED_BUFFS_EMPTY"] = "尚未忽略任何增益。請在上方新增。"
 L["IGNORED_BUFFS_REMOVE"] = "從清單中移除此增益。"
 L["IGNORED_BUFFS_NOT_FOUND"] = "找不到與 %s 對應的增益。"
@@ -235,12 +237,24 @@ L["BUTTON_WHISPER_DESCRIPTION"] =
 	"設定此按鈕向你的目標發送的密語。{name} 會替換為對方的名字。留空則不發送密語。"
 L["BUTTON_TOKENS"] = "預留位置：%s 你要感謝的人"
 
--- Return Buff
+--------------------------------------------------------------------------------
+-- Options: Return the Favor
+--------------------------------------------------------------------------------
+
 L["TAB_RETURN_BUFF"] = "回報好意"
 L["RETURN_BUFF_DESCRIPTION"] =
 	"投桃報李。每當隊伍外的玩家為你施加增益時，%s 巨集就會以其為目標，按一下即可把你的增益回贈給對方。"
 L["RETURN_BUFF_ENABLE_DESCRIPTION"] =
 	"建立名為 %s 的巨集，對最後一個為你施加增益的隊伍外玩家施放你的增益；關閉此選項時會再次刪除它。"
+L["RETURN_BUFF_FEATURE_DESCRIPTION"] =
+	"開啟回報好意巨集，對最後一個為你施加增益的隊伍外玩家施放你的增益。"
+-- %s is the macro's name.
+L["RETURN_BUFF_MENU_DESCRIPTION"] =
+	"按一下你的 %s 巨集，即可對最後一個為你施加增益的隊伍外玩家施放你的增益。"
+-- %s is the player the macro casts on; %d their level.
+L["RETURN_BUFF_MENU_AIMED"] = "目前目標：%s。"
+L["RETURN_BUFF_MENU_AIMED_LEVEL"] = "目前目標：%s（%d級）。"
+L["RETURN_BUFF_MENU_NOBODY"] = "還沒有人為你施加增益，所以會對你目前的目標施放。"
 L["RETURN_BUFF_SPELL"] = "要施放的增益"
 L["RETURN_BUFF_SPELL_DESCRIPTION"] = "設定巨集施放你的哪個增益。"
 L["RETURN_BUFF_EXAMPLE"] = "最後為你施加增益的是%s，所以巨集會對其施放%s。"
@@ -265,7 +279,6 @@ L["WAVE_RESTING_ENABLE"] = "僅在城鎮中"
 L["WAVE_RESTING_ENABLE_DESCRIPTION"] = "僅在你於城鎮或旅店中休息時揮手。"
 L["WAVE_COOLDOWN"] = "同一玩家冷卻時間"
 L["WAVE_COOLDOWN_DESCRIPTION"] = "設定同一名玩家要隔多久才能再次被問候。"
-L["WAVE_COOLDOWN_ONCE_PER_SESSION"] = "每次登入一次"
 -- %s is the default emotes' slash commands, as the client names them.
 L["WAVE_EMOTES_RESET_DEFAULTS_DESCRIPTION"] = "將清單恢復為只勾選 %s。"
 
@@ -357,13 +370,13 @@ L["MENU_WHISPER"] = "致謝密語"
 L["MENU_PRINT"] = "文字提示"
 L["MENU_SOUND"] = "音效"
 
--- %d is how many emotes the Emotes List has ticked.
+-- %d is how many emotes the Emotes List has checked.
 L["MENU_CHECKED"] = "已勾選 %d 個"
 L["MENU_CHOOSE_EMOTES"] = "選擇表情"
 L["MENU_RECENT"] = "最近的增益"
-L["MENU_RECENT_NOTE"] = "點擊增益即可忽略它。"
+L["MENU_RECENT_HELP"] = "點擊即可在此角色上忽略此增益。"
 L["MENU_RECENT_EMPTY"] = "還沒有來自其他玩家的增益。"
-L["MENU_IGNORED_NOTE"] = "點擊增益即可取消忽略。"
+L["MENU_IGNORED_HELP"] = "點擊即可取消忽略此增益。"
 L["MENU_IGNORED_EMPTY"] = "還沒有忽略的增益。"
 
 -- %s is the buff's link.

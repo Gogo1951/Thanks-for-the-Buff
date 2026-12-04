@@ -154,6 +154,29 @@ local function InitializeDatabase()
 			goodNews.message = nil
 		end
 	end
+	--[[
+	    MIGRATION (remove after 2027-02-03): the timers moved from a seconds-only
+	    list to one standard list of times. A saved timer that isn't on its new
+	    list moves up to the next step, so what is stored matches what the
+	    dropdowns show. A value left at its default isn't saved, so it simply
+	    takes the new default.
+	]]
+	local timers = {
+		{ "strangers", "praiseCooldown", ns.Data.PRAISE_COOLDOWN_CHOICES },
+		{ "strangers", "cooldown", ns.Data.SOURCE_COOLDOWN_CHOICES },
+		{ "strangers", "minBuffDuration", ns.Data.MIN_DURATION_CHOICES },
+		{ "strangers", "praiseDelay", ns.Data.PRAISE_DELAY_CHOICES },
+		{ "wave", "cooldown", ns.Data.WAVE_COOLDOWN_CHOICES },
+	}
+	for _, profile in pairs(ns.db.profiles) do
+		for _, timer in ipairs(timers) do
+			local section = type(profile) == "table" and profile[timer[1]]
+			local value = type(section) == "table" and section[timer[2]]
+			if type(value) == "number" then
+				section[timer[2]] = ns.NextStepUp(timer[3], value)
+			end
+		end
+	end
 	-- Saved every login so the Ignored Buffs tree can color any character by class.
 	local _, classToken = UnitClass("player")
 	ns.db.char.classToken = classToken or false
@@ -179,19 +202,23 @@ ns.EVENT_NAMES = {
 	"LOADING_SCREEN_DISABLED",
 	-- Wave to Friends: mousing over a character.
 	"UPDATE_MOUSEOVER_UNIT",
-	-- Buff Back: a macro edit held back by combat goes through once it ends.
+	--[[
+	    Combat ending: Buff Back's macro edit held back by combat goes through,
+	    and Give Thanks sends the praise it held back (Praise, and on WoW Forever
+	    and Retail the buffs Buff-Tracking couldn't read). One handler, below.
+	]]
 	"PLAYER_REGEN_ENABLED",
 }
 
 --[[
-    Add-ons can't register WoW Forever's combat log: COMBAT_LOG_EVENT_UNFILTERED
-    there raises ADDON_ACTION_FORBIDDEN, which pcall can't catch, so Forever
-    reads buffs on you from UNIT_AURA instead.
+    Add-ons can't register the combat log on WoW Forever or Retail:
+    COMBAT_LOG_EVENT_UNFILTERED there raises ADDON_ACTION_FORBIDDEN, which
+    pcall can't catch, so both read buffs on you from UNIT_AURA instead.
 
-    Good News, which Forever leaves out, needs your own casts and your pet's:
+    Good News, which both leave out, needs your own casts and your pet's:
     SENT names who you cast at and SUCCEEDED confirms the cast went off.
 ]]
-if ns.FLAVOR == "Camelot" then
+if ns.FLAVOR == "Camelot" or ns.FLAVOR == "Mainline" then
 	table.insert(ns.EVENT_NAMES, "UNIT_AURA")
 else
 	table.insert(ns.EVENT_NAMES, "COMBAT_LOG_EVENT_UNFILTERED")
@@ -292,5 +319,19 @@ local function OnPlayerEnteringWorld()
 	end
 end
 
+-- Every feature that waits out combat, in one handler: an event has one owner.
+local function OnPlayerRegenEnabled()
+	if ns.OnBuffBackCombatEnd then
+		ns.OnBuffBackCombatEnd()
+	end
+	if ns.OnBuffTrackingCombatEnd then
+		ns.OnBuffTrackingCombatEnd()
+	end
+	if ns.FlushCombatThanks then
+		ns.FlushCombatThanks()
+	end
+end
+
 ns.SetEventHandler("PLAYER_LOGIN", OnPlayerLogin)
 ns.SetEventHandler("PLAYER_ENTERING_WORLD", OnPlayerEnteringWorld)
+ns.SetEventHandler("PLAYER_REGEN_ENABLED", OnPlayerRegenEnabled)

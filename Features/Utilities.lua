@@ -129,6 +129,33 @@ function ns.GetEmoteGroup(token)
 end
 
 --------------------------------------------------------------------------------
+-- Time Lists
+--------------------------------------------------------------------------------
+
+--[[
+    The step a timer's dropdown shows for a stored value: the value itself when
+    it is on the list (Off, and Wave's 0 for Once per Session, included), else
+    the next step up, so a value that isn't on the list never shows as a
+    shorter timer. Past the last step, the last step.
+]]
+function ns.NextStepUp(choices, value)
+	value = value or 0
+	local up, top
+	for _, choice in ipairs(choices) do
+		if choice == value then
+			return value
+		end
+		if choice > value and (not up or choice < up) then
+			up = choice
+		end
+		if not top or choice > top then
+			top = choice
+		end
+	end
+	return up or top
+end
+
+--------------------------------------------------------------------------------
 -- Secret Values
 --------------------------------------------------------------------------------
 
@@ -138,15 +165,17 @@ function ns.IsPlain(value)
 end
 
 --[[
-    On WoW Forever, unit identity and aura data go secret in combat. Ask these
-    before reading either; both are always false on the other flavors.
+    On WoW Forever and Retail, unit identity and aura data go secret in combat.
+    Ask these before reading either; both are always false on the other flavors.
 ]]
+local HAS_SECRETS = ns.FLAVOR == "Camelot" or ns.FLAVOR == "Mainline"
+
 function ns.IsUnitIdentitySecret(unit)
-	return ns.FLAVOR == "Camelot" and C_Secrets.ShouldUnitIdentityBeSecret(unit)
+	return HAS_SECRETS and C_Secrets.ShouldUnitIdentityBeSecret(unit)
 end
 
 function ns.AreAurasSecret()
-	return ns.FLAVOR == "Camelot" and C_Secrets.ShouldAurasBeSecret()
+	return HAS_SECRETS and C_Secrets.ShouldAurasBeSecret()
 end
 
 --------------------------------------------------------------------------------

@@ -12,8 +12,8 @@ local GetColor = ns.GetColor
     Tracked Abilities (Options-Good-News-Abilities.lua).
 ]]
 
--- Good News's switch, between Give Thanks and Wave to Friends. WoW Forever doesn't load this file, so it has none.
-table.insert(ns.FEATURES, 2, {
+-- Good News's switch, between Return the Favor and Wave to Friends. WoW Forever doesn't load this file, so it has none.
+table.insert(ns.FEATURES, 3, {
 	store = "profile",
 	setting = "goodNews.enabled",
 	name = "TAB_GOOD_NEWS",

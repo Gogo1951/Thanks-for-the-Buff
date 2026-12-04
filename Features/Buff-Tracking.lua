@@ -18,6 +18,18 @@ local HandleStrangersBuff = ns.HandleStrangersBuff
 local isReady = false
 local playerGUID -- cached at login; a character's GUID never changes within a session
 
+--[[
+    WoW Forever and Retail can't read auras in combat, so the helpful auras on
+    you are remembered by auraInstanceID each time they can be read. When
+    combat ends, any helpful aura not among them landed during the fight and is
+    handled then (CatchUpCombatAuras). knownAurasRead stays false until the
+    first full read, so a fight before it thanks nothing late.
+]]
+local USES_UNIT_AURA = ns.FLAVOR == "Camelot" or ns.FLAVOR == "Mainline"
+local knownAuras = {}
+local knownAurasRead = false
+local catchUpPending = false
+
 --------------------------------------------------------------------------------
 -- GUID Helpers
 --------------------------------------------------------------------------------
@@ -52,6 +64,9 @@ local function StartSafetyTimer(duration)
 	C_Timer.After(duration or Data.SAFETY_PAUSE, function()
 		if token == safetyToken then
 			isReady = true
+			if ns.ReadKnownAuras then
+				ns.ReadKnownAuras()
+			end
 		end
 	end)
 end
@@ -289,12 +304,12 @@ local function ResolveAuraCaster(aura)
 end
 
 --[[
-    Add-ons can't register WoW Forever's combat log: COMBAT_LOG_EVENT_UNFILTERED
-    there raises ADDON_ACTION_FORBIDDEN, which pcall can't catch, so buffs on
-    you are read from UNIT_AURA instead. Nothing is read while C_Secrets reports
-    auras secret or while you are in combat, so a buff that lands then is
-    skipped, never queued. Only newly added auras count; a recast of a buff you
-    already have is not seen.
+    Add-ons can't register the combat log on WoW Forever or Retail:
+    COMBAT_LOG_EVENT_UNFILTERED there raises ADDON_ACTION_FORBIDDEN, which
+    pcall can't catch, so buffs on you are read from UNIT_AURA instead. Nothing
+    is read while C_Secrets reports auras secret or while you are in combat; a
+    buff that lands then is handled once combat ends (CatchUpCombatAuras). Only
+    newly added auras count; a recast of a buff you already have is not seen.
 ]]
 local function HandleAddedAura(aura)
 	local spellID = aura.spellId
@@ -378,9 +393,83 @@ local function LogAuraUpdate(updateInfo)
 end
 
 --[[
-    Core registers UNIT_AURA on Forever only, and for the player only: it is
-    Forever's buff detection, which only ever cares about auras on you.
+    Core registers UNIT_AURA on WoW Forever and Retail only, and for the player
+    only: it is their buff detection, which only ever cares about auras on you.
 ]]
+--[[
+    Each helpful aura on you, as the AuraData the game hands back, or nothing
+    while they can't be read. Read straight from the client, so it is right
+    after a loading screen or a fight.
+]]
+local function ForEachHelpfulAura(callback)
+	if InCombatLockdown() or ns.AreAurasSecret() then
+		return false
+	end
+	for i = 1, 40 do
+		local aura = C_UnitAuras.GetBuffDataByIndex("player", i, "HELPFUL")
+		if not aura then
+			break
+		end
+		local instanceID = ns.IsPlain(aura) and aura.auraInstanceID
+		if instanceID and ns.IsPlain(instanceID) then
+			callback(aura, instanceID)
+		end
+	end
+	return true
+end
+
+-- Remember the helpful auras on you now, while they can be read.
+function ns.ReadKnownAuras()
+	if not USES_UNIT_AURA then
+		return
+	end
+	local known = {}
+	if ForEachHelpfulAura(function(_, instanceID)
+		known[instanceID] = true
+	end) then
+		knownAuras, knownAurasRead = known, true
+	end
+end
+
+--[[
+    Combat has ended: handle each helpful aura that landed during the fight,
+    the way it would have been handled had it been readable then. While auras
+    still read as secret it waits for the next UNIT_AURA that can read them.
+]]
+local function CatchUpCombatAuras()
+	if not isReady or not ns.db or not knownAurasRead then
+		catchUpPending = false
+		return
+	end
+	local fresh = {}
+	if
+		not ForEachHelpfulAura(function(aura, instanceID)
+			if not knownAuras[instanceID] then
+				fresh[#fresh + 1] = aura
+			end
+		end)
+	then
+		catchUpPending = true
+		return
+	end
+	catchUpPending = false
+	-- Praise is held while the fight's buffs are handed over, then sent once per player.
+	ns.HoldCombatThanks(true)
+	for _, aura in ipairs(fresh) do
+		HandleAddedAura(aura)
+	end
+	ns.HoldCombatThanks(false)
+	ns.FlushCombatThanks()
+	ns.ReadKnownAuras()
+end
+
+-- Core's PLAYER_REGEN_ENABLED handler calls this on every flavor; only WoW Forever and Retail need it.
+function ns.OnBuffTrackingCombatEnd()
+	if USES_UNIT_AURA then
+		CatchUpCombatAuras()
+	end
+end
+
 local function OnUnitAura(unit, updateInfo)
 	if not ns.IsPlain(unit) or unit ~= "player" then
 		return
@@ -391,17 +480,25 @@ local function OnUnitAura(unit, updateInfo)
 	if not isReady or not ns.db or InCombatLockdown() or ns.AreAurasSecret() then
 		return
 	end
+	-- The first readable update after a fight catches up on everything that landed in it, this update included.
+	if catchUpPending then
+		CatchUpCombatAuras()
+		return
+	end
 	if not updateInfo or not ns.IsPlain(updateInfo.isFullUpdate) or updateInfo.isFullUpdate then
+		ns.ReadKnownAuras()
 		return
 	end
 	local added = updateInfo.addedAuras
 	if not added or not ns.IsPlain(added) then
+		ns.ReadKnownAuras()
 		return
 	end
 
 	for _, aura in ipairs(added) do
 		HandleAddedAura(aura)
 	end
+	ns.ReadKnownAuras()
 end
 
 local function OnLoadingScreenDisabled()

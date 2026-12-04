@@ -23,8 +23,10 @@ local COLUMNS = 4
 local PIXELS_PER_WIDTH = 170 -- AceConfigDialog's pixels per width unit
 -- 24, off the spacing scale on purpose: AceGUI's own CheckBox size, fitted to the game's checkbox art.
 local CHECK_SIZE = 24
-local ROW_HEIGHT = 24
-local HEADER_HEIGHT = 24
+-- Rows and the group heading sit 32 apart, on the spacing scale; each check is centered in its taller row.
+local ROW_HEIGHT = 32
+local HEADER_HEIGHT = 32
+local CHECK_INSET = (ROW_HEIGHT - CHECK_SIZE) / 2
 local BOTTOM_PADDING = 8
 
 --[[
@@ -127,7 +129,7 @@ function methods:Refresh()
 		local column = (index - 1) % COLUMNS
 		local row = math.floor((index - 1) / COLUMNS)
 		check:ClearAllPoints()
-		check:SetPoint("TOPLEFT", column * columnPx, -(HEADER_HEIGHT + row * ROW_HEIGHT))
+		check:SetPoint("TOPLEFT", column * columnPx, -(HEADER_HEIGHT + row * ROW_HEIGHT + CHECK_INSET))
 		-- The label is part of the button, so clicking the command ticks it too.
 		check:SetHitRectInsets(0, -(columnPx - CHECK_SIZE - 8), 0, 0)
 		check.label:SetWidth(columnPx - CHECK_SIZE - 8)

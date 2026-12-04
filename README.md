@@ -10,7 +10,7 @@ Auto thank players who buff you with an emote or whisper, buff them back with on
 
 * **Every Buff Gets a Thank-You** // Strangers who buff you in passing get a friendly emote or whisper, automatically, so no kindness goes unnoticed.
 * **Your Emotes, Your Style** // Pick from every emote in the game, from a polite bow to a big cheer, and a random one goes out each time.
-* **Your Words, Their Language** // Write your own whisper with the buff and their name dropped in, and send it in English, German, French, or eight other languages.
+* **Your Words, Their Language** // Write a few whispers of your own with the buff and their name dropped in, one picked at random each time, and send them in English, German, French, or eight other languages.
 * **Never Spammy** // A wave of world buffs or a generous repeat buffer never turns your gratitude into spam.
 * **Know Who Buffed You** // Turn on a chat note or a sound to see who buffed you and with what.
 
@@ -42,7 +42,7 @@ Auto thank players who buff you with an emote or whisper, buff them back with on
 
 <img width="800" alt="README-Infographic-Good-News" src="https://github.com/user-attachments/assets/26213df0-9506-4e4d-88dc-2e7eff2f9c84" />
 
-* ⚠️ This feature does not work in Forever.
+* ⚠️ This feature does not work in Forever or Retail.
 * **No Big Buff Goes to Waste** // Cast Power Infusion, Innervate, or Blessing of Protection on someone, and they get a whisper saying so, with the time left on short buffs.
 * **Covers the Big Ones** // Soulstones, Fear Ward, Rebirth, Lay on Hands, scrolls, and more.
 * **Your Rules** // Choose which abilities send a whisper, who gets one, and what it says.
@@ -76,7 +76,7 @@ Auto thank players who buff you with an emote or whisper, buff them back with on
 |---|---|
 | Hover or Left-Click | Opens the mini-map menu |
 
-The menu switches Give Thanks, Good News, and Wave to Friends on or off, picks your emotes, and ignores a recent buff in one click, without opening the options. Right-Click the button to turn Give Thanks on or off.
+The menu switches Give Thanks, Return the Favor, Good News, and Wave to Friends on or off, picks your emotes and the buff you send back, and ignores a recent buff in one click, without opening the options. Right-Click the button to turn Give Thanks on or off.
 
 ### Good to Know
 
@@ -85,7 +85,7 @@ The menu switches Give Thanks, Good News, and Wave to Friends on or off, picks y
 
 ## Testing & Localization Status
 
-🔴 World of Warcraft // 12.1.0
+🟡 World of Warcraft // 12.1.7
 
 🟢 Mists of Pandaria Classic // 5.5.4
 

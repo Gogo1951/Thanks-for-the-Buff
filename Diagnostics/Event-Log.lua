@@ -16,12 +16,12 @@ local EVENT_LOG_MAX_ARG_LENGTH = 255
     registers one of these two as its buff detection, whose signal firings the
     buff engine writes itself, decoded, through ns:LogEventNow:
 
-    - COMBAT_LOG_EVENT_UNFILTERED, registered on every flavor but Forever: raw
+    - COMBAT_LOG_EVENT_UNFILTERED, registered on every flavor but Forever and Retail: raw
       combat-log traffic would bury the signal, so every aura landing on you is
       logged in full instead (see ns:LogAuraApplied), and every revive of
       yours, which Good News' Jumper Cables whisper waits for (see the
       ns.ClaimGoodNewsResurrect wrapper in Manifests.lua).
-    - UNIT_AURA, registered on Forever for the player only: its update table
+    - UNIT_AURA, registered on Forever and Retail for the player only: its update table
       can't be logged as text, so each added aura on you is logged with the
       gate that decided it instead (see ns:LogAuraUpdate).
 ]]

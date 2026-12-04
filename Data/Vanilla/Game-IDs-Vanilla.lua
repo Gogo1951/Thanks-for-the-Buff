@@ -82,7 +82,7 @@ ns.RETURN_BUFF_SPELLS = {
 How We Got the Data
 
 Last Validated
-	2026-11-26, wago.tools, Classic Era 1.15.9.70576
+	2026-12-03, wago.tools, Classic Era 1.15.9.70576
 
 Notes
 	- Spell IDs that feature code needs by name rather than from a list: the sample spells the options panels use for their preview messages.
