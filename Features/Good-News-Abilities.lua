@@ -10,8 +10,9 @@ local DETECT = Data.GOOD_NEWS_DETECT
 --[[
     The abilities Good News can whisper about, from
     Data/<Flavor>/Good-News-Abilities-<Flavor>.lua. Every flavor loads this
-    file, WoW Forever included: Buff Back picks its buffs from these rows even
-    where Good News itself is left out (Good-News.lua isn't in that TOC).
+    file, WoW Forever and Retail included: Buff Back picks its buffs from these
+    rows even where Good News itself is left out (Good-News.lua isn't in those
+    TOCs).
 ]]
 
 --------------------------------------------------------------------------------
@@ -29,9 +30,11 @@ local DETECT = Data.GOOD_NEWS_DETECT
     the time the panel labels a scroll with it rather than with its spell.
 
     A RESURRECT row needs the combat log to confirm the revive, so it is left out
-    on WoW Forever, where that never arrives. Its data lists none anyway.
+    on WoW Forever and Retail, where that never arrives. Their data lists none
+    anyway.
 ]]
 local castLookup, rows
+local COMBAT_LOG_CLOSED = ns.FLAVOR == "Camelot" or ns.FLAVOR == "Mainline"
 
 local function WatchedId(row, trigger)
 	if row.detect == DETECT.AURA then
@@ -51,7 +54,7 @@ local function BuildLookup()
 	local DoesSpellExist = C_Spell.DoesSpellExist
 	for _, row in ipairs(ns.GOOD_NEWS_ABILITIES or {}) do
 		RequestItem(row.labelItem)
-		local usable = not (row.detect == DETECT.RESURRECT and ns.FLAVOR == "Camelot")
+		local usable = not (row.detect == DETECT.RESURRECT and COMBAT_LOG_CLOSED)
 		local info = { row = row, watchedIds = {}, spellIds = {}, itemIds = {} }
 		for _, trigger in ipairs(usable and row.triggers or {}) do
 			local watched = WatchedId(row, trigger)

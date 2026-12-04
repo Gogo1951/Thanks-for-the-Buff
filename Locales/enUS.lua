@@ -32,6 +32,8 @@ L["MESSAGE_CANT_THANK_SELF"] = "You can't thank yourself!"
 
 L["UNKNOWN_SPELL"] = "Unknown Spell"
 L["SAMPLE_EXAMPLE"] = "Example"
+-- The cooldown choice shared by Give Thanks and Wave to Friends.
+L["ONCE_PER_SESSION"] = "Once per Session"
 
 --------------------------------------------------------------------------------
 -- Options: Main Panel
@@ -195,7 +197,8 @@ L["IGNORED_BUFFS_ADD_RECENT_DESCRIPTION"] =
 -- The first %s is the buff's icon and name, the second the player who cast it.
 L["IGNORED_BUFFS_RECENT_FROM"] = "%s, from %s"
 L["IGNORED_BUFFS_ADD"] = "Add Buff"
-L["IGNORED_BUFFS_ADD_DESCRIPTION"] = "Type a spell ID, or Shift-click a buff's link into the box, then press Enter."
+L["IGNORED_BUFFS_ADD_DESCRIPTION"] =
+	"Type a spell ID, or Shift + Left-Click a buff's link into the box, then press Enter."
 L["IGNORED_BUFFS_EMPTY"] = "No buffs ignored yet. Add one above."
 L["IGNORED_BUFFS_REMOVE"] = "Removes this buff from the list."
 L["IGNORED_BUFFS_NOT_FOUND"] = "No buff found for %s."
@@ -233,12 +236,24 @@ L["BUTTON_WHISPER_DESCRIPTION"] =
 	"Sets what this button whispers to your target. {name} becomes their name. Leave it empty to send no whisper."
 L["BUTTON_TOKENS"] = "Tokens: %s who you're thanking"
 
--- Return Buff
+--------------------------------------------------------------------------------
+-- Options: Return the Favor
+--------------------------------------------------------------------------------
+
 L["TAB_RETURN_BUFF"] = "Return the Favor"
 L["RETURN_BUFF_DESCRIPTION"] =
 	"Return the favor. Each time a player outside your group buffs you, the %s macro aims at them, so one press casts your buff back on them."
 L["RETURN_BUFF_ENABLE_DESCRIPTION"] =
 	"Creates a macro named %s that casts your buff on the last player outside your group who buffed you, and deletes it again when you turn this off."
+L["RETURN_BUFF_FEATURE_DESCRIPTION"] =
+	"Turns on the Return the Favor macro, which casts your buff on the last player outside your group who buffed you."
+-- %s is the macro's name.
+L["RETURN_BUFF_MENU_DESCRIPTION"] =
+	"One press of your %s macro casts your buff on the last player outside your group who buffed you."
+-- %s is the player the macro casts on; %d their level.
+L["RETURN_BUFF_MENU_AIMED"] = "Aimed at %s."
+L["RETURN_BUFF_MENU_AIMED_LEVEL"] = "Aimed at %s (level %d)."
+L["RETURN_BUFF_MENU_NOBODY"] = "Nobody has buffed you yet, so it casts on your target."
 L["RETURN_BUFF_SPELL"] = "Buff to Cast"
 L["RETURN_BUFF_SPELL_DESCRIPTION"] = "Sets which of your buffs the macro casts."
 L["RETURN_BUFF_EXAMPLE"] = "%s buffed you last, so the macro casts %s on them."
@@ -263,7 +278,6 @@ L["WAVE_RESTING_ENABLE"] = "Only in Town"
 L["WAVE_RESTING_ENABLE_DESCRIPTION"] = "Waves only while you are resting, in a town or an inn."
 L["WAVE_COOLDOWN"] = "Same-Player Cooldown"
 L["WAVE_COOLDOWN_DESCRIPTION"] = "Sets how long before the same player can be greeted again."
-L["WAVE_COOLDOWN_ONCE_PER_SESSION"] = "Once per Session"
 -- %s is the default emotes' slash commands, as the client names them.
 L["WAVE_EMOTES_RESET_DEFAULTS_DESCRIPTION"] = "Puts the checklist back to %s only."
 
@@ -352,13 +366,13 @@ L["MENU_WHISPER"] = "Give Thanks Whisper"
 L["MENU_PRINT"] = "Print Outs"
 L["MENU_SOUND"] = "Sound Effects"
 
--- %d is how many emotes the Emotes List has ticked.
+-- %d is how many emotes the Emotes List has checked.
 L["MENU_CHECKED"] = "%d Checked"
 L["MENU_CHOOSE_EMOTES"] = "Choose Emotes"
 L["MENU_RECENT"] = "Recent Buffs"
-L["MENU_RECENT_NOTE"] = "Click a buff to ignore it."
+L["MENU_RECENT_HELP"] = "Click to ignore this buff on this character."
 L["MENU_RECENT_EMPTY"] = "No buffs from other players yet."
-L["MENU_IGNORED_NOTE"] = "Click a buff to stop ignoring it."
+L["MENU_IGNORED_HELP"] = "Click to stop ignoring this buff."
 L["MENU_IGNORED_EMPTY"] = "No buffs ignored yet."
 
 -- %s is the buff's link.

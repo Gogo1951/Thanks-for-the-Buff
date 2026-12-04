@@ -32,6 +32,8 @@ L["MESSAGE_CANT_THANK_SELF"] = "¡No puedes agradecerte a ti mismo!"
 
 L["UNKNOWN_SPELL"] = "Hechizo desconocido"
 L["SAMPLE_EXAMPLE"] = "Ejemplo"
+-- The cooldown choice shared by Give Thanks and Wave to Friends.
+L["ONCE_PER_SESSION"] = "Una vez por sesión"
 
 --------------------------------------------------------------------------------
 -- Options: Main Panel
@@ -199,7 +201,7 @@ L["IGNORED_BUFFS_ADD_RECENT_DESCRIPTION"] =
 L["IGNORED_BUFFS_RECENT_FROM"] = "%s, de %s"
 L["IGNORED_BUFFS_ADD"] = "Agregar beneficio"
 L["IGNORED_BUFFS_ADD_DESCRIPTION"] =
-	"Escribe un ID de hechizo o haz Mayús-clic en el enlace de un beneficio para ponerlo en la casilla, y luego presiona Enter."
+	"Escribe un ID de hechizo o haz Mayús + clic izquierdo en el enlace de un beneficio para ponerlo en la casilla, y luego presiona Enter."
 L["IGNORED_BUFFS_EMPTY"] = "Todavía no hay beneficios ignorados. Agrega uno arriba."
 L["IGNORED_BUFFS_REMOVE"] = "Quita este beneficio de la lista."
 L["IGNORED_BUFFS_NOT_FOUND"] = "No se encontró ningún beneficio para %s."
@@ -239,12 +241,24 @@ L["BUTTON_WHISPER_DESCRIPTION"] =
 	"Establece lo que este botón le susurra a tu objetivo. {name} se sustituye por su nombre. Déjalo vacío para no enviar ningún susurro."
 L["BUTTON_TOKENS"] = "Comodines: %s a quien das las gracias"
 
--- Return Buff
+--------------------------------------------------------------------------------
+-- Options: Return the Favor
+--------------------------------------------------------------------------------
+
 L["TAB_RETURN_BUFF"] = "Devolver el favor"
 L["RETURN_BUFF_DESCRIPTION"] =
 	"Devuelve el favor. Cada vez que un jugador fuera de tu grupo te da un beneficio, la macro %s lo apunta, así que una pulsación le lanza tu beneficio de vuelta."
 L["RETURN_BUFF_ENABLE_DESCRIPTION"] =
 	"Crea una macro llamada %s que lanza tu beneficio al último jugador fuera de tu grupo que te lo dio, y la borra de nuevo al desactivar esto."
+L["RETURN_BUFF_FEATURE_DESCRIPTION"] =
+	"Activa la macro de Devolver el favor, que lanza tu beneficio al último jugador fuera de tu grupo que te dio uno."
+-- %s is the macro's name.
+L["RETURN_BUFF_MENU_DESCRIPTION"] =
+	"Una pulsación de tu macro %s lanza tu beneficio al último jugador fuera de tu grupo que te dio uno."
+-- %s is the player the macro casts on; %d their level.
+L["RETURN_BUFF_MENU_AIMED"] = "Apunta a %s."
+L["RETURN_BUFF_MENU_AIMED_LEVEL"] = "Apunta a %s (nivel %d)."
+L["RETURN_BUFF_MENU_NOBODY"] = "Todavía nadie te ha dado un beneficio, así que lanza sobre tu objetivo."
 L["RETURN_BUFF_SPELL"] = "Beneficio a lanzar"
 L["RETURN_BUFF_SPELL_DESCRIPTION"] = "Establece cuál de tus beneficios lanza la macro."
 L["RETURN_BUFF_EXAMPLE"] = "%s fue el último en darte un beneficio, así que la macro le lanza %s."
@@ -272,7 +286,6 @@ L["WAVE_RESTING_ENABLE_DESCRIPTION"] = "Saluda solo mientras descansas, en una c
 L["WAVE_COOLDOWN"] = "Reutilización para el mismo jugador"
 L["WAVE_COOLDOWN_DESCRIPTION"] =
 	"Establece cuánto tiempo pasa antes de que se pueda volver a saludar al mismo jugador."
-L["WAVE_COOLDOWN_ONCE_PER_SESSION"] = "Una vez por sesión"
 -- %s is the default emotes' slash commands, as the client names them.
 L["WAVE_EMOTES_RESET_DEFAULTS_DESCRIPTION"] = "Regresa la lista a solo %s."
 
@@ -366,13 +379,13 @@ L["MENU_WHISPER"] = "Susurro de agradecimiento"
 L["MENU_PRINT"] = "Avisos de texto"
 L["MENU_SOUND"] = "Efectos de sonido"
 
--- %d is how many emotes the Emotes List has ticked.
+-- %d is how many emotes the Emotes List has checked.
 L["MENU_CHECKED"] = "%d marcados"
 L["MENU_CHOOSE_EMOTES"] = "Elegir emociones"
 L["MENU_RECENT"] = "Beneficios recientes"
-L["MENU_RECENT_NOTE"] = "Haz clic en un beneficio para ignorarlo."
+L["MENU_RECENT_HELP"] = "Haz clic para ignorar este beneficio en este personaje."
 L["MENU_RECENT_EMPTY"] = "Aún no hay beneficios de otros jugadores."
-L["MENU_IGNORED_NOTE"] = "Haz clic en un beneficio para dejar de ignorarlo."
+L["MENU_IGNORED_HELP"] = "Haz clic para dejar de ignorar este beneficio."
 L["MENU_IGNORED_EMPTY"] = "Aún no hay beneficios ignorados."
 
 -- %s is the buff's link.

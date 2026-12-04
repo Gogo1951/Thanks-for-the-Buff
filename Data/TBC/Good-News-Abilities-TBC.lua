@@ -322,7 +322,7 @@ ns.GOOD_NEWS_ABILITIES = {
 How We Got the Data
 
 Last Validated
-	2026-11-26, wago.tools, TBC Anniversary 2.5.6.70577
+	2026-12-03, wago.tools, TBC Anniversary 2.5.6.70577
 
 Notes
 	- The spells and items you cast on another player that Good News can whisper them about (Features/Good-News.lua). One entry is one checkbox on the Tracked Abilities panel. Hand-picked, not queried: each is a buff, cooldown or rescue cast on one other player, where knowing who gave it is worth a whisper.
@@ -353,7 +353,7 @@ wago.tools
 	https://wago.tools/db2/Item?build=2.5.6.70577
 	https://wago.tools/db2/ItemSparse?build=2.5.6.70577
 	https://wago.tools/db2/ItemEffect?build=2.5.6.70577
-	https://wago.tools/db2/Talent?build=2.5.6.70006
+	https://wago.tools/db2/Talent?build=2.5.6.70577
 
 QuestieDB
 	None.

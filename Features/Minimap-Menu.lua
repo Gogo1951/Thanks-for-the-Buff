@@ -5,8 +5,9 @@ local Kit = ns.MenuKit
 
 --[[
     The mini-map menu, on Menu-Kit v2 (Features/Menu-Kit.lua). One block per
-    feature in BLOCKS, in ns.FEATURES order (Good News only where it loads, so
-    not on WoW Forever), each with its Toggle row and a flyout of the
+    feature in BLOCKS, in ns.FEATURES order: Give Thanks, Return the Favor (only
+    for a character with a buff to cast), Good News (only where it loads, so not
+    on WoW Forever) and Wave to Friends, each with its Toggle row and the
     settings players change mid-session, then TFTB Options. The options panel
     stays complete; the menu shows only what this character can use.
 ]]
@@ -28,14 +29,29 @@ local IGNORED_LIST_MAX = 5
 -- Button Clicks
 --------------------------------------------------------------------------------
 
+local ReturnFavorRows
+
 --[[
     Each feature's block: its flyout key and, for Give Thanks alone, the button
     click its Toggle row names, which the button runs too (Style Guide →
     MINIMAP MENU → Button Clicks: one extra click, a Right-Click). Left-Click
     has no job, so it opens and holds the menu.
+
+    Return the Favor has no flyout: its buffs are rows of its own block. Its
+    `macro` names the macro its description and Toggle tooltip are formatted
+    with, the tooltip being the panel switch's own.
 ]]
 local BLOCKS = {
 	["strangers.enabled"] = { key = "giveThanks", click = "RightButton", description = "GIVE_THANKS_DESCRIPTION" },
+	["buffBack.enabled"] = {
+		description = "RETURN_BUFF_MENU_DESCRIPTION",
+		macro = Data.BUFF_BACK_MACRO,
+		toggleName = "BUTTON_MACRO_ENABLE",
+		toggleDesc = "RETURN_BUFF_ENABLE_DESCRIPTION",
+		rows = function()
+			return ReturnFavorRows()
+		end,
+	},
 	["goodNews.enabled"] = { key = "goodNews", description = "GOOD_NEWS_DESCRIPTION" },
 	["wave.enabled"] = { key = "wave", description = "WAVE_DESCRIPTION" },
 }
@@ -81,22 +97,11 @@ local function Choices(values, sorting, current, pick)
 	return rows
 end
 
--- The listed value closest to what is stored, as the options panel's dropdowns show it.
-local function Nearest(choices, value, skip)
-	local best, bestGap
-	for _, choice in ipairs(choices) do
-		local gap = math.abs(choice - (value or 0))
-		if choice ~= skip and (not bestGap or gap < bestGap) then
-			best, bestGap = choice, gap
-		end
-	end
-	return best
-end
-
-local function SecondsValues()
+-- A timer's labels, one per step of its list (Data.lua), in Seconds, Minutes and Hours, or Once per Session.
+local function TimerValues(choices)
 	local values = {}
-	for _, seconds in ipairs(Data.SECONDS_CHOICES) do
-		values[seconds] = ns.FormatDuration(seconds, true)
+	for _, seconds in ipairs(choices) do
+		values[seconds] = seconds == Data.ONCE_PER_SESSION and L["ONCE_PER_SESSION"] or ns.FormatDuration(seconds)
 	end
 	return values
 end
@@ -118,24 +123,22 @@ end
 
 local function PraiseDelay()
 	local settings = Profile().strangers
-	return settings.praiseDelayEnabled and settings.praiseDelay or PRAISE_DELAY_OFF
+	if not settings.praiseDelayEnabled then
+		return PRAISE_DELAY_OFF
+	end
+	return ns.NextStepUp(Data.PRAISE_DELAY_CHOICES, settings.praiseDelay)
 end
 
 local function WaveCooldownValues()
 	local values = {}
 	for _, seconds in ipairs(Data.WAVE_COOLDOWN_CHOICES) do
-		values[seconds] = seconds == 0 and L["WAVE_COOLDOWN_ONCE_PER_SESSION"] or ns.FormatDuration(seconds)
+		values[seconds] = seconds == 0 and L["ONCE_PER_SESSION"] or ns.FormatDuration(seconds)
 	end
 	return values
 end
 
--- 0 is Once per Session, never the nearest neighbor of a short timer.
 local function WaveCooldown()
-	local stored = Profile().wave.cooldown
-	if stored == 0 then
-		return 0
-	end
-	return Nearest(Data.WAVE_COOLDOWN_CHOICES, stored, 0)
+	return ns.NextStepUp(Data.WAVE_COOLDOWN_CHOICES, Profile().wave.cooldown)
 end
 
 -- "|T icon|t Name" for a spell, and its tooltip.
@@ -157,6 +160,48 @@ local function SpellRow(spellId, onClick, extra)
 	return row, name
 end
 
+--[[
+    Return the Favor's rows: this character's buffs to pick from, the picked
+    one checked, then, while it's on, who the macro is aimed at (or why it
+    can't be made).
+]]
+function ReturnFavorRows()
+	local rows = {}
+	local char = ns.db.char
+	local _, sorting = ns.GetBuffBackChoices()
+	for _, spellId in ipairs(sorting) do
+		local icon = C_Spell.GetSpellTexture(spellId)
+		rows[#rows + 1] = {
+			kind = "choice",
+			left = (icon and ("|T" .. icon .. ":0|t ") or "") .. (C_Spell.GetSpellName(spellId) or tostring(spellId)),
+			selected = spellId == char.buffBackSpell,
+			onClick = function()
+				char.buffBackSpell = spellId
+				ns.ReconcileBuffBack()
+			end,
+		}
+	end
+	if not Profile().buffBack.enabled then
+		return rows
+	end
+	local note
+	if ns.IsBuffBackBlockedByMacroCap() then
+		note = L["RETURN_BUFF_MACROS_FULL"]:format(Data.MAX_GLOBAL_MACROS, Data.BUFF_BACK_MACRO)
+	else
+		local target = ns.GetBuffBackTarget()
+		local level = target and ns.GetBuffBackTargetLevel()
+		if level then
+			note = L["RETURN_BUFF_MENU_AIMED_LEVEL"]:format(Ambiguate(target, "short"), level)
+		elseif target then
+			note = L["RETURN_BUFF_MENU_AIMED"]:format(Ambiguate(target, "short"))
+		else
+			note = L["RETURN_BUFF_MENU_NOBODY"]
+		end
+	end
+	rows[#rows + 1] = { kind = "note", left = note }
+	return rows
+end
+
 local function OpenPanel(key)
 	ns:OpenOptionsPanel(key)
 end
@@ -174,7 +219,6 @@ function FLYOUTS.giveThanks()
 		return {}
 	end
 	local entries = {}
-	local seconds = SecondsValues()
 
 	entries[#entries + 1] = Kit.Section(L["GIVE_THANKS_WHISPER_HEADER"])
 	entries[#entries + 1] = Switch(
@@ -212,19 +256,28 @@ function FLYOUTS.giveThanks()
 	entries[#entries + 1] = {
 		kind = "value",
 		left = L["GIVE_THANKS_OVERALL_COOLDOWN"],
-		right = seconds[Nearest(Data.SECONDS_CHOICES, settings.praiseCooldown)],
+		right = TimerValues(Data.PRAISE_COOLDOWN_CHOICES)[ns.NextStepUp(
+			Data.PRAISE_COOLDOWN_CHOICES,
+			settings.praiseCooldown
+		)],
 		submenu = "praiseCooldown",
 	}
 	entries[#entries + 1] = {
 		kind = "value",
 		left = L["GIVE_THANKS_SOURCE_COOLDOWN"],
-		right = seconds[Nearest(Data.SECONDS_CHOICES, settings.cooldown)],
+		right = TimerValues(Data.SOURCE_COOLDOWN_CHOICES)[ns.NextStepUp(
+			Data.SOURCE_COOLDOWN_CHOICES,
+			settings.cooldown
+		)],
 		submenu = "sourceCooldown",
 	}
 	entries[#entries + 1] = {
 		kind = "value",
 		left = L["GIVE_THANKS_MIN_DURATION"],
-		right = seconds[Nearest(Data.SECONDS_CHOICES, settings.minBuffDuration)],
+		right = TimerValues(Data.MIN_DURATION_CHOICES)[ns.NextStepUp(
+			Data.MIN_DURATION_CHOICES,
+			settings.minBuffDuration
+		)],
 		submenu = "minDuration",
 	}
 	entries[#entries + 1] = {
@@ -252,7 +305,7 @@ function FLYOUTS.giveThanks()
 		end,
 	}
 
-	-- Recent Buffs: a click ignores the buff on this character.
+	-- Recent Buffs: a click ignores the buff on this character, as each buff's tooltip says.
 	entries[#entries + 1] = Kit.Section(L["MENU_RECENT"])
 	local recent = {}
 	for _, buff in ipairs(ns.GetRecentBuffs()) do
@@ -263,19 +316,18 @@ function FLYOUTS.giveThanks()
 				ns:PrintMessage(
 					L["MENU_IGNORED_PRINT"]:format(ns.GetSpellLink(spellId) or C_Spell.GetSpellName(spellId))
 				)
-			end)
+			end, { helper = L["MENU_RECENT_HELP"] })
 		end
 	end
 	if #recent == 0 then
 		entries[#entries + 1] = { kind = "note", left = L["MENU_RECENT_EMPTY"] }
 	else
-		entries[#entries + 1] = { kind = "note", left = L["MENU_RECENT_NOTE"] }
 		for _, row in ipairs(recent) do
 			entries[#entries + 1] = row
 		end
 	end
 
-	-- Ignored Buffs: this character's and All Characters', by name; a click stops ignoring it.
+	-- Ignored Buffs: this character's and All Characters', by name; a click stops ignoring it, as each tooltip says.
 	entries[#entries + 1] = Kit.Section(L["TAB_IGNORED_BUFFS"])
 	local ignored, seen = {}, {}
 	for _, scope in ipairs({ ns.db.keys.char, ns.LIST_SCOPE_GLOBAL }) do
@@ -290,7 +342,7 @@ function FLYOUTS.giveThanks()
 							ns.GetSpellLink(spellId) or C_Spell.GetSpellName(spellId) or ""
 						)
 					)
-				end, { right = Kit.REMOVE_ICON, rightOnHover = true })
+				end, { right = Kit.REMOVE_ICON, rightOnHover = true, helper = L["MENU_IGNORED_HELP"] })
 				row.sortName = name
 				ignored[#ignored + 1] = row
 			end
@@ -302,7 +354,6 @@ function FLYOUTS.giveThanks()
 	if #ignored == 0 then
 		entries[#entries + 1] = { kind = "note", left = L["MENU_IGNORED_EMPTY"] }
 	else
-		entries[#entries + 1] = { kind = "note", left = L["MENU_IGNORED_NOTE"] }
 		Kit.List(entries, ignored, IGNORED_LIST_MAX)
 	end
 
@@ -312,9 +363,9 @@ end
 function FLYOUTS.praiseCooldown()
 	local settings = Profile().strangers
 	return Choices(
-		SecondsValues(),
-		Data.SECONDS_CHOICES,
-		Nearest(Data.SECONDS_CHOICES, settings.praiseCooldown),
+		TimerValues(Data.PRAISE_COOLDOWN_CHOICES),
+		Data.PRAISE_COOLDOWN_CHOICES,
+		ns.NextStepUp(Data.PRAISE_COOLDOWN_CHOICES, settings.praiseCooldown),
 		function(value)
 			settings.praiseCooldown = value
 		end
@@ -324,9 +375,9 @@ end
 function FLYOUTS.sourceCooldown()
 	local settings = Profile().strangers
 	return Choices(
-		SecondsValues(),
-		Data.SECONDS_CHOICES,
-		Nearest(Data.SECONDS_CHOICES, settings.cooldown),
+		TimerValues(Data.SOURCE_COOLDOWN_CHOICES),
+		Data.SOURCE_COOLDOWN_CHOICES,
+		ns.NextStepUp(Data.SOURCE_COOLDOWN_CHOICES, settings.cooldown),
 		function(value)
 			settings.cooldown = value
 		end
@@ -336,9 +387,9 @@ end
 function FLYOUTS.minDuration()
 	local settings = Profile().strangers
 	return Choices(
-		SecondsValues(),
-		Data.SECONDS_CHOICES,
-		Nearest(Data.SECONDS_CHOICES, settings.minBuffDuration),
+		TimerValues(Data.MIN_DURATION_CHOICES),
+		Data.MIN_DURATION_CHOICES,
+		ns.NextStepUp(Data.MIN_DURATION_CHOICES, settings.minBuffDuration),
 		function(value)
 			settings.minBuffDuration = value
 		end
@@ -517,22 +568,30 @@ local function BuildMainEntries()
 
 	for _, feature in ipairs(ns.FEATURES) do
 		local block = BLOCKS[feature.setting]
-		if block then
+		-- A feature this character can't use (gate) has no block.
+		if block and (not feature.gate or feature.gate()) then
 			local node, field = Resolve(feature)
 			local on = node[field] and true or false
 			local state, stateColor = Kit.OnOff(on)
+			local macro = block.macro
 			Kit.FeatureBlock(entries, {
 				key = block.key,
 				title = L[feature.name],
 				state = state,
 				stateColor = stateColor,
-				description = L[block.description],
+				description = macro and L[block.description]:format(macro) or L[block.description],
+				rows = block.rows and block.rows(),
 				toggle = {
-					name = L[feature.caption],
-					desc = L[feature.desc],
+					name = macro and L[block.toggleName]:format(macro) or L[feature.caption],
+					desc = macro and L[block.toggleDesc]:format(macro) or L[feature.desc],
 					click = block.click,
+					-- A feature with apply (its side effects) flips through it, as its Options switch does.
 					flip = function()
-						node[field] = not node[field]
+						if feature.apply then
+							feature.apply(not node[field])
+						else
+							node[field] = not node[field]
+						end
 					end,
 				},
 			})

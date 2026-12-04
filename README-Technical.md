@@ -20,14 +20,15 @@ Thanks-for-the-Buff/
 ├── .gitattributes                           Shared from Common-Core
 ├── .gitignore                               Shared from Common-Core
 ├── .luacheckrc                              Lint config; a new global API goes in read_globals
-├── .pkgmeta                                 Externals, package-as TFTB, ignore list (drops Data/Wrath, Data/Mainline)
+├── .pkgmeta                                 Externals, package-as TFTB, ignore list (drops Data/Wrath)
 ├── TFTB_Vanilla.toc                         Classic Era, Season of Discovery included
 ├── TFTB_TBC.toc                             TBC Anniversary
 ├── TFTB_Camelot.toc                         WoW Forever; leaves out Good-News.lua and both Good News panels
 ├── TFTB_Mists.toc                           MoP Classic, the master list's Extra TOC
+├── TFTB_Mainline.toc                        Retail; leaves out Good News as WoW Forever does
 ├── Data/
 │   ├── Flavor.lua                           ns.FLAVOR from the TOC's X-Flavor, ns.EXPANSION, ns.IS_DISCOVERY, ns.DATA_FOLDER
-│   ├── Data.lua                             Locale init, palette, registry, constants, Good News enums, Thank You rows, Return Buff macro, curated emotes, links
+│   ├── Data.lua                             Locale init, palette, registry, constants, timer lists, Good News enums, Thank You rows, Return Buff macro, curated emotes, links
 │   ├── Message-Languages.lua                Send Messages In: each language's name and default whispers, loaded in every client
 │   ├── Default-Settings.lua                 AceDB defaults; generates Thank You buttons 2 and up
 │   ├── Vanilla/                             Classic Era; each file returns early on Season of Discovery
@@ -39,17 +40,17 @@ Thanks-for-the-Buff/
 │   ├── Camelot/                             Lists no RESURRECT row
 │   ├── Mists/
 │   ├── Wrath/                               Forward-prep, no TOC; empty icon list
-│   └── Mainline/                            Forward-prep, no TOC; empty icon list
+│   └── Mainline/                            Lists no RESURRECT row
 ├── Diagnostics/                             Diagnostic Tools framework; Manifests.lua is TFTB's part
 ├── Features/
-│   ├── Core.lua                             Version, AceDB init, prune, migrations, ApplyProfile, ns.EVENT_NAMES, dispatcher, login
-│   ├── Utilities.lua                        Colors, client emote catalog, secret checks, emote blockers, mouse focus, macro caps, TrimToBytes, spell links, auras, GUID to unit
+│   ├── Core.lua                             Version, AceDB init, prune, migrations, ApplyProfile, ns.EVENT_NAMES, dispatcher, login, combat-end handler
+│   ├── Utilities.lua                        Colors, client emote catalog, timer steps, secret checks, emote blockers, mouse focus, macro caps, TrimToBytes, spell links, auras, GUID to unit
 │   ├── Announcements.lua                    Prints, signed-off whispers, Good News whisper and its send queue, emotes, duration strings
 │   ├── Ignored-Buffs.lua                    Ignored Buffs storage by scope, character keys, current and recent buff IDs
-│   ├── Praise.lua                           Praise cooldowns, emote target, whisper pick, the reaction to a stranger's buff
-│   ├── Buff-Tracking.lua                    Detects a stranger's buff: combat log, or UNIT_AURA on WoW Forever; hands revives to Good News
+│   ├── Praise.lua                           Praise cooldowns, emote target, whisper pick, the reaction to a stranger's buff, praise held through combat
+│   ├── Buff-Tracking.lua                    Detects a stranger's buff: combat log, or UNIT_AURA on WoW Forever and Retail with a catch-up after combat; hands revives to Good News
 │   ├── Good-News-Abilities.lua              Good News' ability lookup and row labels; every flavor loads it
-│   ├── Good-News.lua                        Good News: recipient, pending casts, whisper; not on WoW Forever
+│   ├── Good-News.lua                        Good News: recipient, pending casts, whisper; not on WoW Forever or Retail
 │   ├── Thank-You-Button.lua                 The /thankyou commands' bodies and their macros
 │   ├── Buff-Back.lua                        Return Buff: buffs on offer, rank by level, its macro
 │   ├── Wave-To-Friends.lua                  Mouseover greeting: Custom List, Friends, Guilds, wave cooldowns
@@ -92,7 +93,7 @@ Thanks-for-the-Buff/
 
 ## Architecture
 
-Five features. **Give Thanks** reacts when a friendly player outside your group buffs you. **Return Buff** keeps a macro aimed at that player with one of your own buffs; its options panel, Return the Favor, has its own line above Wave to Friends and runs off its own switch. **Good News** whispers a player what you just cast on them, everywhere but WoW Forever. **Thank You Button** is up to `#Data.THANK_YOU_BUTTONS` slash commands, each with an optional macro, that emote at and whisper your target. **Wave to Friends** emotes at a friend, guildmate or listed name when you mouse over them in the world. A mini-map button opens a menu of Give Thanks', Good News' (where loaded) and Wave to Friends' settings. No key binding.
+Five features. **Give Thanks** reacts when a friendly player outside your group buffs you. **Return Buff** keeps a macro aimed at that player with one of your own buffs; its options panel, Return the Favor, has its own line above Wave to Friends and runs off its own switch. **Good News** whispers a player what you just cast on them, everywhere but WoW Forever and Retail. **Thank You Button** is up to `#Data.THANK_YOU_BUTTONS` slash commands, each with an optional macro, that emote at and whisper your target. **Wave to Friends** emotes at a friend, guildmate or listed name when you mouse over them in the world. A mini-map button opens a menu of Give Thanks', Good News' (where loaded) and Wave to Friends' settings. No key binding.
 
 ### Event Loop
 
@@ -104,28 +105,29 @@ Five features. **Give Thanks** reacts when a friendly player outside your group 
 | `PLAYER_ENTERING_WORLD` | `OnPlayerEnteringWorld` (Core) | Welcome, once per session (`welcomeMessageShown`) |
 | `LOADING_SCREEN_DISABLED` | `OnLoadingScreenDisabled` (Buff-Tracking) | Re-arms the safety pause |
 | `UPDATE_MOUSEOVER_UNIT` | `OnUpdateMouseoverUnit` (Wave-To-Friends) | Wave to Friends; registered on every flavor, returns at once while the feature is off |
-| `PLAYER_REGEN_ENABLED` | anonymous (Buff-Back) | Replays a Return Buff macro edit that combat held back |
-| `COMBAT_LOG_EVENT_UNFILTERED` | `OnCombatLogEventUnfiltered` (Buff-Tracking) | Buff detection, every flavor but WoW Forever; your `SPELL_RESURRECT` goes to `ns.ClaimGoodNewsResurrect` |
-| `UNIT_AURA` | `OnUnitAura` (Buff-Tracking) | Buff detection on WoW Forever only, `player` only |
-| `UNIT_SPELLCAST_SENT` | `OnUnitSpellcastSent` (Good-News) | Good News: parks a tracked cast and its recipient; `player` and `pet`; not on WoW Forever |
+| `PLAYER_REGEN_ENABLED` | `OnPlayerRegenEnabled` (Core) | Calls, each nil-checked: `ns.OnBuffBackCombatEnd` (a Return Buff macro edit combat held back), `ns.OnBuffTrackingCombatEnd` (WoW Forever and Retail's catch-up on buffs that landed in the fight), `ns.FlushCombatThanks` (Give Thanks' held praise) |
+| `COMBAT_LOG_EVENT_UNFILTERED` | `OnCombatLogEventUnfiltered` (Buff-Tracking) | Buff detection, every flavor but WoW Forever and Retail; your `SPELL_RESURRECT` goes to `ns.ClaimGoodNewsResurrect` |
+| `UNIT_AURA` | `OnUnitAura` (Buff-Tracking) | Buff detection on WoW Forever and Retail only, `player` only |
+| `UNIT_SPELLCAST_SENT` | `OnUnitSpellcastSent` (Good-News) | Good News: parks a tracked cast and its recipient; `player` and `pet`; not on WoW Forever or Retail |
 | `UNIT_SPELLCAST_SUCCEEDED` | `OnUnitSpellcastSucceeded` (Good-News) | Good News: releases the parked whisper; same units and flavors |
 
-- **Flavor-picked events, at load from `ns.FLAVOR`**: Core appends `UNIT_AURA` on Camelot; the combat log and both spellcast events everywhere else. Registering the combat log on WoW Forever errors uncatchably.
-- **Safety pause** (`StartSafetyTimer`, Buff-Tracking): `isReady = false` for `Data.SAFETY_PAUSE` seconds at login and after every loading screen, so the auras reapplied on zoning don't read as fresh buffs. Each call bumps `safetyToken`; only the newest timer restores readiness. Both detection handlers return at their first line while not ready, and Good News' `OnUnitSpellcastSent` reads the same flag through `ns.IsBuffTrackingReady`.
+- **Flavor-picked events, at load from `ns.FLAVOR`**: Core appends `UNIT_AURA` on Camelot and Mainline; the combat log and both spellcast events everywhere else. Registering the combat log on WoW Forever or Retail errors uncatchably.
+- **Safety pause** (`StartSafetyTimer`, Buff-Tracking): `isReady = false` for `Data.SAFETY_PAUSE` seconds at login and after every loading screen, so the auras reapplied on zoning don't read as fresh buffs. Each call bumps `safetyToken`; only the newest timer restores readiness, then calls `ns.ReadKnownAuras` (WoW Forever and Retail). Both detection handlers return at their first line while not ready, and Good News' `OnUnitSpellcastSent` reads the same flag through `ns.IsBuffTrackingReady`.
 - **Good News runs off spellcast events, never the combat log**, except the Jumper Cables case (`RESURRECT` rows), which waits for the combat log's revive.
 
 ### Combat Lockdown
 
-Only Return Buff queues. Everything else refuses, or goes ahead without the blocked part:
+Return Buff, Give Thanks' praise and WoW Forever and Retail's buff detection wait for combat to end (Core's `OnPlayerRegenEnabled`). Everything else refuses, or goes ahead without the blocked part:
 
 - **Options opener**: `ns:OpenOptionsPanel` (Options-Kit) refuses first thing (Style Guide → Combat Guard). The menu's Edit Custom List row also skips its `SelectGroup` in combat.
 - **Return Buff macro**: `ns.ReconcileBuffBack` sets `pending` in combat and returns; `PLAYER_REGEN_ENABLED` reruns it. So a stranger's buff mid-fight re-aims the macro once combat ends.
 - **Thank You macros**: `ns.ReconcileMacros` and `ns:DeleteAutoMacro` return in combat, no queue. A macro toggle flipped mid-fight changes the setting; the macro catches up at the next login, profile change, toggle or icon pick.
 - **Pick Up Macro** (`ns.MacroToggleRow`): disabled in combat.
-- **Praise emotes**: `HandleStrangersBuff` counts the emote unavailable while `ns.GetEmoteBlocker()` names a reason, and `DeliverPraise` checks again at fire time, since the Praise Delay can carry it into a fight or a cast. Whispers still go out.
-- **Notifications**: the print and sound fire in or out of combat.
+- **Give Thanks praise**: in combat, a buff past the ignore check parks in `combatThanks` (one entry per player, the latest buff) instead of praising. `ns.FlushCombatThanks` sends it at combat end, re-checking the switch, Ignored Buffs and that the buff is still on you, then `TryPraise` (cooldowns, whisper throttle, blockers). A buff that wore off in the fight is let go.
+- **Praise emotes**: out of combat, `TryPraise` counts the emote unavailable while `ns.GetEmoteBlocker()` names a reason (casting, fishing pole), and `DeliverPraise` checks again at fire time, since the Praise Delay can carry it into a fight or a cast. Whispers still go out.
+- **Notifications**: the print and sound fire in or out of combat, when the buff lands, never at the flush.
 - **Good News**: whispers in combat. A whisper due while `C_ChatInfo.InChatMessagingLockdown` (where the client has it) says yes, or secret, is dropped, not queued.
-- **WoW Forever detection**: `OnUnitAura` skips every update in combat or while `ns.AreAurasSecret()`. A buff that lands then is never seen, so it neither thanks nor re-aims Return Buff.
+- **WoW Forever and Retail detection**: `OnUnitAura` skips every update in combat or while `ns.AreAurasSecret()`. Whenever auras can be read, `ns.ReadKnownAuras` remembers each helpful aura by `auraInstanceID`; at combat end `CatchUpCombatAuras` runs `HandleAddedAura` on each one not remembered, so a buff from the fight thanks and re-aims Return Buff late. While auras still read secret it sets `catchUpPending`, and the next readable `UNIT_AURA` catches up instead. Nothing is caught up before the first full read (`knownAurasRead`).
 - **Wave to Friends**: `OnUpdateMouseoverUnit` returns while `ns.GetEmoteBlocker()` names a reason.
 
 ### Emote Blockers
@@ -141,12 +143,12 @@ Only Return Buff queues. Everything else refuses, or goes ahead without the bloc
 **1. Detect** (`Features/Buff-Tracking.lua`)
 
 - Combat log: only `SPELL_AURA_APPLIED` / `SPELL_AURA_REFRESH` whose dest is the cached `playerGUID`. REFRESH counts: a rebuff earns the same thanks.
-- WoW Forever: `updateInfo.addedAuras` only, full updates skipped, so a recast of a buff you already have is not seen.
+- WoW Forever and Retail: `updateInfo.addedAuras` only, full updates skipped, so a recast of a buff you already have is not seen. Each update ends in `ns.ReadKnownAuras` for the combat catch-up.
 
 **2. Classify** (`Features/Buff-Tracking.lua`): a friendly player outside your group.
 
 - Combat log: local `IsPlayerGUID(sourceGUID)` (the `Player-` prefix; the only proof the source is a player, which keeps pet names out of whispers), `COMBATLOG_OBJECT_REACTION_FRIENDLY`, `COMBATLOG_OBJECT_AFFILIATION_OUTSIDER` (affiliation, not a name lookup, because cross-realm names arrive `Name-Realm`), then `IsGroupMemberOrPet` as backstop.
-- WoW Forever: `ResolveAuraCaster` credits through `aura.sourceUnit`, or with none (stranger out of nameplate range) through `C_UnitAuras.GetAuraCasterGUID` + `UnitNameFromGUID`. A pet is traded for its owner (`GetPetOwnerUnit`). Both the credited player and the raw caster are checked against the roster; `UnitIsFriend` is asked only when a unit token exists, since a GUID-only caster who buffed you can't be the other faction.
+- WoW Forever and Retail: `ResolveAuraCaster` credits through `aura.sourceUnit`, or with none (stranger out of nameplate range) through `C_UnitAuras.GetAuraCasterGUID` + `UnitNameFromGUID`. A pet is traded for its owner (`GetPetOwnerUnit`). Both the credited player and the raw caster are checked against the roster; `UnitIsFriend` is asked only when a unit token exists, since a GUID-only caster who buffed you can't be the other faction.
 - `IsGroupMemberOrPet` scans the whole roster (members and pets) by GUID, then by name with realm spaces dropped, because the aura's unit token can be a nameplate, missing, or the pet's.
 
 **3. Praise** (`HandleStrangersBuff`, `Features/Praise.lua`), in order:
@@ -157,9 +159,10 @@ Only Return Buff queues. Everything else refuses, or goes ahead without the bloc
 4. Stop under `minBuffDuration`.
 5. Print (`printEnabled`) and sound (`soundEnabled`). Never answer to cooldowns. Then `ns.RecordRecentBuff` for the Ignored Buffs picker and the menu's Recent list.
 6. Stop if `ns.IsBuffIgnored(spellID)`.
-7. Stop if `praise:all` or `praise:<guid>` is running.
-8. Clear the whisper (toggle, `PickWhisper` finds a filled box, `TryWhisperCooldown`) and the emote (any `ns.GetPickableEmotes`, no `ns.GetEmoteBlocker()`). Stop if neither clears.
-9. Stamp the cooldowns, hand off to `DeliverPraise` (waits `praiseDelay` when `praiseDelayEnabled`).
+7. In combat, park in `combatThanks` and stop; `ns.FlushCombatThanks` picks up from step 8 when combat ends (Combat Lockdown).
+8. `TryPraise` from here: stop if `praise:all` or `praise:<guid>` is running.
+9. Clear the whisper (toggle, `PickWhisper` finds a filled box, `TryWhisperCooldown`) and the emote (any `ns.GetPickableEmotes`, no `ns.GetEmoteBlocker()`). Stop if neither clears.
+10. Stamp the cooldowns, hand off to `DeliverPraise` (waits `praiseDelay` when `praiseDelayEnabled`).
 
 - Every gate settles before the delay timer, so a burst of buffs can't slip past a cooldown inside the delay window.
 - **Three whisper boxes** (`whisperMessage`, `whisperMessage2`, `whisperMessage3`): `PickWhisper` picks one filled box at random at send time; empty boxes are skipped.
@@ -172,7 +175,7 @@ Only Return Buff queues. Everything else refuses, or goes ahead without the bloc
 | Key | Duration from | Meaning |
 |---|---|---|
 | `praise:all` | `praiseCooldown` (0 = off) | Since you praised anyone |
-| `praise:<guid>` | `cooldown` | Since you praised this player |
+| `praise:<guid>` | `cooldown` (`Data.ONCE_PER_SESSION` stamps `math.huge`) | Since you praised this player |
 | `whisper:<guid>` | `WHISPER_COOLDOWN` | Since you whispered this player; a floor no setting lowers, against the server's whisper squelch |
 
 `SetCooldown` sweeps lapsed entries on every write. Nothing saved; `/reload` clears all. `ns.GetPraiseCooldownState` reads without stamping, for Diagnostics.
@@ -190,10 +193,10 @@ Player name Return Buff; panel name Return the Favor (`TAB_RETURN_BUFF`); code n
 
 ### Good News: Sent → Succeeded → Whisper
 
-Two files. `Features/Good-News-Abilities.lua` (every flavor, since Return Buff reads it) builds the lookup; `Features/Good-News.lua` (not in `TFTB_Camelot.toc`) runs the feature. Settings in `ns.db.profile.goodNews`; rows in `ns.GOOD_NEWS_ABILITIES` (`Data/{Game}/Good-News-Abilities-{Game}.lua`).
+Two files. `Features/Good-News-Abilities.lua` (every flavor, since Return Buff reads it) builds the lookup; `Features/Good-News.lua` (not in `TFTB_Camelot.toc` or `TFTB_Mainline.toc`) runs the feature. Settings in `ns.db.profile.goodNews`; rows in `ns.GOOD_NEWS_ABILITIES` (`Data/{Game}/Good-News-Abilities-{Game}.lua`).
 
 - **Row shape**: `class` (nil = Items group), `detect` (`Data.GOOD_NEWS_DETECT`: `AURA`, `CAST`, `RESURRECT`), optional `labelItem` and `noDuration`, and `triggers`, each `{ spell, aura, item }` (one per rank or variant).
-- **Lookup** (`BuildLookup`, once at login via `ns.SetupGoodNews`, lazily otherwise): `castLookup` is keyed by the trigger's **cast** spell ID, what the spellcast events carry. Each record holds its `watchedId` (the aura ID on an `AURA` row, else the cast), `itemId`, and `auraId` (the watched ID on an `AURA` row without `noDuration`, else nil = no duration in the whisper). A trigger whose spell and watched ID both fail `C_Spell.DoesSpellExist` is dropped; a row left empty is skipped. `RESURRECT` rows are skipped on Camelot. Every item named is `C_Item.RequestLoadItemDataByID`'d here so labels and links have names later. `ns.GetGoodNewsRows` serves the same build to the panel, Return Buff and Diagnostics; `ns.GetGoodNewsCastRecord` to the feature; `ns.GetGoodNewsRowLabel` labels a row.
+- **Lookup** (`BuildLookup`, once at login via `ns.SetupGoodNews`, lazily otherwise): `castLookup` is keyed by the trigger's **cast** spell ID, what the spellcast events carry. Each record holds its `watchedId` (the aura ID on an `AURA` row, else the cast), `itemId`, and `auraId` (the watched ID on an `AURA` row without `noDuration`, else nil = no duration in the whisper). A trigger whose spell and watched ID both fail `C_Spell.DoesSpellExist` is dropped; a row left empty is skipped. `RESURRECT` rows are skipped on Camelot and Mainline. Every item named is `C_Item.RequestLoadItemDataByID`'d here so labels and links have names later. `ns.GetGoodNewsRows` serves the same build to the panel, Return Buff and Diagnostics; `ns.GetGoodNewsCastRecord` to the feature; `ns.GetGoodNewsRowLabel` labels a row.
 - **Watched**: `ns.IsGoodNewsWatched(watchedId)` is `watched[id] ~= false`, so a row with no saved choice is ticked.
 - **1. Sent** (`OnUnitSpellcastSent`): gates on `ns.db`, `ns.IsBuffTrackingReady()`, `enabled`, plain args, a watched record. `ResolveUnitByName` maps the target name back to a unit (`target`, `mouseover`, `focus`, then party or raid), skipping secret identities; an unmatched name is dropped, never guessed. The unit's GUID must start `Player-` and not be you. `scope ~= "ALWAYS"` requires `IsGroupMember` (a secret answer counts as no). The cast parks in `pending[castGUID]` with name, GUID, unit, `auraId`, the link (`AbilityLink`: the item's link for an item row, else `ns.GetBuffLink`) and a `resurrect` flag.
 - **2. Succeeded** (`OnUnitSpellcastSucceeded`): pops the parked cast and calls `Announce`. A `resurrect` cast stays parked: Jumper Cables succeed whether or not the target gets up, so its whisper waits for `ns.ClaimGoodNewsResurrect` (called from Buff-Tracking on your `SPELL_RESURRECT`, matched on dest GUID and spell, since the combat log carries no castGUID).
@@ -207,7 +210,7 @@ Two files. `Features/Good-News-Abilities.lua` (every flavor, since Return Buff r
 
   `ns:BuildGoodNewsWhisper` falls back to `ns.GetDefaultGoodNewsWhisper()` past `ns.CHAT_MESSAGE_MAX_LENGTH`, like Give Thanks.
 - **Send queue** (`QueueWhisper`): whispers go out `WHISPER_GAP` apart so a run of casts (scrolls round a raid) doesn't trip the chat squelch; an empty queue sends at once. `SendWhisper` drops a whisper while `C_ChatInfo.InChatMessagingLockdown()` returns true or secret. `ns:WhisperGoodNewsTest` (Send Test to Me) bypasses the queue.
-- **Absent on WoW Forever**: `ns.ClaimGoodNewsResurrect`, `ns.BuildGoodNewsOptions` and the Good News `ns.FEATURES` row don't exist there. Buff-Tracking, `ns.RegisterOptionsPanels`, Manifests' wrapper and the Good News Context report each test for them first.
+- **Absent on WoW Forever and Retail**: `ns.ClaimGoodNewsResurrect`, `ns.BuildGoodNewsOptions` and the Good News `ns.FEATURES` row don't exist there. Buff-Tracking, `ns.RegisterOptionsPanels`, Manifests' wrapper and the Good News Context report each test for them first.
 
 ### Emote Targeting
 
@@ -245,7 +248,7 @@ All in `Features/Announcements.lua` unless named.
 - **Language switch** (`ns.SetMessageLanguage`, Options-Utilities, called by the panel and the menu): for each `LANGUAGE_DEFAULTS` entry, swaps `whisperMessage` to the new language's default only when it still equals the old language's default; nobody's own words change.
 - **Thank You whispers** go out unbranded through `ns:Whisper`, exactly as typed (a `README-Notes.md` exception), only to a same-faction target. `ns.FillThankYouWhisper` (Thank-You-Button) swaps `{name}` and cuts to `ns.CHAT_MESSAGE_MAX_LENGTH` with `ns.TrimToBytes`; the box is also cut on save. Default text is the client locale's `DEFAULT_WHISPER`, not a Send Messages In language (a `README-Notes.md` exception).
 - **Spell links** are hand-built in `ns.GetSpellLink` (Utilities) as `|Hspell:<id>:0|h` in `ns.SPELL_LINK_COLOR`. Classic's native link lacks `:0`, and `SendChatMessage`'s validator strips such a link to the bare name. Native is the fallback only for a spell with no name.
-- **Durations** (`ns.FormatDuration`) use the client's `D_SECONDS` / `D_MINUTES` / `D_HOURS`. `ResolvePlurals` expands their `|4singular:plural;` escape, which `SendChatMessage` rejects; handles three-form Slavic plurals. `forceSeconds` keeps a fixed seconds menu in one unit; Wave's cooldown dropdown omits it and reads in minutes.
+- **Durations** (`ns.FormatDuration`) use the client's `D_SECONDS` / `D_MINUTES` / `D_HOURS`. `ResolvePlurals` expands their `|4singular:plural;` escape, which `SendChatMessage` rejects; handles three-form Slavic plurals. Every step of the timer lists is a whole number of seconds, minutes or hours, so the largest whole unit states it exactly (60 reads 1 Minute).
 
 ### Thank You Button
 
@@ -255,7 +258,7 @@ All in `Features/Announcements.lua` unless named.
 - **Macro caps**: `Data.MAX_GLOBAL_MACROS` and `Data.MAX_CHARACTER_MACROS`, set in `Features/Utilities.lua` (not `Data/Data.lua`), read `Constants.MacroConsts` (Mists' engine), then the `MAX_ACCOUNT_MACROS` / `MAX_CHARACTER_MACROS` globals (Classic's), then a literal fallback.
 - **Icons**: `ns.GetThankYouIcon` falls back to `Data.THANK_YOU_DEFAULT_ICON` when the saved icon isn't in this client's `ns.THANK_YOU_MACRO_ICONS`, since profiles travel between flavors. An icon row's second field names the button that starts on it (`startingIcons` in Default-Settings).
 - **Pick Up Macro**: `ns.MacroToggleRow` (Options-Thank-You-Button) puts the macro switch and a `PickupMacro` button on one row; Return Buff's panel uses it too.
-- **`ns.RunThankYou`** requires a player target that isn't you. When the target's identity is secret (WoW Forever), it skips both checks and the whisper but still emotes at `"target"`.
+- **`ns.RunThankYou`** requires a player target that isn't you. When the target's identity is secret (WoW Forever and Retail), it skips both checks and the whisper but still emotes at `"target"`.
 
 ### Wave to Friends
 
@@ -282,35 +285,35 @@ All in `Features/Announcements.lua` unless named.
 
 - **Button** (`Features/Minimap-Button.lua`): a LibDataBroker launcher (`ns.dataBrokerObject`) wearing `Data.THANK_YOU_DEFAULT_ICON`, registered with LibDBIcon at login against `ns.db.profile.minimap`. `OnEnter` shows the menu on hover; `OnClick` hands every click to `ns.minimapMenu:HandleClick`. `ns:ApplyMinimapButton` re-reads the profile's table (from `ns:ApplyProfile` and the General panel's switch, which writes `minimap.hide`).
 - **On Camelot and Mainline** the icon is sized, anchored and circle-masked directly on the LibDBIcon button rather than through `SetButtonIcon`.
-- **Menu** (`Features/Minimap-Menu.lua` on `Features/Menu-Kit.lua`): `Kit.CreateMenu` with `BuildMainEntries` (header, one `Kit.FeatureBlock` per `ns.FEATURES` row that has a `BLOCKS` entry, then `Kit.OptionsRow`), `FLYOUTS` and `afterChange = ns.RefreshSettings`.
-- **`BLOCKS`**, keyed by the feature's `setting`: Give Thanks (Right-Click, `giveThanks` flyout), Good News (`goodNews` flyout: Who Gets It, this class's Tracked Abilities, Items; only where Good News adds its feature), Wave to Friends (`wave` flyout). Right-Click is the one extra click; Left-Click opens and holds the menu.
+- **Menu** (`Features/Minimap-Menu.lua` on `Features/Menu-Kit.lua`): `Kit.CreateMenu` with `BuildMainEntries` (header, one `Kit.FeatureBlock` per `ns.FEATURES` row that has a `BLOCKS` entry and passes its `gate`, then `Kit.OptionsRow`), `FLYOUTS` and `afterChange = ns.RefreshSettings`.
+- **`BLOCKS`**, keyed by the feature's `setting`: Give Thanks (Right-Click, `giveThanks` flyout), Return the Favor (no flyout: `ReturnFavorRows` puts this character's buffs in its block as choices, the pick checked, then while on a note naming who the macro is aimed at or that macros are full; `macro` formats its description and toggle with `Data.BUFF_BACK_MACRO`; shown only to a character with a buff to cast), Good News (`goodNews` flyout: Who Gets It, this class's Tracked Abilities, Items; only where Good News adds its feature), Wave to Friends (`wave` flyout). Right-Click is the one extra click; Left-Click opens and holds the menu. A block's Toggle flips through its `ns.FEATURES` row's `apply` where it has one, so Return the Favor's makes or deletes its macro as the panel does.
 - **Flyouts**: `giveThanks` (whisper switch, Send Messages In, print, sound, the three limits, Praise Delay as one Off-or-length pick list, Emotes List count with a link to the panel, Recent buffs where a click ignores on this character, the ignored list where a click un-ignores in both scopes, capped by `IGNORED_LIST_MAX`); `goodNews` (Who Gets It, read the panel's way so anything but `"ALWAYS"` shows as `GROUP`; then a toggle per `ns.GetGoodNewsRows` row of this character's class, then the Items rows, each sorted by label and writing every `watchedIds` entry like the Tracked Abilities panel); `wave` (resting, cooldown, who waves, a link to the Custom List tab). All three return nothing while their feature is off. `FLYOUTS.goodNews` is defined on every flavor but reached only where Good News adds its `ns.FEATURES` row. Rows write the profile directly and the menu's `afterChange` refreshes.
-- **Dropdown reads match the panels**: `Nearest` mirrors Give Thanks' `NearestChoice`, and `WaveCooldown` keeps 0 apart, so the menu and panel show the same choice for an off-scale saved value.
+- **Dropdown reads match the panels**: every timer row reads through `ns.NextStepUp` over the same `Data` list, labelled by `TimerValues` (or `WaveCooldownValues`), so the menu and panel show the same step for an off-list saved value.
 
 ### Options Panels
 
 All on `Options/Options-Kit.lua` (`ns.OptionsKit`): rows, widths, `Kit.Example`, `Kit.ResetRow`, `Kit.HideAllExcept`, `Kit.FeatureSwitch(es)`, `Kit.RegisterPanel`, `ns:OpenOptionsPanel`, and `ns.RefreshSettings`, which notifies every `ns.OPTIONS_REGISTRY` panel and redraws the open menu. Every setter ends there.
 
-- **Registration** (`ns.RegisterOptionsPanels`, `Options/Options.lua`), tree order: General (root), Give Thanks, then its Emotes List and Ignored Buffs; Return the Favor (top level, not under Give Thanks); Wave to Friends; Good News and Tracked Abilities (skipped on WoW Forever); Thank You Button; Profiles; Feedback & Support; Diagnostic Tools. Every panel registers as its builder, rebuilt on every repaint. A child passes its parent's registry key; the kit resolves it to the captured category ID.
-- **Feature switches**: `ns.FEATURES` (Options-Utilities) lists Give Thanks and Wave to Friends; `Options/Options-Good-News.lua` inserts Good News at position 2 at load. General's Features section (`Kit.FeatureSwitches`), each feature panel's `Kit.FeatureSwitch` and the menu's blocks all read it. Return Buff is not in it: its switch is the macro toggle on its own panel.
-- **`Kit.HideAllExcept`** hides every arg not in `keep` while the switch is off, run over the finished args table. Wave's tabs are the exception: left out of the table while off (see Pitfalls). Emotes List, Ignored Buffs and Tracked Abilities stay open while their feature is off and show a `Kit.StatusLine` saying so.
-- **Seconds dropdowns** (Give Thanks) offer `Data.SECONDS_CHOICES`, worded in seconds. `NearestChoice` shows the closest listed value without rewriting the saved one. Wave's cooldown `get` does the same but never snaps to or from 0.
+- **Registration** (`ns.RegisterOptionsPanels`, `Options/Options.lua`), tree order: General (root), Give Thanks, then its Emotes List and Ignored Buffs; Return the Favor (top level, not under Give Thanks); Wave to Friends; Good News and Tracked Abilities (skipped on WoW Forever and Retail); Thank You Button; Profiles; Feedback & Support; Diagnostic Tools. Every panel registers as its builder, rebuilt on every repaint. A child passes its parent's registry key; the kit resolves it to the captured category ID.
+- **Feature switches**: `ns.FEATURES` (Options-Utilities) lists Give Thanks, Return the Favor and Wave to Friends; `Options/Options-Good-News.lua` inserts Good News at position 3 at load. General's Features section (`Kit.FeatureSwitches`, each captioned with the feature's name alone), each feature panel's `Kit.FeatureSwitch` and the menu's blocks all read it. Return the Favor's row carries `apply` (sets `buffBack.enabled` and runs `ns.ReconcileBuffBack`, as its panel's macro toggle does; `Kit.FeatureSwitch` writes through `apply` where a row has one) and `gate` (a buff to cast, for the menu's block).
+- **`Kit.HideAllExcept`** hides every arg not in `keep` while the switch is off, run over the finished args table, so a control added later is covered, and composed with each arg's own `hidden`. Wave's tabs are the exception: left out of the table while off (see Pitfalls). Emotes List, Ignored Buffs and Tracked Abilities stay open while their feature is off and show a `Kit.StatusLine` saying so.
+- **Timer dropdowns** (Give Thanks' `DefineTimerSelect` and `DefinePraiseDelaySelect`, Wave's `DefineCooldownSelect`) each offer their own slice of the one standard list of times (`Data.PRAISE_COOLDOWN_CHOICES`, `SOURCE_COOLDOWN_CHOICES`, `MIN_DURATION_CHOICES`, `PRAISE_DELAY_CHOICES`, `WAVE_COOLDOWN_CHOICES`), labelled by `ns.FormatDuration`, with `L["ONCE_PER_SESSION"]` for Once per Session. `get` shows `ns.NextStepUp` (Utilities): the stored value when listed, else the next step up, so an off-list value never shows as a shorter timer; the stored number is left alone until the player picks.
 - **Example lines** go through the real builders: print through `ns.GetPrintPrefix` + `ns:BuildStrangerMessage` with `ns.SAMPLE_NAMES.MAGE` (matching the Arcane Intellect sample); whispers through `ns.SampleWhisper` (`CHAT_WHISPER_GET`, the player's `ChatTypeInfo.WHISPER` color), with `{rt1}` swapped for its texture by `ns.MarkerAsTexture`. Return Buff's Example names the saved target (or the house Priest) and the rank the macro would cast. Its help text rides the switch's tooltip (`EnableDescription`), the rank paragraph only where `ns.EXPANSION <= 3`.
 - **Whisper composer** (`ns.DefineWhisperComposer(args, spec, order)`, Options-Utilities), used by Give Thanks and Good News: Send Messages In; the message row (label, Star caption `ns.MARKER_TEXTURE`, box, `// TFTB` caption), repeated uncaptioned for each `spec.extraFields` box; the tokens line (plus `spec.tokensSuffix`); a red Too Long line once any filled box's `spec.fill` passes the chat ceiling in bytes (no live count, since AceConfig redraws only on save); Reset; the Example line (`spec.build`) and Send Test to Me (`spec.test`). Fills `order` through `order + 0.36`. The marker and sign-off are captions, not text in the box, because `SignOff` adds them.
 - **Samples**: Give Thanks measures with `SAMPLE_BUFF_SPELL_ID` and `ns.SAMPLE_NAMES.MAGE`; Good News with `SAMPLE_GOOD_NEWS_SPELL_ID` (Power Infusion), the Mage, and `SAMPLE_SECONDS`, so its Example, Too Long and test all carry the duration clause.
-- **Tracked Abilities** (`Options/Options-Good-News-Abilities.lua`): one full-width toggle per `ns.GetGoodNewsRows` row, inline groups per class (sorted by `LOCALIZED_CLASS_NAMES_MALE`, titled in class color) then Items; rows sorted by label. Arg keys are `"row" .. watchedIds[1]`; `set` writes every watched ID of the row.
+- **Tracked Abilities** (`Options/Options-Good-News-Abilities.lua`): one full-width toggle per `ns.GetGoodNewsRows` row, inline groups per class (sorted by `LOCALIZED_CLASS_NAMES_MALE`, titled in class color) then Items; rows sorted by label. Labels come from `ns.GetGoodNewsRowLabel` (`labelItem` or the first item's client name, else the first spell's), so they are the game's own in every locale. Arg keys are `"row" .. watchedIds[1]`; `set` writes every watched ID of the row.
 - **Reset Emotes** on each grid is a confirmed `execute` writing back that grid's `defaults` (Give Thanks' is a `README-Notes.md` exception). General ends with Good to Go's links (`ns.GOOD_TO_GO_LINKS`), another exception.
 
 ### Diagnostics
 
 `Diagnostics/` is the house framework. TFTB's parts are in `Diagnostics/Manifests.lua`:
 
-- **Settings tab**: Buff Reactions Context (`ns:BuildContextReport`), Wave to Friends Context (`ns:BuildWaveContextReport`), Good News Context (`ns:BuildGoodNewsContextReport`, which says Good News isn't loaded on WoW Forever), Return Buff Context (`ns:BuildBuffBackContextReport`: buffs on offer, the pick and what the macro casts with its rank, target and level, account macro slots, and whether the held macro's `/cast` and `/targetexact` lines match), Emote Extract (`ns:BuildEmoteReport`), then the framework's Saved Variables, Display Context and add-on list. Probes read feature state through accessors (`ns.IsBuffTrackingReady`, `ns.GetPraiseCooldownState`, `ns.GetEmoteCatalog`, `ns.GetGoodNewsRows`, `ns.GetBuffBackChoices`, `ns.GetBuffBackTarget` and the like) so they show what the features act on.
+- **Settings tab**: Buff Reactions Context (`ns:BuildContextReport`), Wave to Friends Context (`ns:BuildWaveContextReport`), Good News Context (`ns:BuildGoodNewsContextReport`, which says where Good News isn't loaded: WoW Forever and Retail), Return Buff Context (`ns:BuildBuffBackContextReport`: buffs on offer, the pick and what the macro casts with its rank, target and level, account macro slots, and whether the held macro's `/cast` and `/targetexact` lines match), Emote Extract (`ns:BuildEmoteReport`), then the framework's Saved Variables, Display Context and add-on list. Probes read feature state through accessors (`ns.IsBuffTrackingReady`, `ns.GetPraiseCooldownState`, `ns.GetEmoteCatalog`, `ns.GetGoodNewsRows`, `ns.GetBuffBackChoices`, `ns.GetBuffBackTarget` and the like) so they show what the features act on.
 - **Framework files carry TFTB edits**: `Report-Runner.lua` (`ns.DIAGNOSTIC_REPORTS` / `ns.DIAGNOSTIC_SECTIONS`: the `wave`, `goodNews` and `buffBack` reports), `Diagnostics-Core.lua` (`WAVE_*`, `GOOD_NEWS_*`, `BUFF_BACK_*` strings), `Settings-Reports.lua` (the Saved Variables report's description of TFTB's settings), `Event-Log.lua` (`ns.DIAGNOSTIC_EVENT_EXCLUDE`, `ns.MESSAGE_ID_FILTERED_EVENTS`, `IsCorrelatedSpell`).
-- **Aura log lines**: `ns.DIAGNOSTIC_EVENT_EXCLUDE` drops both detection events (firehose; `UNIT_AURA`'s table can't print). Instead `ns:LogAuraApplied` logs every aura landing on you before any filter, with decoded flags and duration; `ns:LogAuraUpdate` (WoW Forever) logs each added helpful aura with the first gate that stopped it, or `read`; a `read` aura also carries its caster (`AuraCasterText`, read the way `ResolveAuraCaster` finds it) and its duration as Give Thanks reads it.
-- **Spellcast log lines**: `ns.MESSAGE_ID_FILTERED_EVENTS` names the spell ID's position in both spellcast events. `IsCorrelatedSpell` (built from `ns.GetGoodNewsRows`' `spellIds`, so it can't drift from the lookup) lets a tracked cast log in full; every other cast folds into a counter printed at the end.
+- **Aura log lines**: `ns.DIAGNOSTIC_EVENT_EXCLUDE` drops both detection events (firehose; `UNIT_AURA`'s table can't print). Instead `ns:LogAuraApplied` logs every aura landing on you before any filter, with decoded flags and duration; `ns:LogAuraUpdate` (WoW Forever and Retail) logs each added helpful aura with the first gate that stopped it, or `read`; a `read` aura also carries its caster (`AuraCasterText`: GUID type, `self`, and group and friend flags where the aura names a unit, read the same way `ResolveAuraCaster` finds it) and its duration as Give Thanks reads it. A buff stopped in combat and caught up after isn't logged again.
+- **Spellcast log lines**: `ns.MESSAGE_ID_FILTERED_EVENTS` names the spell ID's position in both spellcast events. `IsCorrelatedSpell` (built from `ns.GetGoodNewsRows`' `spellIds`, so it can't drift from the lookup) lets a tracked cast log in full; every other cast folds into a counter printed at the end. `Event-Log.lua` keeps its own local `IsPlain` rather than `ns.IsPlain`.
 - **Revive log line**: Manifests wraps `ns.ClaimGoodNewsResurrect` at load, where it exists, to log `RESURRECT` (spell, dest GUID) under `COMBAT_LOG_EVENT_UNFILTERED` before handing on, since the combat log itself is excluded. A Jumper Cables SUCCEEDED with no RESURRECT after it revived nobody.
-- **API rows** (`ns.DIAGNOSTIC_API_CHECKS`) are flavor-split: WoW Forever adds the aura-caster, secret and `UnitNameUnmodified` rows; the rest add the combat-log and `GetNormalizedRealmName` rows. The macro calls (`GetMacroBody`, `PickupMacro`, `IsPlayerSpell`), both halves of the macro-cap read (`Constants.MacroConsts`, the two legacy globals) and Return Buff's rank reads (`C_Spell.GetSpellLevelLearned`, `C_Spell.GetSpellSubtext`) are rows too.
+- **API rows** (`ns.DIAGNOSTIC_API_CHECKS`) are flavor-split: WoW Forever and Retail add the aura-caster and secret rows, the rest the combat-log rows; WoW Forever adds `UnitNameUnmodified`, the realm clients `GetNormalizedRealmName`. The macro calls (`GetMacroBody`, `PickupMacro`, `IsPlayerSpell`), both halves of the macro-cap read (`Constants.MacroConsts`, the two legacy globals) and Return Buff's rank reads (`C_Spell.GetSpellLevelLearned`, `C_Spell.GetSpellSubtext`) are rows too. Good News adds its spell, item, group, `LOCALIZED_CLASS_NAMES_MALE` and `InChatMessagingLockdown` rows (the last two guarded).
 - **Game Names** (`ns.DIAGNOSTIC_NAME_LOOKUPS`): `ns.GAME_IDS` spells, the duration strings, `Data.EMOTES` plus Wave's default tokens, each Good News row by its panel label then every other item a row casts, each `ns.RETURN_BUFF_SPELLS` list by its first spell, and each class heading.
 - **Message Length** (`ns.DIAGNOSTIC_MESSAGES`): each filled Give Thanks box with the sample spell, plus how long a buff link it can take; the Good News whisper (where loaded) with the longest link this client tracks (`LongestGoodNewsLink`) at `GOOD_NEWS_LONGEST_SECONDS`; each set Thank You whisper; each Thank You macro body; the Return Buff macro in its three-line shape at its longest for this character (longest buff name plus the longest rank text this character knows, where ranks exist).
 - **Data sources** (`ns.DIAGNOSTIC_DATA_SOURCES`): `Game-IDs` (`GAME_IDS`, `THANK_YOU_MACRO_ICONS`, and `RETURN_BUFF_SPELLS` via `CollectReturnBuffIds`, one row per rank ID keyed `CLASS[n]` with its rank position), `Emote-Groups` (`EMOTE_GROUP_BY_TOKEN`), `Good-News-Abilities` (`GOOD_NEWS_ABILITIES`, once as spells, once as items, via `CollectAbilityIds`).
@@ -318,20 +321,22 @@ All on `Options/Options-Kit.lua` (`ns.OptionsKit`): rows, widths, `Kit.Example`,
 ## Files That Change Together
 
 - **New event**: `ns.EVENT_NAMES` in `Features/Core.lua` (under the `ns.FLAVOR` check if one client lacks it); `ns.EVENT_UNITS` for a fixed-unit event; handler via `ns.SetEventHandler`. Never another frame; Diagnostics' Event Registration reads the same list.
+- **New work at combat end**: a nil-checked call to the feature's `ns.On...CombatEnd` in Core's `OnPlayerRegenEnabled`, never a second `PLAYER_REGEN_ENABLED` handler.
 - **New setting**: `ns.DATABASE_DEFAULTS` key; options row; its locale keys in `enUS.lua` and every other Locales file; a row in the feature's menu flyout when players change it mid-session; a line in the feature's context report in `Diagnostics/Manifests.lua`.
-- **New feature switch**: an `ns.FEATURES` row (Options-Utilities, or inserted by the feature's own panel file when only some TOCs load it); locale keys; `Kit.FeatureSwitch` + `Kit.HideAllExcept` on the feature's panel. General picks it up; the menu needs a `BLOCKS` entry and a `FLYOUTS` function in `Features/Minimap-Menu.lua` to show it.
+- **New feature switch**: an `ns.FEATURES` row (Options-Utilities, or inserted by the feature's own panel file when only some TOCs load it; `apply` when switching has side effects, `gate` when some characters can't use it); locale keys; `Kit.FeatureSwitch` + `Kit.HideAllExcept` on the feature's panel. General picks it up; the menu needs a `BLOCKS` entry and a `FLYOUTS` function in `Features/Minimap-Menu.lua` to show it.
 - **New options panel**: `ns.OPTIONS_REGISTRY` key (`Data/Data.lua`); its `Build...Options`; `Kit.RegisterPanel` in `ns.RegisterOptionsPanels` at its tree position (a child passes its parent's key); a line in each TOC's Options block that loads its feature. `ns.RefreshSettings` notifies it from then on.
 - **New Thank You button**: a `Data.THANK_YOU_BUTTONS` row (`macroName` leading with `- `, unique `command`, `singleEmote` unless it randomizes over `Data.EMOTES`); optionally a starting icon in each `Game-IDs-{Game}.lua` (an unused row's second field). Defaults, section, command, macro and Message Length row generate.
 - **New Return Buff buff**: a rank list, lowest first, under its class in `ns.RETURN_BUFF_SPELLS` in each `Game-IDs-{Game}.lua` whose client has it (only IDs that client holds), plus a How We Got the Data note where it's unusual. Validate Data and Game Names pick it up. A class's Good News `AURA` rows join on their own, so a buff already there needs nothing.
 - **New curated emote**: `Data.EMOTES` (token, never the command; confirm in Emote Extract on every TOC'd client); every `Emote-Groups-{Game}.lua` unless Text; release notes, since it appears ticked in every profile that never saved that key.
 - **New emote grid**: `ns.DefineEmoteGrid` with a unique `id`, its own `key` / `defaults` / `registry` / `width`, in an args table no other grid shares.
 - **New Wave greeting tier or list**: `PickGreeting` in `Features/Wave-To-Friends.lua`; `ns.DATABASE_DEFAULTS.profile.wave`; a tab in `Options/Options-Wave-To-Friends.lua`; the `wave` flyout; `WaveTargetLines` and `ns:BuildWaveContextReport` in Manifests.
-- **New feature file**: every TOC that loads the feature, in load order (a Good News file goes in all but `TFTB_Camelot.toc`, and shared code nil-checks its `ns` functions). Files that cache an `ns` function into a local at load (`local GetColor = ns.GetColor`; `Buff-Tracking.lua`'s `ns.HandleStrangersBuff`) must load after the file that defines it.
+- **New feature file**: every TOC that loads the feature, in load order (a Good News file goes in all but `TFTB_Camelot.toc` and `TFTB_Mainline.toc`, and shared code nil-checks its `ns` functions). Files that cache an `ns` function into a local at load (`local GetColor = ns.GetColor`; `Buff-Tracking.lua`'s `ns.HandleStrangersBuff`) must load after the file that defines it.
 - **New global API call**: `.luacheckrc` `read_globals`; a row in `ns.DIAGNOSTIC_API_CHECKS` (flavor-split block when only one flavor has it).
 - **New data table**: all seven `Data/{Game}/` folders (empty table where a flavor has no rows; Discovery guard pair in `Vanilla/` and `Discovery/`; a How We Got the Data block); each TOC's Data block with the other flavor files, after `Data/Data.lua` and ahead of `Data/Message-Languages.lua` and `Data/Default-Settings.lua`; a `ns.DIAGNOSTIC_DATA_SOURCES` row.
 - **New sent-message language**: a `Data.MESSAGE_LANGUAGES` row (locale code, the language's own name, `giveThanks`, `goodNews`, and `goodNewsFor` with its `|4` plural). The dropdown, the menu's language flyout, Reset and the fallback pick it up.
 - **New sent-message field** (another composer's default): a key in every `Data.MESSAGE_LANGUAGES` row; a `ns.GetDefault...Whisper` getter in `Data/Message-Languages.lua`; the `ns.DATABASE_DEFAULTS` default built from it; a `LANGUAGE_DEFAULTS` entry in Options-Utilities so Send Messages In swaps it; a `ns.DefineWhisperComposer` call with its `spec`; a Message Length row in Manifests.
-- **New Good News ability**: a row in each `Good-News-Abilities-{Game}.lua` whose client has it, every rank as its own trigger. The lookup, panel, the menu's `goodNews` flyout, log filter, Game Names, Validate Data and (for a class `AURA` row) Return Buff all read the rows. A cast whose ID differs from its aura needs `aura` on an `AURA` trigger; one with no aura is `CAST`; one that can fail is `RESURRECT` and never goes in the Camelot file.
+- **New Good News ability**: a row in each `Good-News-Abilities-{Game}.lua` whose client has it, every rank as its own trigger. The lookup, panel, the menu's `goodNews` flyout, log filter, Game Names, Validate Data and (for a class `AURA` row) Return Buff all read the rows. A cast whose ID differs from its aura needs `aura` on an `AURA` trigger; one with no aura is `CAST`; one that can fail is `RESURRECT` and never goes in the Camelot or Mainline file.
+- **New timer setting**: its slice of the standard list in `Data/Data.lua` (steps from that list only); its default on that slice in `ns.DATABASE_DEFAULTS`; a dropdown whose `get` reads `ns.NextStepUp`; the menu's row and flyout reading the same way; a row in the timers migration's list if saved values must move.
 - **Good News' duration cap**: `GOOD_NEWS_MAX_SECONDS` (`Features/Announcements.lua`) and `GOOD_NEWS_LONGEST_SECONDS` (`Diagnostics/Manifests.lua`, one under it) move together.
 - **New context report**: builder in `Manifests.lua`; entry in `ns.DIAGNOSTIC_REPORTS` and its section's `reports` list in `ns.DIAGNOSTIC_SECTIONS` (`Report-Runner.lua`); title and description in `ns.DiagnosticsStrings` (`Diagnostics-Core.lua`).
 
@@ -340,7 +345,7 @@ All on `Options/Options-Kit.lua` (`ns.OptionsKit`): rows, widths, `Kit.Example`,
 - `TFTBDB`: the one SavedVariables table (`ns.SAVED_VARIABLES_NAME`), AceDB-3.0.
 - **Simple model** (`AceDB:New("TFTBDB", ns.DATABASE_DEFAULTS, true)`): one shared `Default` profile holds every setting: Give Thanks' three whisper boxes, Good News' text and ticked abilities, Wave to Friends' Custom List and guilds, the Return Buff switch, and the mini-map button's place and switch. **Reset Profile** puts all of that back to install defaults, so it empties the Custom List and guild list, re-ticks every Good News ability, shows the mini-map button at its default place, and turns Return Buff off; `ns:ApplyProfile` then deletes its macro and any Thank You 2–5 macros.
 - **Outside the profile**: `global.ignoredBuffs` (All Characters) and, per character, `char.ignoredBuffs`, `char.buffBackSpell`, `char.buffBackTarget` and `char.buffBackTargetLevel` (a `README-Notes.md` exception to the model rule), plus `char.classToken`. Reset Profile and profile switches never touch them.
-- **Init order** (`InitializeDatabase`): `MigrateMessageLanguage`, `AceDB:New`, `PruneOtherClientCharacters`, the `messageLanguageMigrated` stamp, the settingsReset migration, the Good News key cleanup, `classToken`, then the `ApplyProfile` callbacks.
+- **Init order** (`InitializeDatabase`): `MigrateMessageLanguage`, `AceDB:New`, `PruneOtherClientCharacters`, the `messageLanguageMigrated` stamp, the settingsReset migration, the Good News key cleanup, the timers migration, `classToken`, then the `ApplyProfile` callbacks.
 - **Default seeding**: `GetDefaultEmoteSettings(enabled)` builds `strangers.emotes` and `slash.emotes` with every `Data.EMOTES` token true; buttons 2 and up are generated off. Wave's `friendEmotes` / `guildEmotes` default to their own sets. All are settings maps, no seeded flag: a new default token appears ticked wherever the key was never saved. An unticked default is stored `false` (`model.SetChecked`), never nil. Good News' `watched` starts empty and reads absent as ticked, so a new ability row arrives ticked; an untick is stored `false` under every watched ID of the row.
 - **Whisper text defaults** (`strangers.whisperMessage`, `goodNews.whisperMessage`) are built in English (`Data.DEFAULT_MESSAGE_LANGUAGE`) at load, whatever `messageLanguage` holds. `whisperMessage2` and `whisperMessage3` start empty.
 
@@ -349,12 +354,13 @@ All on `Options/Options-Kit.lua` (`ns.OptionsKit`): rows, widths, `Kit.Example`,
 1. `MIGRATION (remove after 2027-02-11)`, `MigrateMessageLanguage` (Core): before `AceDB:New`, on the raw `TFTBDB`, every profile with whispers on and no `messageLanguage` gets the client's locale (when TFTB lists it and it isn't English), and the default text in it where none was saved. Stamped `sv.messageLanguageMigrated` once per account, fresh installs included, so a later pick of English sticks. Touches only `strangers`.
 2. `MIGRATION (remove after 2026-12-09)`, `InitializeDatabase`: nils the retired `ns.db.sv.settingsReset` stamp.
 3. `MIGRATION (remove after 2026-12-14)`, `InitializeDatabase`: in every profile, nils an earlier TFTB's `goodNews.whisperEnabled` and `goodNews.message` (a `%a`-token text this version doesn't read). `scope` and `watched` already use today's keys and carry over.
+4. `MIGRATION (remove after 2027-02-03)`, `InitializeDatabase`: in every profile, each saved timer (`strangers.praiseCooldown`, `cooldown`, `minBuffDuration`, `praiseDelay`, `wave.cooldown`) moves to `ns.NextStepUp` of its new list, so the stored value matches what the dropdown shows. A timer left at its default isn't saved and takes the new default.
 
 ## Pitfalls & Why
 
-- **Registering the combat log on WoW Forever**: `ADDON_ACTION_FORBIDDEN`, uncatchable by `pcall`. Core picks `UNIT_AURA` on Camelot.
-- **Testing a secret value on WoW Forever**: comparing, concatenating or sending one errors. Every value from an aura, unit, friend lookup or `PerformEmote` passes `ns.IsPlain` first; `ns.AreAurasSecret` / `ns.IsUnitIdentitySecret` are asked before reads that can go secret. `UnitInRange` answers strangers with secrets even out of combat.
-- **Calling Good News code on WoW Forever**: `Good-News.lua` and its panels aren't loaded there, so `ns.ClaimGoodNewsResurrect`, `ns.BuildGoodNewsOptions` and the Good News `ns.FEATURES` row are nil. Test before calling. `Good-News-Abilities.lua` must stay in every TOC: Return Buff reads `ns.GetGoodNewsRows`.
+- **Registering the combat log on WoW Forever or Retail**: `ADDON_ACTION_FORBIDDEN`, uncatchable by `pcall`. Core picks `UNIT_AURA` on Camelot and Mainline.
+- **Testing a secret value on WoW Forever or Retail**: comparing, concatenating or sending one errors. Every value from an aura, unit, friend lookup or `PerformEmote` passes `ns.IsPlain` first; `ns.AreAurasSecret` / `ns.IsUnitIdentitySecret` are asked before reads that can go secret. `UnitInRange` answers strangers with secrets even out of combat.
+- **Calling Good News code on WoW Forever or Retail**: `Good-News.lua` and its panels aren't loaded there, so `ns.ClaimGoodNewsResurrect`, `ns.BuildGoodNewsOptions` and the Good News `ns.FEATURES` row are nil. Test before calling. `Good-News-Abilities.lua` must stay in every TOC: Return Buff reads `ns.GetGoodNewsRows`.
 - **Three names for one feature**: players see Return Buff, and its panel is Return the Favor (`TAB_RETURN_BUFF`); the code, saved keys, Diagnostics' builder and `BUFF_BACK_*` strings say Buff Back. Search all three.
 - **Editing a macro in combat**: the game refuses. Return Buff defers through `pending` and `PLAYER_REGEN_ENABLED`; the Thank You macros skip and catch up at the next reconcile.
 - **`[target=Name]` in the Return Buff macro**: resolves only a party or raid member, never a stranger. The body uses `/targetexact`, `/cast`, `/targetlasttarget`.
@@ -377,13 +383,18 @@ All on `Options/Options-Kit.lua` (`ns.OptionsKit`): rows, widths, `Kit.Example`,
 - **Reusing a grid ID**: `models[gridId]` is overwritten and the first grid's widgets draw the second's settings.
 - **Hiding Wave's tabs instead of omitting them**: AceConfigDialog still draws the empty bordered tab frame, because it reads a child group's `hidden` against the parent's path. `ns.BuildWaveToFriendsOptions` leaves them out while off; it is rebuilt every repaint, so they return on the switch.
 - **A Custom List None returning nil**: nil falls through to Friends and Guilds and waves anyway. `PickGreeting` returns `""`, a match that plays nothing.
-- **Once per Session as a duration**: stored as setting `0`; `SetCooldown` turns it into `math.huge`. Treating 0 as zero seconds would wave on every mouseover, and snapping it to the nearest timer in a `get` (panel or menu) would show the wrong choice.
+- **Once per Session as a duration**: Wave stores it as setting `0`; `SetCooldown` turns it into `math.huge`. Treating 0 as zero seconds would wave on every mouseover. `ns.NextStepUp` returns a listed value as it is, so 0 shows as Once per Session in the panel and the menu.
+- **Give Thanks' Once per Session is `Data.ONCE_PER_SESSION`, not 0**: 0 is Off on its lists, so it can't borrow Wave's 0. `TryPraise` turns it into `math.huge`; a timer read that treats it as seconds would praise on every buff.
 - **`UPDATE_MOUSEOVER_UNIT` from unit frames**: fires for raid frames and nameplates too. `ns.IsMouseOverWorld` keeps waves to the 3D world.
 - **Reading a Forever surname with `UnitName`**: can return the first name alone, so a `first last` entry never matches. `UnitKeys` tries `UnitNameUnmodified` first.
 - **Comparing realms as typed**: the client drops spaces, hyphens and apostrophes. `NormalizeRealm` folds both sides.
 - **Writing another character's Ignored Buffs through `ns.db.char`**: that is the current character only. Go through `ns.GetIgnoredBuffsForScope`, which reaches `ns.db.sv.char` for the rest.
 - **Keying tree groups by position**: the tree remembers the selection by arg key, so a shifting index reselects a different character. Key by scope.
-- **A saved seconds value off the scale**: AceConfig draws an empty dropdown. `NearestChoice` (and the menu's `Nearest`) shows the closest step without rewriting.
+- **A saved timer value off its list**: AceConfig draws an empty dropdown. `ns.NextStepUp` (panels and menu) shows the next step up, never a shorter timer, without rewriting the stored value.
+- **Nesting a sub-panel by title**: `AddToBlizOptions` can't find a non-top-level parent by name. Pass the parent's registry key to `Kit.RegisterPanel`, which resolves the captured category ID.
+- **A second `PLAYER_REGEN_ENABLED` handler**: `ns.SetEventHandler` keeps one handler per event, so a feature attaching its own replaces Core's `OnPlayerRegenEnabled` and silently drops Return Buff's replay, the aura catch-up and the held praise. Add a nil-checked call there instead.
+- **Catching up auras before the first full read**: every buff already on you would read as landed in the fight and be thanked. `CatchUpCombatAuras` does nothing until `knownAurasRead`.
+- **Praising a held buff without re-checking**: a buff can be ignored, switched off or worn off before the fight ends. `ns.FlushCombatThanks` re-checks the switch, Ignored Buffs and the buff on you; the cooldowns are spent only then, in `TryPraise`.
 - **Welcome on `PLAYER_ENTERING_WORLD`**: refires every loading screen. `welcomeMessageShown` holds it to once.
 - **Stale safety timers**: an earlier timer could end a newer pause. `safetyToken` prevents it.
 - **Hoisting the macro count**: enabling several buttons on a nearly full list would overshoot. `ReconcileMacros` re-reads `GetNumMacros()` per macro.
@@ -396,7 +407,7 @@ All on `Options/Options-Kit.lua` (`ns.OptionsKit`): rows, widths, `Kit.Example`,
 - **Keying Good News by the aura ID**: the spellcast events carry the cast ID, which differs from the aura on rows like Misdirection. `castLookup` is keyed by cast; the checkbox is saved under the watched (aura) ID.
 - **Saving one rank's checkbox**: the other ranks still read ticked. The toggle's `set` writes every `watchedIds` entry.
 - **Announcing Jumper Cables on SUCCEEDED**: the cast succeeds whether or not the target revives. `RESURRECT` casts stay parked until `ns.ClaimGoodNewsResurrect`; `Sweep` runs first there so a failed jolt's stale record can't be claimed by a later revive.
-- **A `RESURRECT` row on WoW Forever**: its combat log is closed to add-ons, so the whisper would never release. `BuildLookup` drops such rows on Camelot, and the Camelot file lists none.
+- **A `RESURRECT` row on WoW Forever or Retail**: its combat log is closed to add-ons, so the whisper would never release. `BuildLookup` drops such rows on Camelot and Mainline, and neither file lists one.
 - **Caching `ns.ClaimGoodNewsResurrect` in a local**: Manifests replaces it at load with a logging wrapper, so Buff-Tracking reads it through `ns` at call time; a cached copy would bypass the RESURRECT log line.
 - **Reading the duration at SUCCEEDED**: the aura hasn't landed yet. `Announce` waits `AURA_SETTLE` and re-checks `ns.UnitHasGUID`, since `target` or `mouseover` may name someone else by then.
 - **Guessing a recipient from the cast's target name**: `UNIT_SPELLCAST_SENT` gives a name, no unit or GUID, and nothing proves a bare name isn't a pet (a whisper to one bounces). `ResolveUnitByName` must find a held unit with a `Player-` GUID or the cast is dropped.

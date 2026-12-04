@@ -346,19 +346,16 @@ end
 
 --[[
     Durations run to round numbers, so the largest whole unit states one exactly.
-    Exposed on ns for the options panels' duration dropdowns. `forceSeconds`
-    keeps the seconds wording whatever the size: the rounding is right for a
-    duration read as a length ("1 Minute" for 89s) but wrong for a fixed menu
-    choice, where 89 would print as "1 Minute" directly beneath "55 Seconds".
-    The minute and hour rungs word Wave to Friends' cooldown dropdown, which
-    runs in minutes.
+    Exposed on ns for every timer dropdown, in the options panels and the
+    mini-map menu: each step of the standard list of times (Data.lua) is a whole
+    number of seconds, minutes or hours, so 60 reads "1 Minute".
 ]]
-local function FormatDuration(seconds, forceSeconds)
+local function FormatDuration(seconds)
 	seconds = math.floor((seconds or 0) + 0.5)
 	local template, count
-	if not forceSeconds and seconds >= 3600 then
+	if seconds >= 3600 then
 		template, count = D_HOURS, math.floor(seconds / 3600 + 0.5)
-	elseif not forceSeconds and seconds >= 60 then
+	elseif seconds >= 60 then
 		template, count = D_MINUTES, math.floor(seconds / 60 + 0.5)
 	else
 		template, count = D_SECONDS, seconds

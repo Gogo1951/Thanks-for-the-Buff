@@ -32,6 +32,8 @@ L["MESSAGE_CANT_THANK_SELF"] = "Vous ne pouvez pas vous remercier vous-même !"
 
 L["UNKNOWN_SPELL"] = "Sort inconnu"
 L["SAMPLE_EXAMPLE"] = "Exemple"
+-- The cooldown choice shared by Give Thanks and Wave to Friends.
+L["ONCE_PER_SESSION"] = "Une fois par session"
 
 --------------------------------------------------------------------------------
 -- Options: Main Panel
@@ -203,7 +205,7 @@ L["IGNORED_BUFFS_ADD_RECENT_DESCRIPTION"] =
 L["IGNORED_BUFFS_RECENT_FROM"] = "%s, de %s"
 L["IGNORED_BUFFS_ADD"] = "Ajouter une amélioration"
 L["IGNORED_BUFFS_ADD_DESCRIPTION"] =
-	"Saisissez un ID de sort, ou faites Maj-clic sur le lien d'une amélioration pour l'insérer dans le champ, puis appuyez sur Entrée."
+	"Saisissez un ID de sort, ou faites Maj + clic gauche sur le lien d'une amélioration pour l'insérer dans le champ, puis appuyez sur Entrée."
 L["IGNORED_BUFFS_EMPTY"] = "Aucune amélioration ignorée pour l'instant. Ajoutez-en une ci-dessus."
 L["IGNORED_BUFFS_REMOVE"] = "Retire cette amélioration de la liste."
 L["IGNORED_BUFFS_NOT_FOUND"] = "Aucune amélioration trouvée pour %s."
@@ -245,12 +247,24 @@ L["BUTTON_WHISPER_DESCRIPTION"] =
 	"Définit ce que ce bouton chuchote à votre cible. {name} devient son nom. Laissez vide pour n'envoyer aucun chuchotement."
 L["BUTTON_TOKENS"] = "Balises : %s la personne que vous remerciez"
 
--- Return Buff
+--------------------------------------------------------------------------------
+-- Options: Return the Favor
+--------------------------------------------------------------------------------
+
 L["TAB_RETURN_BUFF"] = "Rendre la pareille"
 L["RETURN_BUFF_DESCRIPTION"] =
 	"Rendez la pareille. Chaque fois qu'un joueur hors de votre groupe vous améliore, la macro %s le cible, et une seule pression lui renvoie votre amélioration."
 L["RETURN_BUFF_ENABLE_DESCRIPTION"] =
 	"Crée une macro nommée %s qui lance votre amélioration sur le dernier joueur hors de votre groupe qui vous a amélioré, et la supprime quand vous désactivez cette option."
+L["RETURN_BUFF_FEATURE_DESCRIPTION"] =
+	"Active la macro Rendre la pareille, qui lance votre amélioration sur le dernier joueur hors de votre groupe qui vous a amélioré."
+-- %s is the macro's name.
+L["RETURN_BUFF_MENU_DESCRIPTION"] =
+	"Une pression sur votre macro %s lance votre amélioration sur le dernier joueur hors de votre groupe qui vous a amélioré."
+-- %s is the player the macro casts on; %d their level.
+L["RETURN_BUFF_MENU_AIMED"] = "Vise %s."
+L["RETURN_BUFF_MENU_AIMED_LEVEL"] = "Vise %s (niveau %d)."
+L["RETURN_BUFF_MENU_NOBODY"] = "Personne ne vous a encore amélioré, elle lance donc sur votre cible."
 L["RETURN_BUFF_SPELL"] = "Amélioration à lancer"
 L["RETURN_BUFF_SPELL_DESCRIPTION"] = "Définit laquelle de vos améliorations la macro lance."
 L["RETURN_BUFF_EXAMPLE"] = "%s vous a donné une amélioration en dernier, donc la macro lui lance %s."
@@ -279,7 +293,6 @@ L["WAVE_RESTING_ENABLE"] = "Seulement en ville"
 L["WAVE_RESTING_ENABLE_DESCRIPTION"] = "Ne salue que lorsque vous êtes au repos, dans une ville ou une auberge."
 L["WAVE_COOLDOWN"] = "Délai pour un même joueur"
 L["WAVE_COOLDOWN_DESCRIPTION"] = "Définit le délai avant que le même joueur puisse être salué à nouveau."
-L["WAVE_COOLDOWN_ONCE_PER_SESSION"] = "Une fois par session"
 -- %s is the default emotes' slash commands, as the client names them.
 L["WAVE_EMOTES_RESET_DEFAULTS_DESCRIPTION"] = "Remet la liste sur %s uniquement."
 
@@ -375,13 +388,13 @@ L["MENU_WHISPER"] = "Chuchotement de remerciement"
 L["MENU_PRINT"] = "Messages texte"
 L["MENU_SOUND"] = "Effets sonores"
 
--- %d is how many emotes the Emotes List has ticked.
+-- %d is how many emotes the Emotes List has checked.
 L["MENU_CHECKED"] = "%d cochés"
 L["MENU_CHOOSE_EMOTES"] = "Choisir les emotes"
 L["MENU_RECENT"] = "Améliorations récentes"
-L["MENU_RECENT_NOTE"] = "Cliquez sur une amélioration pour l'ignorer."
+L["MENU_RECENT_HELP"] = "Cliquez pour ignorer cette amélioration sur ce personnage."
 L["MENU_RECENT_EMPTY"] = "Aucune amélioration d'autres joueurs pour l'instant."
-L["MENU_IGNORED_NOTE"] = "Cliquez sur une amélioration pour ne plus l'ignorer."
+L["MENU_IGNORED_HELP"] = "Cliquez pour ne plus ignorer cette amélioration."
 L["MENU_IGNORED_EMPTY"] = "Aucune amélioration ignorée pour l'instant."
 
 -- %s is the buff's link.

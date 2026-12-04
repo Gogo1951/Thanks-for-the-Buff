@@ -255,7 +255,7 @@ ns.GetItemStats = C_Item.GetItemStats or GetItemStats
     An item's or spell's tooltip as plain lines, a right-hand column kept after
     " >> ". kind is "item" or "spell". C_TooltipInfo hands the lines over as
     data where the client ships its GetItemByID and GetSpellByID getters (WoW
-    Forever); elsewhere they are read off a hidden tooltip that is never shown
+    Forever and Retail); elsewhere they are read off a hidden tooltip that is never shown
     (Classic Era and TBC Anniversary). Color escapes are stripped so each line
     reads as its words. Resolved once at load. A read can throw on an odd id, so
     callers protect it.

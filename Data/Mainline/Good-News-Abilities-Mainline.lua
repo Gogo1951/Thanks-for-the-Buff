@@ -1,18 +1,18 @@
 local _, ns = ...
 local Data = ns.Data
 
-local AURA, CAST, RESURRECT = Data.GOOD_NEWS_DETECT.AURA, Data.GOOD_NEWS_DETECT.CAST, Data.GOOD_NEWS_DETECT.RESURRECT
+local AURA, CAST = Data.GOOD_NEWS_DETECT.AURA, Data.GOOD_NEWS_DETECT.CAST
 
 -- { class, detect, labelItem, noDuration, triggers = { { spell, aura, item } } }, -- Name
 ns.GOOD_NEWS_ABILITIES = {
-	-- Items ---------------------------------------------------------------------
+	-- Death Knight --------------------------------------------------------------
 	{
 		class = "DEATHKNIGHT",
-		detect = AURA,
+		detect = CAST,
 		triggers = {
-			{ spell = 49016 },
+			{ spell = 61999 },
 		},
-	}, -- Unholy Frenzy
+	}, -- Raise Ally
 	-- Druid ---------------------------------------------------------------------
 	{
 		class = "DRUID",
@@ -26,14 +26,44 @@ ns.GOOD_NEWS_ABILITIES = {
 		detect = CAST,
 		triggers = {
 			{ spell = 20484 },
-			{ spell = 20739 },
-			{ spell = 20742 },
-			{ spell = 20747 },
-			{ spell = 20748 },
-			{ spell = 26994 },
-			{ spell = 48477 },
 		},
 	}, -- Rebirth
+	{
+		class = "DRUID",
+		detect = AURA,
+		triggers = {
+			{ spell = 102342 },
+		},
+	}, -- Ironbark
+	-- Evoker --------------------------------------------------------------------
+	{
+		class = "EVOKER",
+		detect = AURA,
+		triggers = {
+			{ spell = 360827 },
+		},
+	}, -- Blistering Scales
+	{
+		class = "EVOKER",
+		detect = AURA,
+		triggers = {
+			{ spell = 409311 },
+		},
+	}, -- Prescience
+	{
+		class = "EVOKER",
+		detect = AURA,
+		triggers = {
+			{ spell = 369459 },
+		},
+	}, -- Source of Magic
+	{
+		class = "EVOKER",
+		detect = AURA,
+		triggers = {
+			{ spell = 357170 },
+		},
+	}, -- Time Dilation
 	-- Hunter --------------------------------------------------------------------
 	{
 		class = "HUNTER",
@@ -57,39 +87,21 @@ ns.GOOD_NEWS_ABILITIES = {
 			{ spell = 53480 },
 		},
 	}, -- Roar of Sacrifice
-	-- Mage ----------------------------------------------------------------------
+	-- Monk ----------------------------------------------------------------------
 	{
-		class = "MAGE",
+		class = "MONK",
 		detect = AURA,
 		triggers = {
-			{ spell = 1008 },
-			{ spell = 8455 },
-			{ spell = 10169 },
-			{ spell = 10170 },
-			{ spell = 27130 },
-			{ spell = 43017 },
+			{ spell = 116849 },
 		},
-	}, -- Amplify Magic
+	}, -- Life Cocoon
 	{
-		class = "MAGE",
+		class = "MONK",
 		detect = AURA,
 		triggers = {
-			{ spell = 604 },
-			{ spell = 8450 },
-			{ spell = 8451 },
-			{ spell = 10173 },
-			{ spell = 10174 },
-			{ spell = 33944 },
-			{ spell = 43015 },
+			{ spell = 116841 },
 		},
-	}, -- Dampen Magic
-	{
-		class = "MAGE",
-		detect = AURA,
-		triggers = {
-			{ spell = 54646 },
-		},
-	}, -- Focus Magic
+	}, -- Tiger's Lust
 	-- Paladin -------------------------------------------------------------------
 	{
 		class = "PALADIN",
@@ -102,55 +114,52 @@ ns.GOOD_NEWS_ABILITIES = {
 		class = "PALADIN",
 		detect = AURA,
 		triggers = {
-			{ spell = 19752 },
+			{ spell = 156910 },
 		},
-	}, -- Divine Intervention
+	}, -- Beacon of Faith
 	{
 		class = "PALADIN",
 		detect = AURA,
 		triggers = {
 			{ spell = 1044 },
 		},
-	}, -- Hand of Freedom
+	}, -- Blessing of Freedom
 	{
 		class = "PALADIN",
 		detect = AURA,
 		triggers = {
 			{ spell = 1022 },
-			{ spell = 5599 },
-			{ spell = 10278 },
 		},
-	}, -- Hand of Protection
+	}, -- Blessing of Protection
 	{
 		class = "PALADIN",
 		detect = AURA,
 		triggers = {
 			{ spell = 6940 },
-			{ spell = 20729 },
-			{ spell = 27147 },
-			{ spell = 27148 },
 		},
-	}, -- Hand of Sacrifice
+	}, -- Blessing of Sacrifice
+	{
+		class = "PALADIN",
+		detect = AURA,
+		triggers = {
+			{ spell = 204018 },
+		},
+	}, -- Blessing of Spellwarding
+	{
+		class = "PALADIN",
+		detect = CAST,
+		triggers = {
+			{ spell = 391054 },
+		},
+	}, -- Intercession
 	{
 		class = "PALADIN",
 		detect = CAST,
 		triggers = {
 			{ spell = 633 },
-			{ spell = 2800 },
-			{ spell = 10310 },
-			{ spell = 27154 },
-			{ spell = 48788 },
 		},
 	}, -- Lay on Hands
 	-- Priest --------------------------------------------------------------------
-	{
-		class = "PRIEST",
-		detect = AURA,
-		noDuration = true,
-		triggers = {
-			{ spell = 6346 },
-		},
-	}, -- Fear Ward
 	{
 		class = "PRIEST",
 		detect = AURA,
@@ -158,6 +167,13 @@ ns.GOOD_NEWS_ABILITIES = {
 			{ spell = 47788 },
 		},
 	}, -- Guardian Spirit
+	{
+		class = "PRIEST",
+		detect = CAST,
+		triggers = {
+			{ spell = 73325 },
+		},
+	}, -- Leap of Faith
 	{
 		class = "PRIEST",
 		detect = AURA,
@@ -178,7 +194,7 @@ ns.GOOD_NEWS_ABILITIES = {
 		detect = AURA,
 		noDuration = true,
 		triggers = {
-			{ spell = 57934, aura = 57933 },
+			{ spell = 57934 },
 		},
 	}, -- Tricks of the Trade
 	-- Shaman --------------------------------------------------------------------
@@ -196,13 +212,6 @@ ns.GOOD_NEWS_ABILITIES = {
 			{ spell = 32182 },
 		},
 	}, -- Heroism
-	{
-		class = "SHAMAN",
-		detect = AURA,
-		triggers = {
-			{ spell = 131 },
-		},
-	}, -- Water Breathing
 	{
 		class = "SHAMAN",
 		detect = AURA,
@@ -227,13 +236,6 @@ ns.GOOD_NEWS_ABILITIES = {
 			{ spell = 3411 },
 		},
 	}, -- Intervene
-	{
-		class = "WARRIOR",
-		detect = AURA,
-		triggers = {
-			{ spell = 50720 },
-		},
-	}, -- Vigilance
 	-- Items ---------------------------------------------------------------------
 	{
 		detect = AURA,
@@ -259,41 +261,12 @@ ns.GOOD_NEWS_ABILITIES = {
 			{ spell = 35475, item = 29528 },
 		},
 	}, -- Drums of War
-	{
-		detect = AURA,
-		triggers = {
-			{ spell = 351355, item = 185848 },
-		},
-	}, -- Greater Drums of Battle
-	{
-		detect = AURA,
-		triggers = {
-			{ spell = 351358, item = 185850 },
-		},
-	}, -- Greater Drums of Restoration
-	{
-		detect = AURA,
-		triggers = {
-			{ spell = 351359, item = 185851 },
-		},
-	}, -- Greater Drums of Speed
-	{
-		detect = AURA,
-		triggers = {
-			{ spell = 351360, item = 185852 },
-		},
-	}, -- Greater Drums of War
 	-- Warlock -------------------------------------------------------------------
 	{
 		class = "WARLOCK",
 		detect = AURA,
-		labelItem = 16893,
 		triggers = {
-			{ spell = 20764, item = 16895 },
-			{ spell = 20762, item = 16892 },
-			{ spell = 20765, item = 16896 },
-			{ spell = 27239, item = 22116 },
-			{ spell = 20763, item = 16893 },
+			{ spell = 20707 },
 		},
 	}, -- Soulstone
 	-- Items ---------------------------------------------------------------------
@@ -309,8 +282,9 @@ ns.GOOD_NEWS_ABILITIES = {
 			{ spell = 43197, item = 33460 },
 			{ spell = 48103, item = 37097 },
 			{ spell = 48104, item = 37098 },
+			{ spell = 89342, item = 63307 },
 		},
-	}, -- Scroll of Spirit
+	}, -- Scroll of Versatility
 	{
 		detect = AURA,
 		labelItem = 1180,
@@ -323,6 +297,7 @@ ns.GOOD_NEWS_ABILITIES = {
 			{ spell = 43198, item = 33461 },
 			{ spell = 48101, item = 37093 },
 			{ spell = 48102, item = 37094 },
+			{ spell = 89345, item = 63306 },
 		},
 	}, -- Scroll of Stamina
 	{
@@ -337,6 +312,7 @@ ns.GOOD_NEWS_ABILITIES = {
 			{ spell = 43199, item = 33462 },
 			{ spell = 58448, item = 43465 },
 			{ spell = 58449, item = 43466 },
+			{ spell = 89346, item = 63304 },
 		},
 	}, -- Scroll of Strength
 	{
@@ -351,6 +327,7 @@ ns.GOOD_NEWS_ABILITIES = {
 			{ spell = 43196, item = 33459 },
 			{ spell = 58452, item = 43467 },
 			{ spell = 58453, item = 43468 },
+			{ spell = 89344, item = 63308 },
 		},
 	}, -- Scroll of Protection
 	{
@@ -365,6 +342,7 @@ ns.GOOD_NEWS_ABILITIES = {
 			{ spell = 43195, item = 33458 },
 			{ spell = 48099, item = 37091 },
 			{ spell = 48100, item = 37092 },
+			{ spell = 89347, item = 63305 },
 		},
 	}, -- Scroll of Intellect
 	{
@@ -379,6 +357,7 @@ ns.GOOD_NEWS_ABILITIES = {
 			{ spell = 43194, item = 33457 },
 			{ spell = 58450, item = 43463 },
 			{ spell = 58451, item = 43464 },
+			{ spell = 89343, item = 63303 },
 		},
 	}, -- Scroll of Agility
 	{
@@ -387,14 +366,45 @@ ns.GOOD_NEWS_ABILITIES = {
 			{ spell = 23060 },
 		},
 	}, -- Battle Squawk
-	{
-		detect = RESURRECT,
-		labelItem = 7148,
-		triggers = {
-			{ spell = 8342, item = 7148 },
-			{ spell = 22999, item = 18587 },
-			{ spell = 54732, item = 40772 },
-			{ spell = 164729, item = 114943 },
-		},
-	}, -- Jumper Cables
 }
+
+--[[
+How We Got the Data
+
+Last Validated
+	2026-12-03, wago.tools, Retail 12.1.7.71263
+
+Notes
+	- The spells and items you cast on another player that Good News can whisper them about (Features/Good-News.lua). One entry is one checkbox on the Tracked Abilities panel. Hand-picked, not queried: each is a buff, cooldown or rescue cast on one other player, where knowing who gave it is worth a whisper.
+	- Retail's TOC leaves Good News out, as WoW Forever's does, so on this client the class AURA rows feed only Return Buff's list (Features/Buff-Back.lua) and Diagnostics. The rows are kept whole so Good News can load here later without new data.
+	- The name after each entry is for people; the panel takes names, icons and tooltips from the game. StyLua spreads long entries over several lines, so find one by the name on its closing brace.
+	- class is the class heading on the Tracked Abilities panel. Without one the row sits in the Items list.
+	- labelItem is an item whose game name labels a group named after one of its own items (the stat scrolls), so the label is the game's own in every locale.
+	- detect is AURA or CAST, from Data.GOOD_NEWS_DETECT in Data/Data.lua. AURA reads the buff's length off the player you cast it on; CAST is a one-shot with nothing to time (Rebirth, Raise Ally, Intercession, Lay on Hands, Leap of Faith). This client's combat log is closed to add-ons, as WoW Forever's is, so no RESURRECT row is listed: the whisper could never release.
+	- noDuration marks a buff spent by an event rather than by time, so the whisper leaves out its length: Misdirection and Tricks of the Trade carry it. It matters most on short buffs, which would otherwise slip under the under-a-minute cap and whisper a countdown that means nothing.
+	- triggers lists the ranks or variants one checkbox covers: a spell alone, a spell with an aura where the aura's ID differs from the cast's (Misdirection), or an item with the spell it casts, which shows the item's icon and name. UNIT_SPELLCAST_SENT carries the spell ID, so that is what each trigger is matched on.
+	- This client has no ranks, so each class row lists one ID its SpellName holds. Every class row is on its class's skill line (SkillLineAbility), a current talent (TraitDefinition) or a pet specialization spell (SpecializationSpells: Master's Call 53271). Soulstone is the warlock's own spell here (20707), cast straight on another player, so it carries no item or labelItem.
+	- Tricks of the Trade watches its cast (57934): the 57933 aura older clients put on the ally isn't in this client's SpellName.
+	- The stat scrolls run from the first rank to IX, each scroll with the spell it casts. Item 1181 is Scroll of Versatility on this client, so that group reads Scroll of Versatility.
+	- Battle Squawk is cast by the Battle Chicken, not by you, so it reaches Good News through your pet's cast events. It carries no item on purpose: item 10725 would label the checkbox as a second Gnomish Battle Chicken.
+	- Not tracked: Unholy Frenzy, Fear Ward and the Greater Drums, which this client's SpellName doesn't hold; Vigilance, which it holds but no class talent tree or skill line offers; Goblin Jumper Cables and the Gnomish Army Knife, which need the combat log (RESURRECT); and the bloodlust casts beyond Bloodlust and Heroism (Time Warp, Fury of the Aspects, Primal Rage), left out as on older clients.
+	- Every row starts ticked. A player's own choice is saved in goodNews.watched under each ID the row watches (a trigger's aura when it names one, else its spell), and is never overwritten.
+
+SQL (CMaNGOS)
+	TODO: Add SQL Query
+
+Wowhead
+	None.
+
+wago.tools
+	https://wago.tools/db2/SpellName?build=12.1.7.71263
+	https://wago.tools/db2/SpellMisc?build=12.1.7.71263
+	https://wago.tools/db2/SkillLineAbility?build=12.1.7.71263
+	https://wago.tools/db2/SkillLine?build=12.1.7.71263
+	https://wago.tools/db2/TraitDefinition?build=12.1.7.71263
+	https://wago.tools/db2/SpecializationSpells?build=12.1.7.71263
+	https://wago.tools/db2/ItemSparse?build=12.1.7.71263
+
+QuestieDB
+	None.
+]]

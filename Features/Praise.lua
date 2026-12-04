@@ -1,4 +1,5 @@
 local _, ns = ...
+local Data = ns.Data
 
 --[[
     Reacting to a stranger's buff: the praise cooldowns, the emote target, and
@@ -11,6 +12,13 @@ local _, ns = ...
 --------------------------------------------------------------------------------
 
 local sessionCooldowns = {}
+
+--[[
+    Praise held back by combat: [sourceGUID] = { name, spellID }, one per player,
+    so a player who buffs you several times in a fight is thanked once. Sent by
+    ns.FlushCombatThanks when combat ends. In memory only.
+]]
+local combatThanks = {}
 
 --------------------------------------------------------------------------------
 -- Cooldowns
@@ -227,6 +235,42 @@ local function DeliverPraise(db, guid, name, link, whisperAllowed, emoteAllowed)
 	end
 end
 
+--[[
+    The praise itself, once a buff has cleared every check that doesn't wait:
+    the two praise cooldowns, the whisper throttle and the emote blockers, then
+    the delivery.
+]]
+local function TryPraise(db, sourceGUID, sourceName, link)
+	--[[
+        Two praise cooldowns, both user settings: the overall one keeps a
+        mass-buff moment from turning into a chain of thank-yous, the per-source
+        one keeps a single player from being praised over and over. Neither is
+        spent unless praise is cleared to go out, so a buff that arrives while you
+        are casting or fishing with emotes as your only praise costs nothing. The
+        per-recipient whisper throttle sits on top as a floor no setting can
+        lower, so a short cooldown can't whisper someone into the server's chat
+        squelch.
+    ]]
+	local sourceKey = "praise:" .. sourceGUID
+	if IsOnCooldown(PRAISE_OVERALL_KEY) or IsOnCooldown(sourceKey) then
+		return
+	end
+
+	local whisperAllowed = db.whisperEnabled and PickWhisper(db) and TryWhisperCooldown(sourceGUID)
+	local emoteAllowed = #ns.GetPickableEmotes(db.emotes) > 0 and not ns.GetEmoteBlocker()
+	if not whisperAllowed and not emoteAllowed then
+		return
+	end
+
+	if db.praiseCooldown and db.praiseCooldown > 0 then
+		SetCooldown(PRAISE_OVERALL_KEY, db.praiseCooldown)
+	end
+	-- Once per Session never runs out; the in-memory table is cleared by a /reload.
+	SetCooldown(sourceKey, db.cooldown == Data.ONCE_PER_SESSION and math.huge or db.cooldown)
+
+	DeliverPraise(db, sourceGUID, sourceName, link, whisperAllowed, emoteAllowed)
+end
+
 local function HandleStrangersBuff(sourceGUID, sourceName, spellID)
 	-- Return Buff aims at whoever this was, at their level, whether or not Give Thanks is on.
 	ns.SetBuffBackTarget(sourceName, sourceGUID)
@@ -269,34 +313,35 @@ local function HandleStrangersBuff(sourceGUID, sourceName, spellID)
 		return
 	end
 
-	--[[
-        Two praise cooldowns, both user settings: the overall one keeps a
-        mass-buff moment from turning into a chain of thank-yous, the per-source
-        one keeps a single player from being praised over and over. Neither is
-        spent unless praise is cleared to go out, so a buff that arrives while you
-        are in combat, casting or fishing with emotes as your only praise costs
-        nothing. The
-        per-recipient whisper throttle sits on top as a floor no setting can
-        lower, so a short cooldown can't whisper someone into the server's chat
-        squelch.
-    ]]
-	local sourceKey = "praise:" .. sourceGUID
-	if IsOnCooldown(PRAISE_OVERALL_KEY) or IsOnCooldown(sourceKey) then
+	-- In combat the praise waits for it to end (ns.FlushCombatThanks); the notifications above don't.
+	if InCombatLockdown() then
+		combatThanks[sourceGUID] = { name = sourceName, spellID = spellID }
 		return
 	end
 
-	local whisperAllowed = db.whisperEnabled and PickWhisper(db) and TryWhisperCooldown(sourceGUID)
-	local emoteAllowed = #ns.GetPickableEmotes(db.emotes) > 0 and not ns.GetEmoteBlocker()
-	if not whisperAllowed and not emoteAllowed then
-		return
-	end
-
-	if db.praiseCooldown and db.praiseCooldown > 0 then
-		SetCooldown(PRAISE_OVERALL_KEY, db.praiseCooldown)
-	end
-	SetCooldown(sourceKey, db.cooldown)
-
-	DeliverPraise(db, sourceGUID, sourceName, link, whisperAllowed, emoteAllowed)
+	TryPraise(db, sourceGUID, sourceName, link)
 end
 
 ns.HandleStrangersBuff = HandleStrangersBuff
+
+--[[
+    Combat has ended: send the praise it held back, under the same switches,
+    Ignored Buffs and cooldowns as any other. A buff that wore off during the
+    fight is let go. The print and the sound already went out when it landed.
+]]
+function ns.FlushCombatThanks()
+	if InCombatLockdown() or not next(combatThanks) then
+		return
+	end
+	local held = combatThanks
+	combatThanks = {}
+	local db = ns.db and ns.db.profile.strangers
+	if not (db and db.enabled) then
+		return
+	end
+	for sourceGUID, entry in pairs(held) do
+		if not ns.IsBuffIgnored(entry.spellID) and ns.GetBuffDuration("player", entry.spellID) then
+			TryPraise(db, sourceGUID, entry.name, ns.GetBuffLink(entry.spellID))
+		end
+	end
+end

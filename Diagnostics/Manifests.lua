@@ -169,24 +169,29 @@ ns.DIAGNOSTIC_API_CHECKS = {
 }
 
 --[[
-    Each flavor's buff detection, probed only where it runs: WoW Forever reads
-    UNIT_AURA and names a caster out of nameplate range from its GUID, and asks
-    C_Secrets before every read; every other flavor reads the combat log. Wave
-    to Friends' Custom List reads a WoW Forever name's surname through
-    UnitNameUnmodified, and a realm client's home realm through
+    Each flavor's buff detection, probed only where it runs: WoW Forever and
+    Retail read UNIT_AURA and name a caster out of nameplate range from its
+    GUID, and ask C_Secrets before every read; every other flavor reads the
+    combat log. Wave to Friends' Custom List reads a WoW Forever name's surname
+    through UnitNameUnmodified, and a realm client's home realm through
     GetNormalizedRealmName; both skip the read where the client lacks it.
 ]]
 if ns.FLAVOR == "Camelot" then
+	local checks = ns.DIAGNOSTIC_API_CHECKS
+	checks[#checks + 1] = { "UnitNameUnmodified (guarded)", HasGlobalFunction("UnitNameUnmodified") }
+else
+	local checks = ns.DIAGNOSTIC_API_CHECKS
+	checks[#checks + 1] = { "GetNormalizedRealmName (guarded)", HasGlobalFunction("GetNormalizedRealmName") }
+end
+if ns.FLAVOR == "Camelot" or ns.FLAVOR == "Mainline" then
 	local checks = ns.DIAGNOSTIC_API_CHECKS
 	checks[#checks + 1] = { "C_UnitAuras.GetAuraCasterGUID", HasFunction("C_UnitAuras", "GetAuraCasterGUID") }
 	checks[#checks + 1] = { "UnitNameFromGUID", HasGlobalFunction("UnitNameFromGUID") }
 	checks[#checks + 1] =
 		{ "C_Secrets.ShouldUnitIdentityBeSecret", HasFunction("C_Secrets", "ShouldUnitIdentityBeSecret") }
 	checks[#checks + 1] = { "C_Secrets.ShouldAurasBeSecret", HasFunction("C_Secrets", "ShouldAurasBeSecret") }
-	checks[#checks + 1] = { "UnitNameUnmodified (guarded)", HasGlobalFunction("UnitNameUnmodified") }
 else
 	local checks = ns.DIAGNOSTIC_API_CHECKS
-	checks[#checks + 1] = { "GetNormalizedRealmName (guarded)", HasGlobalFunction("GetNormalizedRealmName") }
 	checks[#checks + 1] = { "CombatLogGetCurrentEventInfo", HasGlobalFunction("CombatLogGetCurrentEventInfo") }
 	checks[#checks + 1] = {
 		"COMBATLOG_OBJECT_* affiliation / reaction / type flags",
@@ -220,7 +225,7 @@ end
 
 -- The add-on's own example reports, appended to the shared Event Log intro.
 ns.DiagnosticsStrings.EVENT_LOG_EXAMPLES =
-	"Best for 'nobody got thanked' reports. It records each buff that lands on you, decoded: the spell, who cast it, how long it lasts, and, off WoW Forever, whether the combat log calls them a friendly player outside your group. On WoW Forever it records each buff added to you with the gate, if any, that kept TFTB from reading it, and who cast each one it read. For 'nobody got waved at' reports, each time you mouse over someone records UPDATE_MOUSEOVER_UNIT; with none, the game never told TFTB. For 'my Good News whisper never went out' reports (Good News isn't on WoW Forever), each cast of an ability Good News tracks records UNIT_SPELLCAST_SENT, naming who you cast at, then UNIT_SPELLCAST_SUCCEEDED once it goes off, and each revive of yours records RESURRECT, which a Jumper Cables whisper waits for; every other cast is only counted, at the end. For 'my Return Buff macro still aims at the old player' reports, PLAYER_REGEN_ENABLED records each time combat ends, when a macro edit combat held back goes through."
+	"Best for 'nobody got thanked' reports. It records each buff that lands on you, decoded: the spell, who cast it, how long it lasts, and, off WoW Forever and Retail, whether the combat log calls them a friendly player outside your group. On WoW Forever and Retail it records each buff added to you with the gate, if any, that kept TFTB from reading it, and who cast each one it read; a buff that reads 'in combat' is read once combat ends. For 'nobody got waved at' reports, each time you mouse over someone records UPDATE_MOUSEOVER_UNIT; with none, the game never told TFTB. For 'my Good News whisper never went out' reports (Good News isn't on WoW Forever or Retail), each cast of an ability Good News tracks records UNIT_SPELLCAST_SENT, naming who you cast at, then UNIT_SPELLCAST_SUCCEEDED once it goes off, and each revive of yours records RESURRECT, which a Jumper Cables whisper waits for; every other cast is only counted, at the end. For 'my thanks came late' and 'my Return Buff macro still aims at the old player' reports, PLAYER_REGEN_ENABLED records each time combat ends, when the thanks combat held back go out and a macro edit it held back goes through."
 
 --[[
     How many emotes a list has picked, out of how many this client offers, and
@@ -244,6 +249,14 @@ local function EmotesPicked(emotes)
 		text = text .. string.format(" (%d NOT ON CLIENT)", missing)
 	end
 	return text
+end
+
+-- Same-Player Praise Cooldown as the feature reads it: seconds, or Once per Session.
+local function SourceCooldownText(seconds)
+	if seconds == ns.Data.ONCE_PER_SESSION then
+		return "once per session"
+	end
+	return tostring(seconds)
 end
 
 -- A whisper's length, or none when it is empty and so never sent.
@@ -300,7 +313,7 @@ local function EmoteGroupsLine()
 	)
 end
 
--- A value that may be secret on WoW Forever, as text that never tests it.
+-- A value that may be secret on WoW Forever or Retail, as text that never tests it.
 local function PlainText(value)
 	if ns.IsPlain(value) then
 		return tostring(value)
@@ -315,7 +328,7 @@ end
     players outside it), whether they could see an emote (visible, and in range
     where the client checks that, as Praise.lua's CanWitnessEmote reads them),
     and the per-source praise and whisper throttles for that GUID. A target
-    whose identity is secret (WoW Forever) is reported as such and never read
+    whose identity is secret (WoW Forever and Retail) is reported as such and never read
     further.
 ]]
 local function CurrentTargetLine()
@@ -362,7 +375,7 @@ end
     The state most likely to explain a "nothing happens when I get buffed"
     report: who the player is and which profile they're on, how buffs are
     detected on this flavor and whether that path is open right now (the
-    post-loading-screen pause, combat, WoW Forever's secret auras), every
+    post-loading-screen pause, combat, secret auras on WoW Forever and Retail), every
     Give Thanks switch, its whisper text, picked emotes, minimum duration,
     praise throttles and Ignored Buffs, how this client's emotes sort into the
     panel's groups, the sound settings the Master channel answers to, where
@@ -411,9 +424,9 @@ function ns:BuildContextReport()
 		tostring(ns.IsBuffTrackingSetUp and ns.IsBuffTrackingSetUp()),
 		tostring(ns.IsBuffTrackingReady and ns.IsBuffTrackingReady())
 	)
-	if ns.FLAVOR == "Camelot" then
+	if ns.FLAVOR == "Camelot" or ns.FLAVOR == "Mainline" then
 		lines[#lines + 1] =
-			"Buff detection: UNIT_AURA (WoW Forever has no combat log; skipped in combat and while auras are secret)"
+			"Buff detection: UNIT_AURA (no combat log for add-ons here; not read in combat or while auras are secret, so a buff that lands then is read once combat ends)"
 	else
 		lines[#lines + 1] = "Buff detection: combat log"
 	end
@@ -446,7 +459,7 @@ function ns:BuildContextReport()
 			tostring(strangers.praiseDelay),
 			tostring(strangers.praiseCooldown),
 			tostring(strangers.minBuffDuration),
-			tostring(strangers.cooldown)
+			SourceCooldownText(strangers.cooldown)
 		)
 		IgnoredBuffLines(lines, ns.GetIgnoredBuffsForScope(ns.LIST_SCOPE_GLOBAL), "All Characters")
 		IgnoredBuffLines(lines, ns.GetIgnoredBuffsForScope(ns.db.keys.char), "this character")
@@ -533,7 +546,7 @@ local function SortedKeys(set)
 	return keys
 end
 
--- A value that may be secret on WoW Forever, as true or false, never tested while secret.
+-- A value that may be secret on WoW Forever or Retail, as true or false, never tested while secret.
 local function PlainFlag(value)
 	if not ns.IsPlain(value) then
 		return "<secret>"
@@ -892,7 +905,7 @@ function ns:BuildGoodNewsContextReport()
 		lines[#lines + 1] = "Saved variables not initialized."
 		return table.concat(lines, "\n")
 	end
-	-- WoW Forever's TOC leaves Good-News.lua out, though Buff Back still loads its abilities.
+	-- The WoW Forever and Retail TOCs leave Good-News.lua out, though Buff Back still loads its abilities.
 	if not ns.ClaimGoodNewsResurrect then
 		lines[#lines + 1] = "Good News is not loaded on this client."
 		return table.concat(lines, "\n")
@@ -1217,12 +1230,14 @@ local function AuraCasterText(aura)
 end
 
 --[[
-    Forever's version of the case above: UNIT_AURA is excluded from the log
+    WoW Forever and Retail's version of the case above: UNIT_AURA is excluded from the log
     because its update table can't be written as text, so the buff engine calls
     this for each helpful aura added to you (or one whose helpfulness is
     secret), and once for a full update, while logging is on. verdict is the
     first gate that stops the update -- not ready, no db, in combat, auras
-    secret, full update -- or read when the aura goes on to be classified.
+    secret, full update -- or read when the aura goes on to be classified. A
+    buff stopped in combat is read again once combat ends, which this doesn't
+    log.
     verdict read means the buff reached the add-on and the issue is
     downstream, so a read aura also carries who cast it (AuraCasterText) and
     its duration as Give Thanks reads it (nil when it isn't found on you). A
@@ -1260,7 +1275,7 @@ end
     that hand-off is wrapped here to record it first (labeled RESURRECT): the
     spell and the GUID of who got up. A jolt that SUCCEEDED with no RESURRECT
     after it revived nobody, so no whisper was due. Never called on WoW
-    Forever, which has no combat log.
+    Forever or Retail, which have no combat log.
 ]]
 local ClaimGoodNewsResurrect = ns.ClaimGoodNewsResurrect
 if ClaimGoodNewsResurrect then
@@ -1299,10 +1314,9 @@ end
     - every ns.GAME_IDS constant, a spell named through C_Spell.GetSpellName
       (what ns.GetSpellLink builds the panel samples from), requested when it
       loads late;
-    - the client's seconds string, through ns.FormatDuration as the options
-      panels' cooldown, duration and Praise Delay dropdowns label their
-      choices, and its minutes and hours strings, as Wave to Friends' cooldown
-      dropdown labels its choices, with the sample count in the ID cell (1, 2
+    - the client's seconds, minutes and hours strings, through
+      ns.FormatDuration as every timer dropdown in the options panels and the
+      mini-map menu labels its choices, with the sample count in the ID cell (1, 2
       and 5, one count per plural form a Slavic locale has);
     - every curated emote token the Give Thanks and Thank You panels pick
       from, then the ones Wave to Friends starts its lists on, each named by
@@ -1338,7 +1352,7 @@ do
 		}
 	end
 
-	-- { constant, seconds per count, counts }; minutes and hours word the cooldown without forceSeconds.
+	-- { constant, seconds per count, counts }; minutes and hours word the longer timers.
 	for _, unit in ipairs({
 		{ "D_SECONDS", 1, { 1, 2, 5 } },
 		{ "D_MINUTES", 60, { 1, 2, 5 } },
@@ -1351,7 +1365,7 @@ do
 				kind = "globalString",
 				id = count,
 				lookup = function()
-					return ns.FormatDuration(count * size, size == 1)
+					return ns.FormatDuration(count * size)
 				end,
 			}
 		end
@@ -1567,7 +1581,7 @@ ns.DIAGNOSTIC_MESSAGES = function()
 
 	local goodNews = ns.db and ns.db.profile.goodNews
 	local goodNewsTemplate = goodNews and goodNews.whisperMessage or ns.GetDefaultGoodNewsWhisper()
-	-- WoW Forever's TOC leaves Good-News.lua out, so it sends no Good News whisper there.
+	-- The WoW Forever and Retail TOCs leave Good-News.lua out, so it sends no Good News whisper there.
 	if not ns.ClaimGoodNewsResurrect then
 		notes[#notes + 1] = "Good News isn't on this client, so it sends no whisper."
 	elseif goodNewsTemplate == "" then

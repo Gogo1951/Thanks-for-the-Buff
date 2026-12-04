@@ -65,13 +65,13 @@ ns.RETURN_BUFF_SPELLS = {
 How We Got the Data
 
 Last Validated
-	2026-11-26, wago.tools, MoP Classic 5.5.4.71089
+	2026-12-03, wago.tools, MoP Classic 5.5.4.71089
 
 Notes
 	- Spell IDs that feature code needs by name rather than from a list: the sample spells the options panels use for their preview messages.
 	- THANK_YOU_MACRO_ICONS are the icons a Thank You Button macro can wear (Options/Options-Thank-You-Button.lua): bold, distinct item art nobody keeps on a bar, so a Thank You macro stands out. Each is a texture file ID present under the same ID on Classic Era, TBC Anniversary, WoW Forever and MoP Classic. The client gives an icon no name, so the Icon dropdown shows each one as its picture alone, in this order. The second field is the button that starts on it, so buttons 2 through 5 each start on their own icon.
 	- RETURN_BUFF_SPELLS are the everyday buffs each class can cast back with Return Buff (Features/Buff-Back.lua), beside that class's Good News buffs. One row is one buff: its rank IDs, lowest learn level first, named after the first. The macro casts by name, and on clients with ranks picks the rank the last buffer's level can take (ns.GetBuffBackRank). Only IDs this client's SpellName holds are listed, and a class with none has no entry.
-	- This client has no ranks, so each buff is one ID, and some IDs carry later names here: 1459 is Arcane Brilliance, 21562 Power Word: Fortitude, 1038 Hand of Salvation. Earth Shield's 379, also on the shaman skill line, is the heal it triggers, never cast, so it is left out.
+	- This client has no ranks, so each buff is one ID, and some IDs carry later names here: 1459 is Arcane Brilliance, 21562 Power Word: Fortitude, 1038 Hand of Salvation. Earth Shield's 379, also on the shaman skill line, is the heal it triggers, never cast, so it is left out. Two more skill-line spells share a listed buff's name and are left out too: Unending Breath 58267 has no description and no learn level, so no warlock learns it, and Legacy of the Emperor 125560 sits on the Tailoring skill line, a recipe rather than a buff.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query

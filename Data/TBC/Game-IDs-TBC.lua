@@ -78,7 +78,7 @@ ns.RETURN_BUFF_SPELLS = {
 How We Got the Data
 
 Last Validated
-	2026-11-26, wago.tools, TBC Anniversary 2.5.6.70577
+	2026-12-03, wago.tools, TBC Anniversary 2.5.6.70577
 
 Notes
 	- Spell IDs that feature code needs by name rather than from a list: the sample spells the options panels use for their preview messages.

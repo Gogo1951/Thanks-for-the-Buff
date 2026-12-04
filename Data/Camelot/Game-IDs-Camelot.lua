@@ -72,7 +72,7 @@ ns.RETURN_BUFF_SPELLS = {
 How We Got the Data
 
 Last Validated
-	2026-11-26, wago.tools, WoW Forever 1.60.1.71139
+	2026-12-03, wago.tools, WoW Forever 1.60.1.71139
 
 Notes
 	- Spell IDs that feature code needs by name rather than from a list: the sample spells the options panels use for their preview messages.

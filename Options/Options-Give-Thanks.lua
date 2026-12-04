@@ -13,54 +13,33 @@ local GetColor = ns.GetColor
 ]]
 
 --------------------------------------------------------------------------------
--- Seconds Dropdowns
+-- Timer Dropdowns
 --------------------------------------------------------------------------------
 
 --[[
-    Always seconds. FormatDuration switches to minutes above 60 and rounds, which
-    is right for a buff ticking down and wrong for a fixed list: it would print 89
-    as "1 Minute" and 144 as "2 Minutes", two units in one dropdown.
+    A timer dropdown over one slice of the standard list of times (Data.lua),
+    labeled in Seconds, Minutes and Hours by ns.FormatDuration.
+
+    `get` shows ns.NextStepUp of what is stored rather than the stored value
+    itself. AceConfig renders a select whose value is missing from `values` as
+    an empty box, so a value that isn't on the list shows as the next step up;
+    the stored number is left alone until the player picks.
 ]]
-local function FormatChoice(seconds)
-	return ns.FormatDuration(seconds, true)
-end
-
--- The listed value closest to what is stored.
-local function NearestChoice(value)
-	local best, bestGap
-	for _, choice in ipairs(Data.SECONDS_CHOICES) do
-		local gap = math.abs(choice - (value or 0))
-		if not bestGap or gap < bestGap then
-			best, bestGap = choice, gap
-		end
-	end
-	return best
-end
-
---[[
-    A seconds dropdown over Data.SECONDS_CHOICES.
-
-    `get` snaps to the NEAREST listed value rather than returning what is stored.
-    A saved value can sit off the scale -- 25, 47 -- and AceConfig renders a
-    select whose value is missing from `values` as an empty box, which a player
-    cannot fix without guessing that re-picking is what it wants. Snapping shows
-    the closest real option; the stored number is left alone until they choose,
-    so nobody's setting is silently rewritten by opening the panel.
-]]
-local function DefineSecondsSelect(settings, key, desc)
+local function DefineTimerSelect(settings, key, desc, choices)
 	return {
 		type = "select",
 		desc = desc,
-		sorting = Data.SECONDS_CHOICES,
+		sorting = choices,
 		values = function()
 			local values = {}
-			for _, seconds in ipairs(Data.SECONDS_CHOICES) do
-				values[seconds] = FormatChoice(seconds)
+			for _, seconds in ipairs(choices) do
+				values[seconds] = seconds == Data.ONCE_PER_SESSION and L["ONCE_PER_SESSION"]
+					or ns.FormatDuration(seconds)
 			end
 			return values
 		end,
 		get = function()
-			return NearestChoice(settings()[key])
+			return ns.NextStepUp(choices, settings()[key])
 		end,
 		set = function(_, value)
 			settings()[key] = value
@@ -157,7 +136,9 @@ local function DefinePraiseDelaySelect()
 			end
 			return values
 		end,
-		get = Kit.Get("profile", "strangers.praiseDelay"),
+		get = function()
+			return ns.NextStepUp(Data.PRAISE_DELAY_CHOICES, ns.db.profile.strangers.praiseDelay)
+		end,
 		set = Kit.Set("profile", "strangers.praiseDelay"),
 	}
 end
@@ -171,10 +152,10 @@ function ns.BuildGiveThanksOptions()
 		return ns.db.profile.strangers
 	end
 
-	-- A Praise Limits row: caption and a seconds dropdown.
-	local function LimitRow(order, captionKey, key)
+	-- A Praise Limits row: caption and a timer dropdown over its own list.
+	local function LimitRow(order, captionKey, key, choices)
 		local desc = L[captionKey .. "_DESCRIPTION"]
-		return Kit.LabelRow(order, nil, L[captionKey], DefineSecondsSelect(settings, key, desc))
+		return Kit.LabelRow(order, nil, L[captionKey], DefineTimerSelect(settings, key, desc, choices))
 	end
 
 	local options = {
@@ -196,12 +177,22 @@ function ns.BuildGiveThanksOptions()
 			space1 = Kit.Spacer(4),
 			descPraise = Kit.Desc(L["PRAISE_DESCRIPTION"], 4.3),
 			spacePraise = Kit.Spacer(4.6),
-			-- The limits come first, as dropdowns over Data.SECONDS_CHOICES: they hold back the emote and the whisper alike.
-			praiseCooldownStrangers = LimitRow(11, "GIVE_THANKS_OVERALL_COOLDOWN", "praiseCooldown"),
+			-- The limits come first: they hold back the emote and the whisper alike.
+			praiseCooldownStrangers = LimitRow(
+				11,
+				"GIVE_THANKS_OVERALL_COOLDOWN",
+				"praiseCooldown",
+				Data.PRAISE_COOLDOWN_CHOICES
+			),
 			space4 = Kit.Spacer(12),
-			cooldownStrangers = LimitRow(13, "GIVE_THANKS_SOURCE_COOLDOWN", "cooldown"),
+			cooldownStrangers = LimitRow(13, "GIVE_THANKS_SOURCE_COOLDOWN", "cooldown", Data.SOURCE_COOLDOWN_CHOICES),
 			space5 = Kit.Spacer(14),
-			minDurationStrangers = LimitRow(15, "GIVE_THANKS_MIN_DURATION", "minBuffDuration"),
+			minDurationStrangers = LimitRow(
+				15,
+				"GIVE_THANKS_MIN_DURATION",
+				"minBuffDuration",
+				Data.MIN_DURATION_CHOICES
+			),
 			space6 = Kit.Spacer(16),
 			--[[
 			    Praise Delay closes the section, its length beside it while it is on.

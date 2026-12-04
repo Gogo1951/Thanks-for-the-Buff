@@ -306,6 +306,26 @@ ns.FEATURES = {
 		desc = "GIVE_THANKS_ENABLE_DESCRIPTION",
 		block = true,
 	},
+	--[[
+	    Return the Favor (Buff Back): switching it makes or deletes its macro,
+	    as the panel's own switch does. The menu shows its block only to a
+	    character with a buff to cast.
+	]]
+	{
+		store = "profile",
+		setting = "buffBack.enabled",
+		name = "TAB_RETURN_BUFF",
+		caption = "TAB_RETURN_BUFF",
+		desc = "RETURN_BUFF_FEATURE_DESCRIPTION",
+		block = true,
+		apply = function(value)
+			ns.db.profile.buffBack.enabled = value
+			ns.ReconcileBuffBack()
+		end,
+		gate = function()
+			return #select(2, ns.GetBuffBackChoices()) > 0
+		end,
+	},
 	{
 		store = "profile",
 		setting = "wave.enabled",
@@ -315,7 +335,7 @@ ns.FEATURES = {
 		block = true,
 	},
 }
--- Good News adds itself between the two (Options-Good-News.lua), except on WoW Forever, which doesn't load it.
+-- Good News adds itself after Return the Favor (Options-Good-News.lua), except on WoW Forever, which doesn't load it.
 
 --------------------------------------------------------------------------------
 -- Emote Picker
