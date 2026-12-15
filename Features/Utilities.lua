@@ -128,6 +128,21 @@ function ns.GetEmoteGroup(token)
 	return (ns.EMOTE_GROUP_BY_TOKEN and ns.EMOTE_GROUP_BY_TOKEN[token]) or "Text"
 end
 
+--[[
+    How many emotes are checked, so the menu and the Give Thanks panel show the
+    same count. Only this client's emotes count: a saved key with no checkbox
+    here (an old "YES" key) is never sent, so it isn't counted either.
+]]
+function ns.CountCheckedEmotes(emotes)
+	local checked = 0
+	for token, picked in pairs(emotes or {}) do
+		if picked and ns.IsClientEmote(token) then
+			checked = checked + 1
+		end
+	end
+	return checked
+end
+
 --------------------------------------------------------------------------------
 -- Time Lists
 --------------------------------------------------------------------------------

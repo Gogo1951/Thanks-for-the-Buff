@@ -518,6 +518,16 @@ function ns.IsBuffTrackingSetUp()
 	return playerGUID ~= nil
 end
 
+-- True when a fight ended while auras still read as secret, so the after-combat check waits for the next readable UNIT_AURA.
+function ns.IsCombatCatchUpPending()
+	return catchUpPending
+end
+
+-- False until the buffs on you have been read once, and until then the after-combat check reads nothing.
+function ns.AreKnownAurasRead()
+	return knownAurasRead
+end
+
 --[[
     Run once from Core's login sequence, after the saved variables are live:
     caches your GUID and arms the safety timer.

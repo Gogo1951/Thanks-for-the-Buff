@@ -41,6 +41,11 @@ local function SetCooldown(guid, duration)
 	waveCooldowns[guid] = duration == 0 and math.huge or now + duration
 end
 
+-- Diagnostics reads this.
+function ns.IsWaveOnCooldown(guid)
+	return IsOnCooldown(guid)
+end
+
 --------------------------------------------------------------------------------
 -- Names
 --------------------------------------------------------------------------------

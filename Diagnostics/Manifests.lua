@@ -1,4 +1,14 @@
-local _, ns = ...
+local ADDON_NAME, ns = ...
+-- luacheck: read globals GetPhysicalScreenSize UISpecialFrames
+
+--[[
+    TFTB's half of the Diagnostic Tools panel. Diagnostics/Diagnostics-Kit.lua,
+    which loads first, is the panel, the runner, the Event Log and every shared
+    report; this file only describes the add-on to it: the API rows, the Event
+    Log's filters, the context probes, the name lookups, the Message Length
+    report and the data files, gathered into ns.DIAGNOSTIC_REPORTS_OWN at the
+    bottom.
+]]
 
 local GetClientHeader = ns.GetDiagnosticClientHeader
 
@@ -12,15 +22,13 @@ local GetClientHeader = ns.GetDiagnosticClientHeader
     nothing incidental, and nothing the add-on does not use.
 
     Every modern/legacy pair the add-on still picks between is listed as both
-    halves: Wave to Friends' mouse-focus read (GetMouseFoci, or GetMouseFocus),
-    the macro caps (Constants.MacroConsts, or the two globals) and Validate
-    Data's tooltip-text read (C_TooltipInfo.GetItemByID and
-    GetSpellByID, or the hidden scan tooltip). Rows for one flavor's buff
-    detection and name reads are added only on that flavor, below.
-    The hidden tooltip is probed through the GameTooltip methods it inherits,
-    so the check creates nothing. A FAIL on one half is the report working
-    rather than a defect: the pair tells a bug report which branch that client
-    took.
+    halves: Wave to Friends' mouse-focus read (GetMouseFoci, or GetMouseFocus)
+    and the macro caps (Constants.MacroConsts, or the two globals). Rows for one
+    flavor's buff detection and name reads are added only on that flavor,
+    below. A FAIL on one half is the report working rather than a defect: the
+    pair tells a bug report which branch that client took. The kit's own reads
+    (Other Add-ons, Event Registration, the Taint Log and Validate Data) are
+    its rows, not these.
 ]]
 local function HasFunction(namespace, name)
 	return function()
@@ -35,19 +43,10 @@ local function HasGlobalFunction(name)
 	end
 end
 
--- CreateFrame throws on a template the client doesn't ship, so each one the add-on names gets a row.
-local function HasTemplate(name)
-	return function()
-		local xml = _G.C_XMLUtil
-		return type(xml) == "table" and type(xml.GetTemplateInfo) == "function" and xml.GetTemplateInfo(name) ~= nil
-	end
-end
-
 ns.DIAGNOSTIC_API_CHECKS = {
 	-- { label, testFunction }
+	-- The version and the flavor, both read from the TOC.
 	{ "C_AddOns.GetAddOnMetadata", HasFunction("C_AddOns", "GetAddOnMetadata") },
-	{ "C_AddOns.GetNumAddOns", HasFunction("C_AddOns", "GetNumAddOns") },
-	{ "C_AddOns.GetAddOnInfo", HasFunction("C_AddOns", "GetAddOnInfo") },
 	{ "C_Seasons.GetActiveSeason", HasFunction("C_Seasons", "GetActiveSeason") },
 	{
 		"Enum.SeasonID.SeasonOfDiscovery",
@@ -58,11 +57,9 @@ ns.DIAGNOSTIC_API_CHECKS = {
 	{ "Settings.OpenToCategory", HasFunction("Settings", "OpenToCategory") },
 	{ "InCombatLockdown", HasGlobalFunction("InCombatLockdown") },
 	{ "C_Timer.After", HasFunction("C_Timer", "After") },
-	{ "C_EventUtils.IsEventValid", HasFunction("C_EventUtils", "IsEventValid") },
 	{ "C_Spell.GetSpellName", HasFunction("C_Spell", "GetSpellName") },
+	-- Tracked Abilities' row tooltips.
 	{ "C_Spell.GetSpellDescription", HasFunction("C_Spell", "GetSpellDescription") },
-	{ "C_Spell.RequestLoadSpellData", HasFunction("C_Spell", "RequestLoadSpellData") },
-	{ "C_Spell.IsSpellDataCached", HasFunction("C_Spell", "IsSpellDataCached") },
 	{ "C_Spell.GetSpellLink", HasFunction("C_Spell", "GetSpellLink") },
 	-- Ignored Buffs' row icons.
 	{ "C_Spell.GetSpellTexture", HasFunction("C_Spell", "GetSpellTexture") },
@@ -147,25 +144,10 @@ ns.DIAGNOSTIC_API_CHECKS = {
 	},
 	-- Good News holds a whisper back while the game locks add-on chat, on a client that has the call.
 	{ "C_ChatInfo.InChatMessagingLockdown (guarded)", HasFunction("C_ChatInfo", "InChatMessagingLockdown") },
-	-- Validate Data's spell tooltip read: C_TooltipInfo where the client ships both getters, else the scan tooltip.
-	{ "C_TooltipInfo.GetItemByID", HasFunction("C_TooltipInfo", "GetItemByID") },
-	{ "C_TooltipInfo.GetSpellByID", HasFunction("C_TooltipInfo", "GetSpellByID") },
-	{
-		"Hidden scan tooltip (legacy)",
-		function()
-			return type(CreateFrame) == "function"
-				and type(GameTooltip) == "table"
-				and type(GameTooltip.SetHyperlink) == "function"
-				and type(GameTooltip.NumLines) == "function"
-		end,
-	},
-	{ "C_XMLUtil.GetTemplateInfo", HasFunction("C_XMLUtil", "GetTemplateInfo") },
-	{ "GameTooltipTemplate", HasTemplate("GameTooltipTemplate") },
 	-- Display Context's screen size read.
 	{ "GetPhysicalScreenSize", HasGlobalFunction("GetPhysicalScreenSize") },
-	-- The context reports' sound and UI scale reads, and the taintLog button.
+	-- The context reports' sound and UI scale reads.
 	{ "GetCVar", HasGlobalFunction("GetCVar") },
-	{ "SetCVar", HasGlobalFunction("SetCVar") },
 }
 
 --[[
@@ -224,7 +206,7 @@ end
 ]]
 
 -- The add-on's own example reports, appended to the shared Event Log intro.
-ns.DiagnosticsStrings.EVENT_LOG_EXAMPLES =
+ns.DIAGNOSTIC_EVENT_EXAMPLES =
 	"Best for 'nobody got thanked' reports. It records each buff that lands on you, decoded: the spell, who cast it, how long it lasts, and, off WoW Forever and Retail, whether the combat log calls them a friendly player outside your group. On WoW Forever and Retail it records each buff added to you with the gate, if any, that kept TFTB from reading it, and who cast each one it read; a buff that reads 'in combat' is read once combat ends. For 'nobody got waved at' reports, each time you mouse over someone records UPDATE_MOUSEOVER_UNIT; with none, the game never told TFTB. For 'my Good News whisper never went out' reports (Good News isn't on WoW Forever or Retail), each cast of an ability Good News tracks records UNIT_SPELLCAST_SENT, naming who you cast at, then UNIT_SPELLCAST_SUCCEEDED once it goes off, and each revive of yours records RESURRECT, which a Jumper Cables whisper waits for; every other cast is only counted, at the end. For 'my thanks came late' and 'my Return Buff macro still aims at the old player' reports, PLAYER_REGEN_ENABLED records each time combat ends, when the thanks combat held back go out and a macro edit it held back goes through."
 
 --[[
@@ -435,6 +417,40 @@ function ns:BuildContextReport()
 		"Emotes held back now: %s (combat, casting or a fishing pole in hand)",
 		tostring(ns.GetEmoteBlocker() or "no")
 	)
+	-- A held thank-you goes out when combat ends; one that's missing here was never queued.
+	if ns.GetCombatThanksState then
+		local players, buffs, holding = ns.GetCombatThanksState()
+		lines[#lines + 1] = string.format(
+			"Thank-yous waiting for combat to end: %d %s (%d %s)%s",
+			players,
+			players == 1 and "player" or "players",
+			buffs,
+			buffs == 1 and "buff" or "buffs",
+			holding and ", held while the after-combat buff check runs" or ""
+		)
+	end
+	if (ns.FLAVOR == "Camelot" or ns.FLAVOR == "Mainline") and ns.IsCombatCatchUpPending then
+		local due = "not due"
+		-- When combat ends the check skips the fight unless the saved settings are open and your buffs were read before it.
+		local canCatchUp = ns.db and (not ns.AreKnownAurasRead or ns.AreKnownAurasRead())
+		if InCombatLockdown() and not canCatchUp then
+			due = "skipped when combat ends (settings not open or buffs on you not read yet)"
+		elseif InCombatLockdown() and ns.IsBuffTrackingReady and not ns.IsBuffTrackingReady() then
+			due = "due when combat ends, if the pause after a loading screen is over by then"
+		elseif InCombatLockdown() then
+			due = "due when combat ends"
+		elseif ns.IsCombatCatchUpPending() then
+			due = "due on the next buff update that can read auras"
+		end
+		lines[#lines + 1] = "After-combat buff check: " .. due
+		-- The check thanks only buffs missing from this list, so with none read it skips every buff from the fight.
+		if ns.AreKnownAurasRead then
+			lines[#lines + 1] = string.format(
+				"Buffs on you read before combat: %s",
+				ns.AreKnownAurasRead() and "yes" or "NO (buffs that land in combat are never thanked)"
+			)
+		end
+	end
 	lines[#lines + 1] = string.format(
 		"Sound: Sound_EnableAllSound=%s Sound_MasterVolume=%s",
 		tostring(GetCVar("Sound_EnableAllSound")),
@@ -619,8 +635,7 @@ end
     How Wave to Friends reads the current target, as it reads a mouseover:
     whether it is a player outside your group, then each list in the order
     the feature checks them (Custom List, Friends, Guilds), and which one would
-    greet them. The per-player wave cooldown lives in the feature's memory and
-    isn't shown; a /reload clears it.
+    greet them, plus whether they were waved at within the cooldown.
 ]]
 local function WaveTargetLines(lines, settings)
 	local unit = "target"
@@ -656,6 +671,12 @@ local function WaveTargetLines(lines, settings)
 		string.format("  Custom List: %s (read as %s / %s)", customText, tostring(short), tostring(full))
 
 	local guid = UnitGUID(unit)
+	-- A player waved at within the cooldown is skipped until it runs out; a /reload clears it.
+	local cooldownText = "<no GUID>"
+	if guid and ns.IsPlain(guid) and ns.IsWaveOnCooldown then
+		cooldownText = tostring(ns.IsWaveOnCooldown(guid))
+	end
+	lines[#lines + 1] = "  Waved at them within the cooldown: " .. cooldownText
 	local isFriend, isBnetFriend = false, false
 	local friendText, bnetText = "<no GUID>", "<no GUID>"
 	if guid and ns.IsPlain(guid) then
@@ -1294,6 +1315,71 @@ if ClaimGoodNewsResurrect then
 end
 
 --------------------------------------------------------------------------------
+-- Event Log Filters
+--------------------------------------------------------------------------------
+
+--[[
+    Each flavor registers one of these two as its buff detection, whose signal
+    firings the buff engine writes itself, decoded, through ns:LogEventNow, so
+    the raw firings are never logged:
+
+    - COMBAT_LOG_EVENT_UNFILTERED, registered on every flavor but WoW Forever
+      and Retail: raw combat-log traffic would bury the signal, so every aura
+      landing on you is logged in full instead (ns:LogAuraApplied), and every
+      revive of yours, which Good News' Jumper Cables whisper waits for (the
+      ns.ClaimGoodNewsResurrect wrapper above).
+    - UNIT_AURA, registered on WoW Forever and Retail for the player only: its
+      update table can't be logged as text, so each added aura on you is logged
+      with the gate that decided it instead (ns:LogAuraUpdate).
+]]
+ns.DIAGNOSTIC_EVENT_EXCLUDE = {
+	COMBAT_LOG_EVENT_UNFILTERED = true,
+	UNIT_AURA = true,
+}
+
+--[[
+    The spell ids Good News acts on: every cast id of every row this client can
+    cast, read from the same rows its lookup is built from (ns.GetGoodNewsRows),
+    so the filter can't drift from what the feature matches. The rows are built
+    once per session, so the set is too, and rebuilt only if they ever change.
+]]
+local correlatedRows, correlatedSpells
+
+local function IsCorrelatedSpell(spellID)
+	if not ns.GetGoodNewsRows then
+		return false
+	end
+	local rows = ns.GetGoodNewsRows()
+	if rows ~= correlatedRows then
+		correlatedRows, correlatedSpells = rows, {}
+		for _, info in ipairs(rows or {}) do
+			for _, id in ipairs(info.spellIds) do
+				correlatedSpells[id] = true
+			end
+		end
+	end
+	return correlatedSpells[spellID] == true
+end
+
+--[[
+    Good News' two spellcast events fire for every cast you and your pet make
+    (an imp's Firebolt, a hunter's Auto Shot), and their id is the spell:
+    UNIT_SPELLCAST_SENT is (unit, target, castGUID, spellID) and
+    UNIT_SPELLCAST_SUCCEEDED is (unit, castGUID, spellID). A cast of a spell
+    Good News tracks logs in full; every other one is counted at the end.
+]]
+ns.DIAGNOSTIC_MESSAGE_EVENTS = {
+	UNIT_SPELLCAST_SENT = {
+		id = 4,
+		correlates = IsCorrelatedSpell,
+	},
+	UNIT_SPELLCAST_SUCCEEDED = {
+		id = 3,
+		correlates = IsCorrelatedSpell,
+	},
+}
+
+--------------------------------------------------------------------------------
 -- Name Lookups
 --------------------------------------------------------------------------------
 
@@ -1542,7 +1628,7 @@ end
     the cut bites; each Thank You macro body is its button's command; and the
     Return Buff macro is built at its longest for this character.
 ]]
-ns.DIAGNOSTIC_MESSAGES = function()
+local function MessageRows()
 	local rows, notes = {}, {}
 
 	local sampleID = ns.GAME_IDS and ns.GAME_IDS.SAMPLE_BUFF_SPELL_ID
@@ -1700,13 +1786,41 @@ ns.DIAGNOSTIC_MESSAGES = function()
 	return rows, notes
 end
 
+--[[
+    One [OK] or [OVER] line per message with its byte length against its
+    ceiling, the message itself beneath it, then the notes. It builds strings
+    only: nothing is sent and no macro is written.
+]]
+function ns:BuildMessageLengthReport()
+	local rows, notes = MessageRows()
+	local lines = { GetClientHeader(), "" }
+	for _, row in ipairs(rows) do
+		local text = row.text or ""
+		lines[#lines + 1] = string.format(
+			"[%s] %s: %d / %d bytes",
+			#text > row.ceiling and "OVER" or "OK",
+			row.label,
+			#text,
+			row.ceiling
+		)
+		lines[#lines + 1] = "    " .. ns.DiagnosticShownText(text)
+	end
+	if #notes > 0 then
+		lines[#lines + 1] = ""
+		for _, note in ipairs(notes) do
+			lines[#lines + 1] = note
+		end
+	end
+	return table.concat(lines, "\n")
+end
+
 --------------------------------------------------------------------------------
 -- Validate Data Sources
 --------------------------------------------------------------------------------
 
 --[[
-    One entry per data file, and one report row per entry on the Data tab
-    (Diagnostics/Options-Diagnostics.lua). Each entry's label is the table-name
+    One entry per data file, and one report row per entry on the Data tab,
+    which the kit builds. Each entry's label is the table-name
     part of its file name, so ns.DataSourceFileName can name the file this
     client's folder built. Each source names the static table on ns and its kind,
     and reaches its ids through collect(tbl), which returns { id, key, row }
@@ -1867,6 +1981,191 @@ ns.DIAGNOSTIC_DATA_SOURCES = {
 				end,
 				dataColumns = ABILITY_DATA_COLUMNS,
 			},
+		},
+	},
+}
+
+--------------------------------------------------------------------------------
+-- Display Context
+--------------------------------------------------------------------------------
+
+--[[
+    Answers "the mini-map button is gone / off-screen" and "hovering the button
+    shows nothing" reports: screen size, UI scale, the button's saved placement
+    and its Enable Mini-map Button switch, and whether its menu loaded and is
+    wired to the button. Read-only.
+]]
+
+-- True when Escape's list of frames to close holds the menu (Features/Minimap-Menu.lua).
+local function MenuClosesOnEscape()
+	local menuName = ADDON_NAME .. "Menu"
+	for _, name in ipairs(type(UISpecialFrames) == "table" and UISpecialFrames or {}) do
+		if name == menuName then
+			return true
+		end
+	end
+	return false
+end
+
+function ns:BuildDisplayContextReport()
+	local lines = { GetClientHeader(), "" }
+
+	local width, height = GetPhysicalScreenSize()
+	lines[#lines + 1] = string.format("Physical screen size: %s x %s", tostring(width), tostring(height))
+	lines[#lines + 1] = string.format("UIParent scale: %s", tostring(UIParent and UIParent:GetScale()))
+	lines[#lines + 1] = string.format("uiScale CVar: %s", tostring(GetCVar("uiScale")))
+
+	lines[#lines + 1] = ""
+	local LibDBIcon = LibStub("LibDBIcon-1.0")
+	local button = LibDBIcon:GetMinimapButton(ADDON_NAME)
+	-- Without the data object, login never registers a button.
+	lines[#lines + 1] = string.format("Data broker object: %s", ns.dataBrokerObject and "present" or "MISSING")
+	lines[#lines + 1] = string.format("Minimap button created: %s", button and "yes" or "no")
+	if button then
+		lines[#lines + 1] = string.format(
+			"Minimap button shown: %s, visible: %s",
+			tostring(button:IsShown() and true or false),
+			tostring(button:IsVisible() and true or false)
+		)
+	end
+
+	-- The Enable Mini-map Button switch on the General panel is this hide flag, inverted.
+	local minimap = ns.db and ns.db.profile.minimap
+	if type(minimap) == "table" then
+		lines[#lines + 1] = string.format("Minimap button hidden: %s", tostring(minimap.hide or false))
+		lines[#lines + 1] = string.format("Minimap saved angle: %s", tostring(minimap.minimapPos))
+	else
+		lines[#lines + 1] = "Minimap saved position: (none yet)"
+	end
+
+	--[[
+	    Hovering the button opens the menu, and a click runs the menu's click
+	    table; both go through ns.minimapMenu, which returns early until the
+	    database is open. A TOC missing the menu's files leaves it nil and the
+	    hover does nothing.
+	]]
+	local broker = ns.dataBrokerObject
+	lines[#lines + 1] = ""
+	lines[#lines + 1] = string.format(
+		"Menu loaded: %s, database open: %s",
+		type(ns.minimapMenu) == "table" and "yes" or "MISSING",
+		ns.db and "yes" or "no"
+	)
+	lines[#lines + 1] = string.format(
+		"Button hover opens menu: %s, click runs menu clicks: %s",
+		tostring(type(broker) == "table" and type(broker.OnEnter) == "function"),
+		tostring(type(broker) == "table" and type(broker.OnClick) == "function" and type(ns.minimapMenu) == "table")
+	)
+	lines[#lines + 1] = string.format(
+		"Menu open now: %s, closes on Escape: %s",
+		tostring(type(ns.IsMenuShown) == "function" and ns.IsMenuShown() or false),
+		tostring(MenuClosesOnEscape())
+	)
+	lines[#lines + 1] = string.format("Feature rows: %d", #(ns.FEATURES or {}))
+
+	--[[
+	    Where a dragged position lives, link by link: LibDBIcon's drag handler
+	    computes the angle with math.atan2 every frame and writes it into the
+	    button's db, which has to be the very table AceDB saves, and the raw
+	    SavedVariables value is what the client writes at logout.
+	]]
+	lines[#lines + 1] = ""
+	lines[#lines + 1] = string.format("math.atan2 present: %s", tostring(type(math.atan2) == "function"))
+	lines[#lines + 1] = string.format("LibDBIcon-1.0 minor: %s", tostring(LibStub.minors["LibDBIcon-1.0"]))
+	if button then
+		lines[#lines + 1] = string.format("Button db present: %s", tostring(button.db ~= nil))
+		lines[#lines + 1] = string.format(
+			"Button db is ns.db.profile.minimap: %s",
+			tostring(button.db ~= nil and minimap ~= nil and button.db == minimap)
+		)
+		lines[#lines + 1] = string.format("Button db.minimapPos: %s", tostring(button.db and button.db.minimapPos))
+	end
+	local saved = _G[ns.SAVED_VARIABLES_NAME]
+	local profileName = ns.db and ns.db:GetCurrentProfile() or "Default"
+	local savedProfiles = type(saved) == "table" and saved.profiles
+	local savedProfile = type(savedProfiles) == "table" and savedProfiles[profileName]
+	local savedMinimap = type(savedProfile) == "table" and savedProfile.minimap
+	lines[#lines + 1] = string.format(
+		"%s.profiles[%q].minimap.minimapPos: %s",
+		ns.SAVED_VARIABLES_NAME,
+		profileName,
+		tostring(type(savedMinimap) == "table" and savedMinimap.minimapPos or nil)
+	)
+
+	return table.concat(lines, "\n")
+end
+
+--------------------------------------------------------------------------------
+-- Reports
+--------------------------------------------------------------------------------
+
+--[[
+    TFTB's own reports, by tab. The kit adds its shared ones around them:
+    Saved Variables and Other Add-ons after Settings, Locale Context and Game
+    Names ahead of Message Length.
+]]
+ns.DIAGNOSTIC_REPORTS_OWN = {
+	settings = {
+		{
+			id = "context",
+			title = "Buff Reactions Context",
+			description = "Shows your character and profile, how buffs are detected and whether that is ready right now, the thank-yous waiting for combat to end and, on WoW Forever and Retail, whether the after-combat buff check is still to come and whether it has the buffs on you to check against, Give Thanks' switches, whisper text, picked emotes, ignored buffs and cooldowns, how this client's emotes sort into the panel's groups, your current target, sound settings, and each Thank You button's command, macro and its icon, whisper and emotes.",
+			build = function()
+				return ns:BuildContextReport()
+			end,
+		},
+		{
+			id = "wave",
+			title = "Wave to Friends Context",
+			description = "Shows every switch and rule that can stop a wave, the Custom List, guilds and picked emotes, and how Wave to Friends reads your current target: friend, Battle.net friend, guild, Custom List entry, whether they were waved at too recently, and which list would greet them.",
+			build = function()
+				return ns:BuildWaveContextReport()
+			end,
+		},
+		{
+			id = "goodNews",
+			title = "Good News Context",
+			description = "Shows every switch and gate that can stop a Good News whisper: who it whispers, its text, the post-loading-screen pause, hidden auras and held-back chat, your pet, every ability this client can track with whether it is ticked and which ranks you know, and how your current target reads as a recipient.",
+			build = function()
+				return ns:BuildGoodNewsContextReport()
+			end,
+		},
+		{
+			id = "buffBack",
+			title = "Return Buff Context",
+			description = "Shows whether Return Buff is on, the buffs on offer, the one this character picked and the one the macro casts, who it aims at and their level, the rank it picks for them, the account macro slots, and the macro as the game holds it.",
+			build = function()
+				return ns:BuildBuffBackContextReport()
+			end,
+		},
+		{
+			id = "emotes",
+			title = "Emote Extract",
+			description = "Lists every emote this client can perform, read from the client itself, as tab-separated text: index, token, slash commands, whether it plays a voice line, and the checklist group it sorts into.",
+			build = function()
+				return ns:BuildEmoteReport()
+			end,
+		},
+		{
+			id = "display",
+			title = "Display Context",
+			description = "Shows your screen size, UI scale, the mini-map button's saved position and whether its menu can open.",
+			build = function()
+				return ns:BuildDisplayContextReport()
+			end,
+		},
+	},
+	localization = {
+		{
+			id = "messages",
+			title = "Message Length",
+			description = "Builds every whisper and macro "
+				.. ns.L["ADDON_TITLE"]
+				.. " sends or writes, in your language, and checks each one fits. Nothing is sent.",
+			build = function()
+				return ns:BuildMessageLengthReport()
+			end,
+			count = { "OVER", ns.DiagnosticsStrings.MESSAGES_ALL_FIT, ns.DiagnosticsStrings.MESSAGES_SOME_OVER },
 		},
 	},
 }

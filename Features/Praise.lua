@@ -87,6 +87,20 @@ function ns.GetPraiseCooldownState(guid)
 	return overall, source, whisper
 end
 
+--[[
+    Diagnostics reads this: how many players have praise waiting for combat to
+    end, how many buffs they cast, and whether praise is held out of combat
+    while Buff-Tracking catches up on a fight. Never changes them.
+]]
+function ns.GetCombatThanksState()
+	local players, buffs = 0, 0
+	for _, entry in pairs(combatThanks) do
+		players = players + 1
+		buffs = buffs + #entry.spellIDs
+	end
+	return players, buffs, holdingThanks
+end
+
 --------------------------------------------------------------------------------
 -- Emote Target
 --------------------------------------------------------------------------------

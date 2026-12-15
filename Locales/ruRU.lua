@@ -22,6 +22,8 @@ L["CHAT_OPTIONS_IN_COMBAT"] =
 
 -- Buff print out
 L["MESSAGE_BUFFED"] = "%s накладывает на вас %s!"
+-- %s is the Return the Favor macro's name.
+L["MESSAGE_BUFFED_RETURN"] = 'Нажмите макрос "%s", чтобы наложить бафф в ответ.'
 
 -- Thank You Button
 L["MESSAGE_SELECT_PLAYER"] = "Сначала выберите игрока в качестве цели."
@@ -121,6 +123,10 @@ L["PRAISE_DELAY_DESCRIPTION"] =
 L["PRAISE_DELAY_LENGTH_DESCRIPTION"] =
 	"Задает время ожидания перед отправкой шепота и эмоции."
 
+-- Emotes
+L["GIVE_THANKS_EMOTES_DESCRIPTION"] =
+	"Функция Благодарности использует одну из отмеченных эмоций наугад."
+
 -- Give Thanks Whisper
 L["GIVE_THANKS_WHISPER_HEADER"] = "Шепот благодарности"
 L["GIVE_THANKS_WHISPER_ENABLE"] = "Включить шепот благодарности"
@@ -133,7 +139,7 @@ L["PRAISE_WHISPER_MESSAGE_DESCRIPTION"] =
 -- Notifications
 L["NOTIFICATIONS_HEADER"] = "Уведомления"
 L["NOTIFICATIONS_DESCRIPTION"] =
-	"Что получаете только вы: текстовое сообщение, звук или и то, и другое."
+	"То, что получаете только вы. Текстовое сообщение, звук или и то, и другое."
 L["NOTIFICATIONS_PRINT_ENABLE"] = "Включить текстовые сообщения"
 L["NOTIFICATIONS_PRINT_DESCRIPTION"] =
 	"Выводит сообщение, которое видите только вы, при получении баффа."
@@ -155,7 +161,7 @@ L["GOOD_NEWS_DESCRIPTION"] =
 	"Сообщайте игрокам, что вы только что на них применили, а для коротких баффов и сколько это длится, чтобы они использовали это по максимуму."
 L["GOOD_NEWS_SCOPE"] = "Кто получает"
 L["GOOD_NEWS_SCOPE_DESCRIPTION"] =
-	"Задает, кто получает шепот функции Хорошие новости: любой, на кого вы применили отслеживаемую способность, или только ваша группа или рейд."
+	"Задает, кто получает шепот функции Хорошие новости. Любой, на кого вы применили отслеживаемую способность, или только ваша группа или рейд."
 L["GOOD_NEWS_SCOPE_ALWAYS"] = "Любой"
 L["GOOD_NEWS_SCOPE_GROUP"] = "Только участники группы"
 L["GOOD_NEWS_WHISPER_HEADER"] = "Шепот хороших новостей"
@@ -426,8 +432,8 @@ L["MENU_IGNORED_HELP"] = "Нажмите, чтобы перестать игно
 L["MENU_IGNORED_EMPTY"] = "Пока нет игнорируемых баффов."
 
 -- %s is the buff's link.
-L["MENU_IGNORED_PRINT"] = "Добавлено в игнорируемые баффы: %s."
-L["MENU_UNIGNORED_PRINT"] = "Удалено из игнорируемых баффов: %s."
+L["MENU_IGNORED_PRINT"] = "%s теперь в списке игнорируемых баффов."
+L["MENU_UNIGNORED_PRINT"] = "%s больше не в списке игнорируемых баффов."
 
 -- Wave to Friends.
 L["MENU_WHO_WAVES"] = "Кого приветствовать"

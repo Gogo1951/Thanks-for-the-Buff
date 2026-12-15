@@ -292,8 +292,28 @@ function ns:BuildStrangerMessage(class, sourceName, link)
 	return L["MESSAGE_BUFFED"]:format(ColorNameByClass(class, sourceName), link)
 end
 
+--[[
+    While Return the Favor's macro is aimed at this player, the print says how
+    to buff them back. In combat the macro can't be re-aimed until combat ends,
+    so the sentence waits for a buff that lands out of combat. It also waits
+    for a buff this character can cast: on a shared profile a Warrior still
+    has the switch on, but the account-wide macro is another character's.
+]]
+local function ReturnBuffReady(sourceName)
+	return ns.db.profile.buffBack.enabled
+		and GetMacroIndexByName(Data.BUFF_BACK_MACRO) > 0
+		and not InCombatLockdown()
+		and ns.IsPlain(sourceName)
+		and #select(2, ns.GetBuffBackChoices()) > 0
+		and ns.GetBuffBackTarget() == sourceName
+end
+
 function ns:AnnounceStranger(sourceGUID, sourceName, link)
-	ns:PrintMessage(ns:BuildStrangerMessage(ClassOf(sourceGUID), sourceName, link))
+	local message = ns:BuildStrangerMessage(ClassOf(sourceGUID), sourceName, link)
+	if ReturnBuffReady(sourceName) then
+		message = message .. " " .. L["MESSAGE_BUFFED_RETURN"]:format(Data.BUFF_BACK_MACRO)
+	end
+	ns:PrintMessage(message)
 end
 
 --------------------------------------------------------------------------------

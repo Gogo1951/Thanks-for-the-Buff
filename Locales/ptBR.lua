@@ -21,6 +21,8 @@ L["CHAT_OPTIONS_IN_COMBAT"] = "Por precaução, a interface de opções não pod
 
 -- Buff print out
 L["MESSAGE_BUFFED"] = "%s buffou você com %s!"
+-- %s is the Return the Favor macro's name.
+L["MESSAGE_BUFFED_RETURN"] = 'Aperte sua macro "%s" para retribuir o buff.'
 
 -- Thank You Button
 L["MESSAGE_SELECT_PLAYER"] = "Primeiro, selecione um jogador como alvo."
@@ -114,6 +116,9 @@ L["PRAISE_DELAY_DESCRIPTION"] =
 	"Espera um momento antes do sussurro e da expressão, para que seu agradecimento não chegue no mesmo instante que o buff. As notificações não são afetadas."
 L["PRAISE_DELAY_LENGTH_DESCRIPTION"] = "Define quanto tempo esperar antes de enviar o sussurro e a expressão."
 
+-- Emotes
+L["GIVE_THANKS_EMOTES_DESCRIPTION"] = "A função Agradecimentos envia uma das suas expressões marcadas ao acaso."
+
 -- Give Thanks Whisper
 L["GIVE_THANKS_WHISPER_HEADER"] = "Sussurro de agradecimento"
 L["GIVE_THANKS_WHISPER_ENABLE"] = "Habilitar sussurro de agradecimento"
@@ -124,7 +129,7 @@ L["PRAISE_WHISPER_MESSAGE_DESCRIPTION"] =
 
 -- Notifications
 L["NOTIFICATIONS_HEADER"] = "Notificações"
-L["NOTIFICATIONS_DESCRIPTION"] = "O que só você recebe: um aviso de texto, um som ou ambos."
+L["NOTIFICATIONS_DESCRIPTION"] = "O que só você recebe. Um aviso de texto, um som ou ambos."
 L["NOTIFICATIONS_PRINT_ENABLE"] = "Habilitar avisos de texto"
 L["NOTIFICATIONS_PRINT_DESCRIPTION"] = "Exibe uma mensagem que só você vê quando recebe um buff."
 L["NOTIFICATIONS_SOUND_ENABLE"] = "Habilitar efeitos sonoros"
@@ -142,7 +147,7 @@ L["GOOD_NEWS_DESCRIPTION"] =
 	"Avise os jogadores do que você acabou de lançar neles e, nos buffs curtos, de quanto tempo dura, para que aproveitem ao máximo."
 L["GOOD_NEWS_SCOPE"] = "Quem recebe"
 L["GOOD_NEWS_SCOPE_DESCRIPTION"] =
-	"Define quem recebe um sussurro de Boas notícias: qualquer um em quem você lançar uma habilidade monitorada, ou só o seu grupo ou raide."
+	"Define quem recebe um sussurro de Boas notícias. Qualquer um em quem você lançar uma habilidade monitorada, ou só o seu grupo ou raide."
 L["GOOD_NEWS_SCOPE_ALWAYS"] = "Qualquer um"
 L["GOOD_NEWS_SCOPE_GROUP"] = "Apenas membros do grupo"
 L["GOOD_NEWS_WHISPER_HEADER"] = "Sussurro de boas notícias"
