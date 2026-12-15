@@ -6,7 +6,7 @@ Thanks for the Buff thanks strangers who buff you, tells players what you just c
 
 ## What's New
 
-1. Turn on **Return the Favor** and **Enable Print Outs**, then get buffed by a stranger out of combat; the print-out tells you to press your **- Return Buff** macro to buff them back (not when it happens in combat).
+1. On a class with a buff to give, turn on **Return the Favor** and **Enable Print Outs**, and check your **- Return Buff** macro exists, then get buffed by a stranger out of combat; the print-out tells you to press your **- Return Buff** macro to buff them back (not when it happens in combat).
 2. On **Give Thanks**, find the new **Emotes List** section; it shows how many emotes are checked, the same count as the mini-map menu, and **Choose Emotes** opens the checklist.
 3. In the mini-map menu's Give Thanks flyout, **Recent Buffs** and **Ignored Buffs** each show a gray line saying what a click does.
 4. In the options list, **Wave to Friends** now sits below **Good News**.

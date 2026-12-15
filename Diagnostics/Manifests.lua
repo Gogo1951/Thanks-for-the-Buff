@@ -431,7 +431,13 @@ function ns:BuildContextReport()
 	end
 	if (ns.FLAVOR == "Camelot" or ns.FLAVOR == "Mainline") and ns.IsCombatCatchUpPending then
 		local due = "not due"
-		if InCombatLockdown() then
+		-- When combat ends the check skips the fight unless the saved settings are open and your buffs were read before it.
+		local canCatchUp = ns.db and (not ns.AreKnownAurasRead or ns.AreKnownAurasRead())
+		if InCombatLockdown() and not canCatchUp then
+			due = "skipped when combat ends (settings not open or buffs on you not read yet)"
+		elseif InCombatLockdown() and ns.IsBuffTrackingReady and not ns.IsBuffTrackingReady() then
+			due = "due when combat ends, if the pause after a loading screen is over by then"
+		elseif InCombatLockdown() then
 			due = "due when combat ends"
 		elseif ns.IsCombatCatchUpPending() then
 			due = "due on the next buff update that can read auras"
