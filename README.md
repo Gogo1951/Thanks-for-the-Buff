@@ -14,20 +14,24 @@ Auto thank players who buff you with an emote or whisper, buff them back with on
 * **Never Spammy** // A wave of world buffs or a generous repeat buffer never turns your gratitude into spam.
 * **Know Who Buffed You** // Turn on a chat note or a sound to see who buffed you and with what.
 
-> Sample Messages
+Sample Messages
 
-> **Stranger Buffs You, Self:** TFTB // Katz buffed you with [Power Word: Fortitude]!
+**Stranger Buffs You, Self:** TFTB // Katz buffed you with [Power Word: Fortitude]!
 
-> **Stranger Buffs You, Message To Katz:** Thanks for the [Power Word: Fortitude] // TFTB
+**Stranger Buffs You, Message To Katz:** Thanks for the [Power Word: Fortitude] // TFTB
 
 ### Return the Favor
 
 <img width="800" alt="README-Infographic-Return-Buff" src="https://github.com/user-attachments/assets/e8e8fddf-fd9d-4a5d-a817-9ab93dda1481" />
 
 * **One Press, Right Back** // A stranger buffs you, and one press of your Return Buff macro casts your buff right back on them, no targeting needed.
-* **Your Buff, Your Pick** // Arcane Intellect, Mark of the Wild, Fortitude, a Blessing, even Power Infusion: choose which one goes back.
+* **Your Buff, Your Pick** // Arcane Intellect, Mark of the Wild, Fortitude, a Blessing, even Power Infusion. Choose which one goes back.
 * **Buff Button** // The macro also works as a buff button for your chosen buff, and it will automatically scale down the spell rank if you are trying to buff a lowbie who is still leveling.
 * **Off Until You Want It** // Starts off. Turn it on in the options whenever you're ready.
+
+Sample Messages
+
+**Stranger Buffs You, Self:** TFTB // Katz buffed you with [Power Word: Fortitude]! Press your "- Return Buff" macro to buff them back.
 
 ### Wave to Friends
 
@@ -53,11 +57,11 @@ Auto thank players who buff you with an emote or whisper, buff them back with on
 <img width="800" src="https://github.com/user-attachments/assets/ea37860b-ac27-4045-9171-d483384d12f5" />
 
 * **Thank Anyone** // A healer in your group, a mage who handed you water? Target them, and one click emotes and whispers your thanks.
-* **Five Buttons, Your Way** // Each has its own emote, whisper, and icon: thank a fly-by buffer, ask a mage for water, or heckle a guildie.
+* **Five Buttons, Your Way** // Each has its own emote, whisper, and icon. Thank a fly-by buffer, ask a mage for water, or heckle a guildie.
 
-> Sample Messages
+Sample Messages
 
-> **Thank You Button, Message To Portalrico:** Thanks, you're the best! (=
+**Thank You Button, Message To Portalrico:** Thanks, you're the best! (=
 
 ## Setup
 
@@ -74,9 +78,10 @@ Auto thank players who buff you with an emote or whisper, buff them back with on
 
 | Action | Result |
 |---|---|
-| Hover or Left-Click | Opens the mini-map menu |
+| Left-Click, or rest your cursor on it | Opens the mini-map menu |
+| Right-Click | Turns Give Thanks on or off |
 
-The menu switches Give Thanks, Return the Favor, Good News, and Wave to Friends on or off, picks your emotes and the buff you send back, and ignores a recent buff in one click, without opening the options. Right-Click the button to turn Give Thanks on or off.
+The menu switches Give Thanks, Return the Favor, Good News, and Wave to Friends on or off, picks your emotes and the buff you send back, and ignores a recent buff in one click, without opening the options.
 
 ### Good to Know
 

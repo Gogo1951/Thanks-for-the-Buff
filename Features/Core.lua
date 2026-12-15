@@ -139,8 +139,6 @@ local function InitializeDatabase()
 	PruneOtherClientCharacters()
 	-- MIGRATION (remove after 2027-02-11): stamps the account so MigrateMessageLanguage runs once, fresh installs included.
 	ns.db.sv.messageLanguageMigrated = true
-	-- MIGRATION (remove after 2026-12-09): drops the retired settingsReset stamp.
-	ns.db.sv.settingsReset = nil
 	--[[
 	    MIGRATION (remove after 2026-12-14): a profile saved by an earlier TFTB
 	    that had Good News still holds its old switch and its old message,

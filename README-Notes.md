@@ -73,3 +73,10 @@
 - **Players Give Thanks skips**, an Ignored Players page or a Skip My Guild switch. Kept as is on the UX Review wireframe.
 - **An Example line under Wave to Friends' emote lists.** Kept as is on the UX Review wireframe.
 - **A Thank You Button section in the mini-map menu.** Declined: the menu has no Thank You Button section.
+- **Buff totals**, lifetime counts of buffs received in the Give Thanks menu or a print at each milestone. Kept as is on the UX Review wireframe.
+- **Three Good News messages, one picked at random.** Kept as is on the UX Review wireframe.
+- **A "Group, Friends and Guild" choice for who gets Good News.** Kept as is on the UX Review wireframe.
+
+## Tabled
+
+- **Buff Duty on Retail**, building its Retail spell data. ([#42](https://github.com/Gogo1951/Thanks-for-the-Buff/issues/42))

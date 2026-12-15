@@ -128,6 +128,17 @@ function ns.GetEmoteGroup(token)
 	return (ns.EMOTE_GROUP_BY_TOKEN and ns.EMOTE_GROUP_BY_TOKEN[token]) or "Text"
 end
 
+-- How many emotes are checked, so the menu and the Give Thanks panel show the same count.
+function ns.CountCheckedEmotes(emotes)
+	local checked = 0
+	for _, picked in pairs(emotes or {}) do
+		if picked then
+			checked = checked + 1
+		end
+	end
+	return checked
+end
+
 --------------------------------------------------------------------------------
 -- Time Lists
 --------------------------------------------------------------------------------

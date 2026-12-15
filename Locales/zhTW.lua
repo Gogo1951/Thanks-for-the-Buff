@@ -21,6 +21,8 @@ L["CHAT_OPTIONS_IN_COMBAT"] = "基於安全考量，戰鬥中無法打開選項�
 
 -- Buff print out
 L["MESSAGE_BUFFED"] = "%s 給你施放了 %s！"
+-- %s is the Return the Favor macro's name.
+L["MESSAGE_BUFFED_RETURN"] = '按下你的 "%s" 巨集即可回贈增益。'
 
 -- Thank You Button
 L["MESSAGE_SELECT_PLAYER"] = "請先以一名玩家為目標。"
@@ -112,6 +114,9 @@ L["PRAISE_DELAY_DESCRIPTION"] =
 	"在發送密語和表情前稍作等待，避免你的感謝與增益在同一瞬間出現。通知不受影響。"
 L["PRAISE_DELAY_LENGTH_DESCRIPTION"] = "設定發送密語和表情前的等待時間。"
 
+-- Emotes
+L["GIVE_THANKS_EMOTES_DESCRIPTION"] = "致謝會從你勾選的表情中隨機發送一個。"
+
 -- Give Thanks Whisper
 L["GIVE_THANKS_WHISPER_HEADER"] = "致謝密語"
 L["GIVE_THANKS_WHISPER_ENABLE"] = "啟用致謝密語"
@@ -122,7 +127,7 @@ L["PRAISE_WHISPER_MESSAGE_DESCRIPTION"] =
 
 -- Notifications
 L["NOTIFICATIONS_HEADER"] = "通知"
-L["NOTIFICATIONS_DESCRIPTION"] = "只有你會收到的內容：一則文字提示、一段音效，或兩者兼有。"
+L["NOTIFICATIONS_DESCRIPTION"] = "只有你會收到的內容。一則文字提示、一段音效，或兩者兼有。"
 L["NOTIFICATIONS_PRINT_ENABLE"] = "啟用文字提示"
 L["NOTIFICATIONS_PRINT_DESCRIPTION"] = "獲得增益時，顯示一則只有你能看到的訊息。"
 L["NOTIFICATIONS_SOUND_ENABLE"] = "啟用音效"
@@ -140,7 +145,7 @@ L["GOOD_NEWS_DESCRIPTION"] =
 	"告訴玩家你剛剛對他們施放了什麼，短時增益還會告知持續多久，讓他們充分利用。"
 L["GOOD_NEWS_SCOPE"] = "接收者"
 L["GOOD_NEWS_SCOPE_DESCRIPTION"] =
-	"設定誰會收到好消息密語：你對其施放追蹤技能的任何人，或僅限你的隊伍或團隊。"
+	"設定誰會收到好消息密語。可以是你對其施放追蹤技能的任何人，也可以僅限你的隊伍或團隊。"
 L["GOOD_NEWS_SCOPE_ALWAYS"] = "任何人"
 L["GOOD_NEWS_SCOPE_GROUP"] = "僅隊伍或團隊成員"
 L["GOOD_NEWS_WHISPER_HEADER"] = "好消息密語"
@@ -252,8 +257,8 @@ L["RETURN_BUFF_FEATURE_DESCRIPTION"] =
 L["RETURN_BUFF_MENU_DESCRIPTION"] =
 	"按一下你的 %s 巨集，即可對最後一個為你施加增益的隊伍外玩家施放你的增益。"
 -- %s is the player the macro casts on; %d their level.
-L["RETURN_BUFF_MENU_AIMED"] = "目前目標：%s。"
-L["RETURN_BUFF_MENU_AIMED_LEVEL"] = "目前目標：%s（%d級）。"
+L["RETURN_BUFF_MENU_AIMED"] = "已瞄準 %s。"
+L["RETURN_BUFF_MENU_AIMED_LEVEL"] = "已瞄準 %s（%d級）。"
 L["RETURN_BUFF_MENU_NOBODY"] = "還沒有人為你施加增益，所以會對你目前的目標施放。"
 L["RETURN_BUFF_SPELL"] = "要施放的增益"
 L["RETURN_BUFF_SPELL_DESCRIPTION"] = "設定巨集施放你的哪個增益。"

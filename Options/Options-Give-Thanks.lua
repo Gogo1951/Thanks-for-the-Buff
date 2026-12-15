@@ -7,9 +7,10 @@ local GetColor = ns.GetColor
 
 --[[
     "Give Thanks" panel -- a helpful buff on you from a player outside
-    your group. Sections in order: the Praise Limits, the thank-you whisper, the
-    Notifications only you get. The emote checklist is a child panel of its own,
-    Emotes List (Options-Emotes-List.lua), since it is by far the longest.
+    your group. Sections in order: the Praise Limits, the Emotes List count with
+    its Choose Emotes button, the thank-you whisper, the Notifications only you
+    get. The emote checklist is a child panel of its own, Emotes List
+    (Options-Emotes-List.lua), since it is by far the longest.
 ]]
 
 --------------------------------------------------------------------------------
@@ -206,7 +207,20 @@ function ns.BuildGiveThanksOptions()
 			),
 			space7 = Kit.Spacer(19),
 
-			-- The emote checklist has its own child panel, Emotes List.
+			-- How many emotes are checked; the checklist itself is the Emotes List child panel.
+			emotesHeader = Kit.Header(L["TAB_EMOTES_LIST"], 30),
+			emotesSpace1 = Kit.Spacer(30.1),
+			emotesDesc = Kit.Desc(L["GIVE_THANKS_EMOTES_DESCRIPTION"], 30.2),
+			emotesSpace2 = Kit.Spacer(30.3),
+			emotesButton = Kit.ButtonRow(30.4, nil, {
+				type = "execute",
+				name = L["MENU_CHOOSE_EMOTES"],
+				func = function()
+					ns:OpenOptionsPanel("EmotesList")
+				end,
+			}, Kit.Color("VALUE", L["MENU_CHECKED"]:format(ns.CountCheckedEmotes(settings().emotes)))),
+			emotesSpace3 = Kit.Spacer(30.5),
+
 			headerWhispers = Kit.Header(L["GIVE_THANKS_WHISPER_HEADER"], 40),
 			spaceWhispers = Kit.Spacer(40.5),
 			whisperStrangers = Kit.ToggleRow(

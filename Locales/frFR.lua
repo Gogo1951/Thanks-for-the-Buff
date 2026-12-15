@@ -21,6 +21,8 @@ L["CHAT_OPTIONS_IN_COMBAT"] = "Par précaution, l'interface des options ne peut 
 
 -- Buff print out
 L["MESSAGE_BUFFED"] = "%s vous a amélioré avec %s !"
+-- %s is the Return the Favor macro's name.
+L["MESSAGE_BUFFED_RETURN"] = 'Appuyez sur votre macro "%s" pour lui renvoyer une amélioration.'
 
 -- Thank You Button
 L["MESSAGE_SELECT_PLAYER"] = "Ciblez d'abord un joueur."
@@ -115,6 +117,9 @@ L["PRAISE_DELAY_DESCRIPTION"] =
 	"Attend un instant avant le chuchotement et l'emote, afin que vos remerciements n'arrivent pas au même moment que l'amélioration. Les notifications ne sont pas affectées."
 L["PRAISE_DELAY_LENGTH_DESCRIPTION"] = "Définit le temps d'attente avant l'envoi du chuchotement et de l'emote."
 
+-- Emotes
+L["GIVE_THANKS_EMOTES_DESCRIPTION"] = "La fonction Remerciements envoie au hasard l'une de vos emotes cochées."
+
 -- Give Thanks Whisper
 L["GIVE_THANKS_WHISPER_HEADER"] = "Chuchotement de remerciement"
 L["GIVE_THANKS_WHISPER_ENABLE"] = "Activer le chuchotement de remerciement"
@@ -125,7 +130,7 @@ L["PRAISE_WHISPER_MESSAGE_DESCRIPTION"] =
 
 -- Notifications
 L["NOTIFICATIONS_HEADER"] = "Notifications"
-L["NOTIFICATIONS_DESCRIPTION"] = "Ce que vous seul recevez : un message texte, un son, ou les deux."
+L["NOTIFICATIONS_DESCRIPTION"] = "Ce que vous seul recevez. Un message texte, un son, ou les deux."
 L["NOTIFICATIONS_PRINT_ENABLE"] = "Activer les messages texte"
 L["NOTIFICATIONS_PRINT_DESCRIPTION"] =
 	"Affiche un message que vous seul pouvez voir lorsque vous recevez une amélioration."
@@ -145,7 +150,7 @@ L["GOOD_NEWS_DESCRIPTION"] =
 	"Faites savoir aux joueurs ce que vous venez de leur lancer et, pour les améliorations courtes, combien de temps cela dure, pour qu'ils en tirent le meilleur parti."
 L["GOOD_NEWS_SCOPE"] = "Destinataires"
 L["GOOD_NEWS_SCOPE_DESCRIPTION"] =
-	"Définit qui reçoit un chuchotement Bonnes nouvelles : toute personne sur qui vous lancez une technique suivie, ou seulement votre groupe ou votre raid."
+	"Définit qui reçoit un chuchotement Bonnes nouvelles. Toute personne sur qui vous lancez une technique suivie, ou seulement votre groupe ou votre raid."
 L["GOOD_NEWS_SCOPE_ALWAYS"] = "Tout le monde"
 L["GOOD_NEWS_SCOPE_GROUP"] = "Membres du groupe uniquement"
 L["GOOD_NEWS_WHISPER_HEADER"] = "Chuchotement de bonne nouvelle"
@@ -273,7 +278,7 @@ L["RETURN_BUFF_NONE"] = "Ce personnage ne connaît encore aucune amélioration �
 L["RETURN_BUFF_MACROS_FULL"] =
 	"Vos macros générales du compte sont pleines (%d). Supprimez-en une pour faire de la place à %s."
 L["RETURN_BUFF_HELP"] =
-	"Tant que personne ne vous a amélioré, la macro lance sur votre cible. Le jeu interdit aux add-ons de modifier les macros en combat : une amélioration reçue en plein combat déplace la macro une fois le combat terminé."
+	"Tant que personne ne vous a amélioré, la macro lance sur votre cible. Le jeu interdit aux add-ons de modifier les macros en combat. Une amélioration reçue en plein combat déplace donc la macro une fois le combat terminé."
 L["RETURN_BUFF_RANK_HELP"] =
 	"Elle lance le rang le plus élevé que le niveau de ce joueur permet. Si TFTB n'a pas pu voir son niveau, elle lance votre rang le plus élevé."
 

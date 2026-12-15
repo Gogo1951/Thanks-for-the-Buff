@@ -27,8 +27,6 @@ function ns.RegisterOptionsPanels()
 	-- Return the Favor works with Give Thanks on or off, so it has its own line.
 	Kit.RegisterPanel("ReturnBuff", ns.BuildReturnBuffOptions, L["TAB_RETURN_BUFF"])
 
-	Kit.RegisterPanel("WaveToFriends", ns.BuildWaveToFriendsOptions, L["TAB_WAVE_TO_FRIENDS"])
-
 	-- Good News isn't loaded on WoW Forever or Retail, so its panels aren't there to register.
 	if ns.BuildGoodNewsOptions then
 		Kit.RegisterPanel("GoodNews", ns.BuildGoodNewsOptions, L["TAB_GOOD_NEWS"])
@@ -39,6 +37,8 @@ function ns.RegisterOptionsPanels()
 			"GoodNews"
 		)
 	end
+
+	Kit.RegisterPanel("WaveToFriends", ns.BuildWaveToFriendsOptions, L["TAB_WAVE_TO_FRIENDS"])
 
 	Kit.RegisterPanel("ThankYouButton", ns.BuildThankYouButtonOptions, L["TAB_THANK_YOU_BUTTON"])
 

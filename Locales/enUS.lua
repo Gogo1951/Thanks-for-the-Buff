@@ -21,6 +21,8 @@ L["CHAT_OPTIONS_IN_COMBAT"] = "As a safety precaution, the Options Interface can
 
 -- Buff print out
 L["MESSAGE_BUFFED"] = "%s buffed you with %s!"
+-- %s is the Return the Favor macro's name.
+L["MESSAGE_BUFFED_RETURN"] = 'Press your "%s" macro to buff them back.'
 
 -- Thank You Button
 L["MESSAGE_SELECT_PLAYER"] = "Target a player first."
@@ -111,6 +113,9 @@ L["PRAISE_DELAY_DESCRIPTION"] =
 	"Waits a moment before the whisper and the emote, so your thanks don't land in the same instant as the buff. Notifications are unaffected."
 L["PRAISE_DELAY_LENGTH_DESCRIPTION"] = "Sets how long to wait before the whisper and the emote go out."
 
+-- Emotes
+L["GIVE_THANKS_EMOTES_DESCRIPTION"] = "Give Thanks sends one of your checked emotes at random."
+
 -- Give Thanks Whisper
 L["GIVE_THANKS_WHISPER_HEADER"] = "Give Thanks Whisper"
 L["GIVE_THANKS_WHISPER_ENABLE"] = "Enable Give Thanks Whisper"
@@ -121,7 +126,7 @@ L["PRAISE_WHISPER_MESSAGE_DESCRIPTION"] =
 
 -- Notifications
 L["NOTIFICATIONS_HEADER"] = "Notifications"
-L["NOTIFICATIONS_DESCRIPTION"] = "What only you get: a print out, a sound, or both."
+L["NOTIFICATIONS_DESCRIPTION"] = "What only you get. A print out, a sound, or both."
 L["NOTIFICATIONS_PRINT_ENABLE"] = "Enable Print Outs"
 L["NOTIFICATIONS_PRINT_DESCRIPTION"] = "Prints a message only you can see when you receive a buff."
 L["NOTIFICATIONS_SOUND_ENABLE"] = "Enable Sound Effects"
@@ -139,7 +144,7 @@ L["GOOD_NEWS_DESCRIPTION"] =
 	"Let players know what you just cast on them and, for short buffs, how long it lasts, so they can make the most of it."
 L["GOOD_NEWS_SCOPE"] = "Who Gets It"
 L["GOOD_NEWS_SCOPE_DESCRIPTION"] =
-	"Sets who gets a Good News whisper: anyone you cast a tracked ability on, or only your party or raid."
+	"Sets who gets a Good News whisper. Anyone you cast a tracked ability on, or only your party or raid."
 L["GOOD_NEWS_SCOPE_ALWAYS"] = "Anyone"
 L["GOOD_NEWS_SCOPE_GROUP"] = "Only Group Members"
 L["GOOD_NEWS_WHISPER_HEADER"] = "Good News Whisper"

@@ -289,13 +289,8 @@ function FLYOUTS.giveThanks()
 	}
 
 	-- Emotes List: how many are ticked, and the way to the checklist.
-	local checked = 0
-	for _, picked in pairs(settings.emotes or {}) do
-		if picked then
-			checked = checked + 1
-		end
-	end
-	entries[#entries + 1] = Kit.Section(L["TAB_EMOTES_LIST"], L["MENU_CHECKED"]:format(checked))
+	local checked = ns.CountCheckedEmotes(settings.emotes)
+	entries[#entries + 1] = Kit.Section(L["TAB_EMOTES_LIST"], L["MENU_CHECKED"]:format(checked), "VALUE")
 	entries[#entries + 1] = {
 		kind = "action",
 		left = L["MENU_CHOOSE_EMOTES"],
@@ -305,7 +300,7 @@ function FLYOUTS.giveThanks()
 		end,
 	}
 
-	-- Recent Buffs: a click ignores the buff on this character, as each buff's tooltip says.
+	-- Recent Buffs: a click ignores the buff on this character, as the gray line under the heading says.
 	entries[#entries + 1] = Kit.Section(L["MENU_RECENT"])
 	local recent = {}
 	for _, buff in ipairs(ns.GetRecentBuffs()) do
@@ -316,18 +311,19 @@ function FLYOUTS.giveThanks()
 				ns:PrintMessage(
 					L["MENU_IGNORED_PRINT"]:format(ns.GetSpellLink(spellId) or C_Spell.GetSpellName(spellId))
 				)
-			end, { helper = L["MENU_RECENT_HELP"] })
+			end)
 		end
 	end
 	if #recent == 0 then
 		entries[#entries + 1] = { kind = "note", left = L["MENU_RECENT_EMPTY"] }
 	else
+		entries[#entries + 1] = { kind = "note", left = L["MENU_RECENT_HELP"] }
 		for _, row in ipairs(recent) do
 			entries[#entries + 1] = row
 		end
 	end
 
-	-- Ignored Buffs: this character's and All Characters', by name; a click stops ignoring it, as each tooltip says.
+	-- Ignored Buffs: this character's and All Characters', by name; a click stops ignoring it, as the gray line under the heading says.
 	entries[#entries + 1] = Kit.Section(L["TAB_IGNORED_BUFFS"])
 	local ignored, seen = {}, {}
 	for _, scope in ipairs({ ns.db.keys.char, ns.LIST_SCOPE_GLOBAL }) do
@@ -342,7 +338,7 @@ function FLYOUTS.giveThanks()
 							ns.GetSpellLink(spellId) or C_Spell.GetSpellName(spellId) or ""
 						)
 					)
-				end, { right = Kit.REMOVE_ICON, rightOnHover = true, helper = L["MENU_IGNORED_HELP"] })
+				end, { right = Kit.REMOVE_ICON, rightOnHover = true })
 				row.sortName = name
 				ignored[#ignored + 1] = row
 			end
@@ -354,6 +350,7 @@ function FLYOUTS.giveThanks()
 	if #ignored == 0 then
 		entries[#entries + 1] = { kind = "note", left = L["MENU_IGNORED_EMPTY"] }
 	else
+		entries[#entries + 1] = { kind = "note", left = L["MENU_IGNORED_HELP"] }
 		Kit.List(entries, ignored, IGNORED_LIST_MAX)
 	end
 

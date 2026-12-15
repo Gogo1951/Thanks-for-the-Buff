@@ -21,6 +21,8 @@ L["CHAT_OPTIONS_IN_COMBAT"] = "Por seguridad, la interfaz de opciones no se pued
 
 -- Buff print out
 L["MESSAGE_BUFFED"] = "¡%s te benefició con %s!"
+-- %s is the Return the Favor macro's name.
+L["MESSAGE_BUFFED_RETURN"] = 'Presiona tu macro "%s" para devolverle el beneficio.'
 
 -- Thank You Button
 L["MESSAGE_SELECT_PLAYER"] = "Primero selecciona a un jugador como objetivo."
@@ -113,6 +115,9 @@ L["PRAISE_DELAY_DESCRIPTION"] =
 	"Espera un momento antes del susurro y la emoción, para que tu agradecimiento no llegue en el mismo instante que el beneficio. Las notificaciones no se ven afectadas."
 L["PRAISE_DELAY_LENGTH_DESCRIPTION"] = "Establece cuánto se espera antes de enviar el susurro y la emoción."
 
+-- Emotes
+L["GIVE_THANKS_EMOTES_DESCRIPTION"] = "Agradecimientos envía al azar una de tus emociones marcadas."
+
 -- Give Thanks Whisper
 L["GIVE_THANKS_WHISPER_HEADER"] = "Susurro de agradecimiento"
 L["GIVE_THANKS_WHISPER_ENABLE"] = "Habilitar susurro de agradecimiento"
@@ -123,7 +128,7 @@ L["PRAISE_WHISPER_MESSAGE_DESCRIPTION"] =
 
 -- Notifications
 L["NOTIFICATIONS_HEADER"] = "Notificaciones"
-L["NOTIFICATIONS_DESCRIPTION"] = "Lo que solo recibes tú: un aviso de texto, un sonido o ambos."
+L["NOTIFICATIONS_DESCRIPTION"] = "Lo que solo recibes tú. Un aviso de texto, un sonido o ambos."
 L["NOTIFICATIONS_PRINT_ENABLE"] = "Habilitar avisos de texto"
 L["NOTIFICATIONS_PRINT_DESCRIPTION"] = "Muestra un mensaje que solo tú puedes ver cuando recibes un beneficio."
 L["NOTIFICATIONS_SOUND_ENABLE"] = "Habilitar efectos de sonido"
@@ -141,7 +146,7 @@ L["GOOD_NEWS_DESCRIPTION"] =
 	"Avísales a los jugadores lo que acabas de lanzarles y, en los beneficios cortos, cuánto dura, para que le saquen el máximo provecho."
 L["GOOD_NEWS_SCOPE"] = "Quién lo recibe"
 L["GOOD_NEWS_SCOPE_DESCRIPTION"] =
-	"Establece quién recibe un susurro de Buenas noticias: cualquiera al que le lances una habilidad rastreada, o solo tu grupo o banda."
+	"Establece quién recibe un susurro de Buenas noticias. Cualquiera al que le lances una habilidad rastreada, o solo tu grupo o banda."
 L["GOOD_NEWS_SCOPE_ALWAYS"] = "Cualquiera"
 L["GOOD_NEWS_SCOPE_GROUP"] = "Solo miembros del grupo"
 L["GOOD_NEWS_WHISPER_HEADER"] = "Susurro de buenas noticias"

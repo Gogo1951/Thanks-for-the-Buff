@@ -21,6 +21,8 @@ L["CHAT_OPTIONS_IN_COMBAT"] = "안전을 위해 전투 중에는 설정 인터�
 
 -- Buff print out
 L["MESSAGE_BUFFED"] = "%s님이 당신에게 %s 버프를 주었습니다!"
+-- %s is the Return the Favor macro's name.
+L["MESSAGE_BUFFED_RETURN"] = '"%s" 매크로를 누르면 버프를 되돌려 줄 수 있습니다.'
 
 -- Thank You Button
 L["MESSAGE_SELECT_PLAYER"] = "먼저 플레이어를 대상으로 지정하세요."
@@ -117,6 +119,10 @@ L["PRAISE_DELAY_DESCRIPTION"] =
 L["PRAISE_DELAY_LENGTH_DESCRIPTION"] =
 	"귓속말과 감정 표현을 보내기 전에 기다릴 시간을 설정합니다."
 
+-- Emotes
+L["GIVE_THANKS_EMOTES_DESCRIPTION"] =
+	"감사하기 기능이 선택한 감정 표현 중 하나를 무작위로 보냅니다."
+
 -- Give Thanks Whisper
 L["GIVE_THANKS_WHISPER_HEADER"] = "감사하기 귓속말"
 L["GIVE_THANKS_WHISPER_ENABLE"] = "감사하기 귓속말 활성화"
@@ -127,7 +133,8 @@ L["PRAISE_WHISPER_MESSAGE_DESCRIPTION"] =
 
 -- Notifications
 L["NOTIFICATIONS_HEADER"] = "알림"
-L["NOTIFICATIONS_DESCRIPTION"] = "자신만 받는 것: 텍스트 알림, 효과음 또는 둘 다."
+L["NOTIFICATIONS_DESCRIPTION"] =
+	"자신만 받는 알림입니다. 텍스트 알림, 효과음 또는 둘 다를 받습니다."
 L["NOTIFICATIONS_PRINT_ENABLE"] = "텍스트 알림 활성화"
 L["NOTIFICATIONS_PRINT_DESCRIPTION"] = "버프를 받을 때 자신만 볼 수 있는 메시지를 출력합니다."
 L["NOTIFICATIONS_SOUND_ENABLE"] = "효과음 활성화"
@@ -147,7 +154,7 @@ L["GOOD_NEWS_DESCRIPTION"] =
 	"방금 시전한 것과, 짧은 버프라면 얼마나 지속되는지를 플레이어에게 알려 주어 최대한 활용할 수 있게 하세요."
 L["GOOD_NEWS_SCOPE"] = "받는 대상"
 L["GOOD_NEWS_SCOPE_DESCRIPTION"] =
-	"좋은 소식 귓속말을 받을 대상을 설정합니다: 추적 중인 능력을 시전한 누구에게나, 또는 파티원이나 공격대원에게만."
+	"좋은 소식 귓속말을 받을 대상을 설정합니다. 추적 중인 능력을 시전한 누구에게나 보내거나, 파티원이나 공격대원에게만 보냅니다."
 L["GOOD_NEWS_SCOPE_ALWAYS"] = "누구에게나"
 L["GOOD_NEWS_SCOPE_GROUP"] = "파티/공격대원만"
 L["GOOD_NEWS_WHISPER_HEADER"] = "좋은 소식 귓속말"
@@ -204,7 +211,7 @@ L["IGNORED_BUFFS_ADD_RECENT"] = "최근 버프 무시"
 L["IGNORED_BUFFS_ADD_RECENT_DESCRIPTION"] =
 	"지금 자신에게 걸린 버프나, 접속한 뒤 다른 플레이어가 준 버프를 추가합니다."
 -- The first %s is the buff's icon and name, the second the player who cast it.
-L["IGNORED_BUFFS_RECENT_FROM"] = "%s, 시전자: %s"
+L["IGNORED_BUFFS_RECENT_FROM"] = "%s, %s님이 시전"
 L["IGNORED_BUFFS_ADD"] = "버프 추가"
 L["IGNORED_BUFFS_ADD_DESCRIPTION"] =
 	"주문 ID를 입력하거나 버프 링크를 Shift + 왼쪽 클릭하여 칸에 넣은 다음 Enter 키를 누르세요."
@@ -402,8 +409,8 @@ L["MENU_IGNORED_HELP"] = "클릭하면 이 버프를 더 이상 무시하지 않
 L["MENU_IGNORED_EMPTY"] = "아직 무시하는 버프가 없습니다."
 
 -- %s is the buff's link.
-L["MENU_IGNORED_PRINT"] = "무시할 버프에 추가됨: %s"
-L["MENU_UNIGNORED_PRINT"] = "무시할 버프에서 제거됨: %s"
+L["MENU_IGNORED_PRINT"] = "%s 버프를 무시할 버프에 추가했습니다."
+L["MENU_UNIGNORED_PRINT"] = "%s 버프를 무시할 버프에서 제거했습니다."
 
 -- Wave to Friends.
 L["MENU_WHO_WAVES"] = "인사할 대상"

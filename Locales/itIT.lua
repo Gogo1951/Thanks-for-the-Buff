@@ -22,6 +22,8 @@ L["CHAT_OPTIONS_IN_COMBAT"] =
 
 -- Buff print out
 L["MESSAGE_BUFFED"] = "%s ti ha potenziato con %s!"
+-- %s is the Return the Favor macro's name.
+L["MESSAGE_BUFFED_RETURN"] = 'Premi la tua macro "%s" per ricambiare il potenziamento.'
 
 -- Thank You Button
 L["MESSAGE_SELECT_PLAYER"] = "Prima prendi un giocatore come bersaglio."
@@ -115,6 +117,9 @@ L["PRAISE_DELAY_DESCRIPTION"] =
 	"Attende un momento prima del sussurro e dell'emote, così il tuo ringraziamento non arriva nello stesso istante del potenziamento. Le notifiche non vengono influenzate."
 L["PRAISE_DELAY_LENGTH_DESCRIPTION"] = "Imposta quanto attendere prima di inviare il sussurro e l'emote."
 
+-- Emotes
+L["GIVE_THANKS_EMOTES_DESCRIPTION"] = "La funzione Ringraziamenti invia a caso una delle tue emote selezionate."
+
 -- Give Thanks Whisper
 L["GIVE_THANKS_WHISPER_HEADER"] = "Sussurro di ringraziamento"
 L["GIVE_THANKS_WHISPER_ENABLE"] = "Abilita il sussurro di ringraziamento"
@@ -125,7 +130,7 @@ L["PRAISE_WHISPER_MESSAGE_DESCRIPTION"] =
 
 -- Notifications
 L["NOTIFICATIONS_HEADER"] = "Notifiche"
-L["NOTIFICATIONS_DESCRIPTION"] = "Ciò che ricevi solo tu: un messaggio di testo, un suono o entrambi."
+L["NOTIFICATIONS_DESCRIPTION"] = "Ciò che ricevi solo tu. Un messaggio di testo, un suono o entrambi."
 L["NOTIFICATIONS_PRINT_ENABLE"] = "Abilita messaggi di testo"
 L["NOTIFICATIONS_PRINT_DESCRIPTION"] = "Mostra un messaggio visibile solo a te quando ricevi un potenziamento."
 L["NOTIFICATIONS_SOUND_ENABLE"] = "Abilita effetti sonori"
@@ -143,7 +148,7 @@ L["GOOD_NEWS_DESCRIPTION"] =
 	"Fai sapere ai giocatori cosa hai appena lanciato su di loro e, per i potenziamenti brevi, quanto dura, così possono sfruttarlo al meglio."
 L["GOOD_NEWS_SCOPE"] = "Chi lo riceve"
 L["GOOD_NEWS_SCOPE_DESCRIPTION"] =
-	"Imposta chi riceve un sussurro di Buone notizie: chiunque su cui lanci un'abilità monitorata, o solo il tuo gruppo o la tua incursione."
+	"Imposta chi riceve un sussurro di Buone notizie. Chiunque su cui lanci un'abilità monitorata, o solo il tuo gruppo o la tua incursione."
 L["GOOD_NEWS_SCOPE_ALWAYS"] = "Chiunque"
 L["GOOD_NEWS_SCOPE_GROUP"] = "Solo membri del gruppo"
 L["GOOD_NEWS_WHISPER_HEADER"] = "Sussurro delle buone notizie"
