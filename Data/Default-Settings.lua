@@ -144,6 +144,10 @@ ns.DATABASE_DEFAULTS = {
 			seconds = 40,
 			point = false,
 		},
+		-- The Get Good to Go window: `point` is its top-center, false until it's dragged.
+		goodToGoWindow = {
+			point = false,
+		},
 		-- The mini-map button's place and its Enable Mini-map Button switch (`hide`), kept by LibDBIcon.
 		minimap = {},
 	},

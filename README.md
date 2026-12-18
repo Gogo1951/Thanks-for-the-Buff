@@ -87,7 +87,7 @@ The menu switches Give Thanks, Return the Favor, Good News, and Wave to Friends 
 ### Good to Know
 
 * **Strangers Only** // Your party and raid never get auto-thanked; that's what the Thank You Button is for.
-* **Cures Count Too** // A stranger who cleanses a debuff off you gets the same thanks as a buff.
+* **Cures Count Too** // A stranger who cleanses a debuff off you gets the same thanks as a buff (not in Mists or Retail).
 * **Ignored Buffs** // Add any buff you'd rather not thank, and it never gets a thank-you, though you still get your notice.
 
 ## Testing & Localization Status

@@ -299,7 +299,8 @@ L["RETURN_FAVOR_WINDOW_ENABLE"] = "Mostra la finestra Ricambiare il favore"
 L["RETURN_FAVOR_WINDOW_ENABLE_DESCRIPTION"] =
 	"Elenca il tuo bersaglio e gli sconosciuti che ti hanno potenziato di recente, con i potenziamenti che puoi dare loro. Clicca un'icona per lanciarla su di loro; fai clic destro per togliere uno sconosciuto dalla lista."
 L["RETURN_FAVOR_RESET_POSITION"] = "Ripristina posizione"
-L["RETURN_FAVOR_RESET_POSITION_DESCRIPTION"] = "Riporta la finestra dove appare la prima volta."
+L["RETURN_FAVOR_RESET_POSITION_DESCRIPTION"] =
+	"Riporta le finestre Ricambiare il favore e Ottieni Good to Go dove appaiono la prima volta."
 L["RETURN_FAVOR_SECONDS"] = "Durata nella lista"
 L["RETURN_FAVOR_SECONDS_DESCRIPTION"] =
 	"Imposta per quanto tempo uno sconosciuto resta nella lista dopo il suo ultimo potenziamento."

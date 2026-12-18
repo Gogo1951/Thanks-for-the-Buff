@@ -294,7 +294,8 @@ L["RETURN_FAVOR_WINDOW_ENABLE"] = "Mostrar ventana de Devolver el favor"
 L["RETURN_FAVOR_WINDOW_ENABLE_DESCRIPTION"] =
 	"Muestra tu objetivo y los desconocidos que te han dado un beneficio hace poco, con los beneficios que puedes darles. Haz clic en un icono para lanzarlo sobre ellos; haz clic derecho para quitar a un desconocido de la lista."
 L["RETURN_FAVOR_RESET_POSITION"] = "Restablecer posición"
-L["RETURN_FAVOR_RESET_POSITION_DESCRIPTION"] = "Devuelve la ventana a donde aparece al principio."
+L["RETURN_FAVOR_RESET_POSITION_DESCRIPTION"] =
+	"Devuelve las ventanas Devolver el favor y Conseguir Good to Go a donde aparecen al principio."
 L["RETURN_FAVOR_SECONDS"] = "Tiempo en la lista"
 L["RETURN_FAVOR_SECONDS_DESCRIPTION"] =
 	"Establece cuánto tiempo sigue un desconocido en la lista tras su último beneficio."

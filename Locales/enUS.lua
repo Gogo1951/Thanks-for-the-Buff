@@ -286,7 +286,8 @@ L["RETURN_FAVOR_WINDOW_ENABLE"] = "Show Return the Favor Window"
 L["RETURN_FAVOR_WINDOW_ENABLE_DESCRIPTION"] =
 	"Lists your target and the strangers who recently buffed you, with the buffs you can give them. Click an icon to cast it on them; Right-Click it to take a stranger off the list."
 L["RETURN_FAVOR_RESET_POSITION"] = "Reset Position"
-L["RETURN_FAVOR_RESET_POSITION_DESCRIPTION"] = "Puts the window back where it first appears."
+L["RETURN_FAVOR_RESET_POSITION_DESCRIPTION"] =
+	"Puts the Return the Favor and Get Good to Go windows back where they first appear."
 L["RETURN_FAVOR_SECONDS"] = "How Long to List"
 L["RETURN_FAVOR_SECONDS_DESCRIPTION"] = "Sets how long a stranger stays on the list after their last buff."
 L["RETURN_FAVOR_BUFFS"] = "Buffs to Offer"

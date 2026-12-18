@@ -25,10 +25,10 @@ local SAMPLE_TARGET = ns.SAMPLE_NAMES.PRIEST
 
 --[[
     The Return the Favor window's settings, under the macro's: its switch with
-    Reset Position beside it, How Long to List, then Buffs to Offer, one box
-    per buff this character knows (kept per character), which the macro picks
-    from too. A silver line says so while Good to Go's Buff Duty is listing
-    these strangers instead.
+    Reset Position beside it (the Get Good to Go window's too), How Long to
+    List, then Buffs to Offer, one box per buff this character knows (kept per
+    character), which the macro picks from too. A silver line says so while
+    Good to Go's Buff Duty is listing these strangers instead.
 ]]
 local function AddWindowOptions(args, knowsNone)
 	local function settings()
@@ -55,8 +55,10 @@ local function AddWindowOptions(args, knowsNone)
 		disabled = function()
 			return InCombatLockdown()
 		end,
+		-- It puts the Get Good to Go window back too, which has no panel of its own.
 		func = function()
 			ns.ResetReturnFavorPosition()
+			ns.ResetGoodToGoWindowPosition()
 		end,
 	}
 	args.window = Kit.ToggleRow(12, {

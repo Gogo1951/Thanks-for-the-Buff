@@ -16,7 +16,8 @@ local L = ns.L
     (ns.GetBuffBackChoices) left ticked under Buffs to Offer, kept per
     character since each class has its own buffs; the macro picks from the
     same list. Each player is offered only the ones that suit their class and
-    level, as Good to Go's Buff Duty does (BuffDuty.Wants and RankFor).
+    level, as Good to Go's Buff Duty does (BuffDuty.Wants and RankFor), the
+    buffs made for their class first (ns.OrderBuffsForClass).
 
     Your target comes first, as Good to Go's Target list: any friendly player
     you target who is missing a buff, whether or not they buffed you, party
@@ -101,10 +102,22 @@ function ns.IsGoodToGoListingFavors()
 	return not (type(window.showClasses) == "table" and window.showClasses[class] == false)
 end
 
--- Whether the window may show at all: switched on, and Good to Go not listing the same players.
+--[[
+    The close button hides the window until the next login or reload, as Good
+    to Go's Buff Duty does, saving nothing. The list stays, so the Return Buff
+    macro keeps working.
+]]
+local closedForSession = false
+
+function ns.CloseReturnFavorWindow()
+	closedForSession = true
+	ns.RequestReturnFavorRefresh()
+end
+
+-- Whether the window may show at all: switched on, not closed this session, and Good to Go not listing the same players.
 function ns.IsReturnFavorWindowOn()
 	local settings = Settings()
-	return settings and settings.windowEnabled and not ns.IsGoodToGoListingFavors() or false
+	return settings and settings.windowEnabled and not closedForSession and not ns.IsGoodToGoListingFavors() or false
 end
 
 --------------------------------------------------------------------------------
@@ -166,10 +179,53 @@ function ns.DismissFavor(guid)
 	ns.RequestReturnFavorRefresh()
 end
 
--- The window's close button: everyone listed now leaves it; the next stranger's buff brings it back.
-function ns.ForgetAllFavors()
-	wipe(favors)
-	ns.RequestReturnFavorRefresh()
+--------------------------------------------------------------------------------
+-- Casts From the Window
+--------------------------------------------------------------------------------
+
+--[[
+    A buff is marked given when your cast from the window goes off, so a
+    stranger out of reach once you've buffed them leaves the list as one in
+    reach does. An icon's click notes who and what it aimed at; your own cast
+    of that spell going off moments later marks it given. A cast that never
+    goes off (out of range, out of sight, nobody found by that name) leaves
+    the icon. Good to Go's Buff Duty follows its casts the same way
+    (Buff-Duty-Cast-Results.lua).
+]]
+local CAST_WINDOW = 2 -- seconds from the click to the cast going off, with room for lag
+local lastCast -- { guid, choiceId, name, at }: the last cast an icon made
+
+-- An icon's PreClick (Return-Favor-Window.lua), on both halves of the click.
+function ns.NoteReturnFavorCast(spec)
+	lastCast = nil
+	if not (spec and spec.guid and spec.choiceId) then
+		return
+	end
+	lastCast = { guid = spec.guid, choiceId = spec.choiceId, name = C_Spell.GetSpellName(spec.spellId), at = GetTime() }
+end
+
+--[[
+    Your cast going off, from Core's UNIT_SPELLCAST_SUCCEEDED handler. Matched
+    by name, so whichever rank went off counts.
+]]
+function ns.OnReturnFavorCastSucceeded(unit, spellID)
+	local cast = lastCast
+	if not cast or not ns.IsPlain(unit) or unit ~= "player" or not ns.IsPlain(spellID) or not spellID then
+		return
+	end
+	if GetTime() - cast.at > CAST_WINDOW then
+		lastCast = nil
+		return
+	end
+	if not cast.name or C_Spell.GetSpellName(spellID) ~= cast.name then
+		return
+	end
+	lastCast = nil
+	local favor = favors[cast.guid]
+	if favor then
+		favor.given[cast.choiceId] = true
+		ns.RequestReturnFavorRefresh()
+	end
 end
 
 --------------------------------------------------------------------------------
@@ -256,14 +312,17 @@ local function TargetRow(offered)
 	level = ns.IsPlain(level) and level and level > 0 and level or nil
 	local favor = favors[guid]
 	local icons = {}
-	for _, spellId in ipairs(offered) do
+	for _, spellId in ipairs(ns.OrderBuffsForClass(offered, class)) do
 		if Wants(spellId, class, level) then
 			if ns.UnitHasBuff("target", spellId) then
 				if favor then
 					favor.given[spellId] = true
 				end
 			else
-				icons[#icons + 1] = Icon(spellId, level, guid, short, CastAtTarget)
+				local icon = Icon(spellId, level, guid, short, CastAtTarget)
+				-- The row follows your target, so its icons have no Right-Click to take them off.
+				icon.isTarget = true
+				icons[#icons + 1] = icon
 			end
 		end
 	end
@@ -279,7 +338,8 @@ end
     each icon { spellId, castText, macrotext, guid, targetName }. A stranger
     out of their time, or who joined your group, is forgotten. While one is
     in reach (your focus or mouseover), a buff they already wear is marked
-    given; out of reach, only what was marked stays given. A stranger with
+    given; out of reach, only what was marked stays given, a cast of yours
+    from the window included (ns.OnReturnFavorCastSucceeded). A stranger with
     every buff that suits them given is forgotten: the favor is returned.
 ]]
 function ns.BuildReturnFavorRows()
@@ -308,7 +368,7 @@ function ns.BuildReturnFavorRows()
 				return TargetMacro(favor.name, castText)
 			end
 			local icons = {}
-			for _, spellId in ipairs(offered) do
+			for _, spellId in ipairs(ns.OrderBuffsForClass(offered, favor.class)) do
 				if Wants(spellId, favor.class, favor.level) then
 					if not favor.given[spellId] and ns.UnitHasBuff(unit, spellId) then
 						favor.given[spellId] = true

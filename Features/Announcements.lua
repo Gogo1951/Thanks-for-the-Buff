@@ -4,6 +4,21 @@ local Data = ns.Data
 
 local GetColor = ns.GetColor
 
+--[[
+    WoW Forever has no realms: a character is "First Last", but the game hands
+    their name back joined like Name-Realm ("Quanah-Starhouse"), and a whisper
+    to that form never arrives. Every whisper goes to the name as players see
+    it there, "Quanah Starhouse". Realm clients keep Name-Realm, which works.
+]]
+local REALM_FREE = ns.FLAVOR == "Camelot"
+
+local function WhisperName(name)
+	if REALM_FREE and name then
+		return (name:gsub("%-", " "))
+	end
+	return name
+end
+
 --------------------------------------------------------------------------------
 -- Print Outs (Player Only)
 --------------------------------------------------------------------------------
@@ -121,7 +136,7 @@ function ns:Whisper(target, message)
 	if not target or not message or message == "" then
 		return
 	end
-	C_ChatInfo.SendChatMessage(message, "WHISPER", nil, target)
+	C_ChatInfo.SendChatMessage(message, "WHISPER", nil, WhisperName(target))
 end
 
 --------------------------------------------------------------------------------
@@ -280,7 +295,7 @@ end
 function ns:WhisperThanks(target, link, template)
 	local message = ns:BuildThanksWhisper(template, link, target)
 	if message then
-		C_ChatInfo.SendChatMessage(message, "WHISPER", nil, target)
+		C_ChatInfo.SendChatMessage(message, "WHISPER", nil, WhisperName(target))
 	end
 end
 
@@ -293,7 +308,7 @@ function ns:WhisperThanksTest(template, link, name)
 	local message = ns:BuildThanksWhisper(template, link, name)
 	local me = GetUnitName("player", true)
 	if message and me then
-		C_ChatInfo.SendChatMessage(message, "WHISPER", nil, me)
+		C_ChatInfo.SendChatMessage(message, "WHISPER", nil, WhisperName(me))
 	end
 end
 
@@ -486,7 +501,7 @@ local function SendWhisper(target, message)
 			return
 		end
 	end
-	C_ChatInfo.SendChatMessage(message, "WHISPER", nil, target)
+	C_ChatInfo.SendChatMessage(message, "WHISPER", nil, WhisperName(target))
 end
 
 local function QueueWhisper(target, message)
@@ -514,6 +529,6 @@ function ns:WhisperGoodNewsTest(template, link, name, seconds)
 	local message = ns:BuildGoodNewsWhisper(template, link, name, seconds)
 	local me = GetUnitName("player", true)
 	if message and me then
-		C_ChatInfo.SendChatMessage(message, "WHISPER", nil, me)
+		C_ChatInfo.SendChatMessage(message, "WHISPER", nil, WhisperName(me))
 	end
 end

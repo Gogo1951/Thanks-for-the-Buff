@@ -9,7 +9,8 @@ local GetColor = ns.GetColor
     The Return the Favor window, "Return the Favor // TFTB": one row per
     stranger who just buffed you (Features/Return-Favor.lua), their first name
     in class color and an icon for each offered buff they're missing. A click
-    casts it on them; a right-click takes them off the list. Under the rows,
+    casts it on them; a right-click takes a stranger off the list (your
+    target's row has none). Under the rows,
     Use Return Buff Macro until that macro is on a bar, then the Options line
     with Buffs to Offer. Lifted from Good to Go's Buff Duty window
     (Buff-Duty-Frame.lua, Buff-Duty-Icons.lua, Buff-Duty-Position.lua) and
@@ -21,8 +22,9 @@ local GetColor = ns.GetColor
     anchor) and redraws when it ends, and nothing here redraws in combat.
 
     The Return Buff macro keeps working whatever the window does; the window
-    shows only while someone is listed, the switch is on, and Good to Go's
-    Buff Duty isn't listing the same strangers (ns.IsReturnFavorWindowOn).
+    shows only while someone is listed, the switch is on, it hasn't been
+    closed this session, and Good to Go's Buff Duty isn't listing the same
+    strangers (ns.IsReturnFavorWindowOn).
 ]]
 
 -- The title's Short Name: "Return the Favor // TFTB" (Kit.WindowTitle).
@@ -46,6 +48,9 @@ local REFRESH_DELAY = 0.1
     out and a buff landing on whoever you target reach it no other way.
 ]]
 local TICK_SECONDS = 1
+-- As Good to Go's Buff Duty: an icon out of range dims to this, checked this often.
+local OUT_OF_RANGE_ALPHA = 0.35
+local RANGE_SECONDS = 0.5
 
 -- Where the window's top-right corner first appears, left of center, clear of Good to Go's Buff Duty.
 local DEFAULT_X, DEFAULT_Y = -192, 160
@@ -61,7 +66,7 @@ local lastSignature
 -- The width held while the cursor is over the window, so a cast never slides the icons out from under it.
 local heldWidth = 0
 local heightWithOptions, heightWithoutOptions
-local ticker
+local ticker, rangeTicker
 local refreshQueued = false
 -- A position change combat held back (a profile switch), applied at the next redraw.
 local positionPending = false
@@ -176,10 +181,13 @@ local function ShowIconTooltip(button)
 		GetColor("INFO") .. L["RETURN_FAVOR_TOOLTIP_CAST"]:format(spec.targetName) .. "|r",
 		GetColor("MUTED") .. L["RETURN_FAVOR_CLICK"] .. "|r"
 	)
-	GameTooltip:AddDoubleLine(
-		GetColor("INFO") .. L["RETURN_FAVOR_TOOLTIP_TAKE_OFF"] .. "|r",
-		GetColor("MUTED") .. L["MENU_CLICK_RIGHT"] .. "|r"
-	)
+	-- Your target's row stays while you target them, so its icons offer no Right-Click.
+	if not spec.isTarget then
+		GameTooltip:AddDoubleLine(
+			GetColor("INFO") .. L["RETURN_FAVOR_TOOLTIP_TAKE_OFF"] .. "|r",
+			GetColor("MUTED") .. L["MENU_CLICK_RIGHT"] .. "|r"
+		)
+	end
 	GameTooltip:Show()
 end
 
@@ -232,13 +240,21 @@ local function OnIconLeave(self)
 	end
 end
 
+-- A left-click notes the cast, so the buff is marked given once it goes off (ns.NoteReturnFavorCast).
+local function OnIconPreClick(self, button)
+	if button == "LeftButton" and self.spec then
+		ns.NoteReturnFavorCast(self.spec)
+	end
+end
+
 --[[
     Left button only ("type1"): a right-click finds nothing to cast and is
     free for taking the stranger off the list. Buttons hear both halves of a
-    click (below), so this answers the up half only.
+    click (below), so this answers the up half only. Your target's icons
+    take no Right-Click: that row follows your target.
 ]]
 local function OnIconPostClick(self, button, down)
-	if button == "RightButton" and not down and self.spec then
+	if button == "RightButton" and not down and self.spec and not self.spec.isTarget then
 		ns.DismissFavor(self.spec.guid)
 	end
 end
@@ -260,9 +276,21 @@ local function AcquireIcon()
 		button.icon:SetAllPoints()
 		-- Trims the baked-in border every spell icon carries.
 		button.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+		--[[
+		    The action bar's own swipe and countdown, as Good to Go's Buff Duty
+		    icons have, so a buff on cooldown reads as it would on a bar.
+		]]
+		button.cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
+		button.cooldown:SetAllPoints()
+		button.cooldown:SetHideCountdownNumbers(false)
+		-- The template's numbers are sized for a 36-pixel bar button; ours is 20 (Data.RETURN_FAVOR_ICON_SIZE).
+		if button.cooldown.SetCountdownFont then
+			button.cooldown:SetCountdownFont("GameFontHighlightSmallOutline")
+		end
 		button:SetHighlightTexture("Interface/Buttons/ButtonHilight-Square", "ADD")
 		button:SetScript("OnEnter", OnIconEnter)
 		button:SetScript("OnLeave", OnIconLeave)
+		button:SetScript("PreClick", OnIconPreClick)
 		button:SetScript("PostClick", OnIconPostClick)
 		icons[usedIcons] = button
 	end
@@ -301,6 +329,97 @@ local function ReleaseAll()
 	end
 	usedRows, usedIcons = 0, 0
 end
+
+--------------------------------------------------------------------------------
+-- Cooldown and Range
+--------------------------------------------------------------------------------
+
+--[[
+    What the icons show between redraws, as Good to Go's Buff Duty icons do
+    (Buff-Duty-Icon-State.lua): the cooldown swipe, global cooldown included,
+    and a fade while the player is out of range. Both touch only alpha and the
+    cooldown frame, never the secure attributes. Every rank shares one
+    cooldown, so the icon's own spell is enough. A secret value leaves the
+    icon as it was rather than erroring.
+]]
+local function UpdateCooldowns()
+	if not (content and content:IsVisible()) then
+		return
+	end
+	for index = 1, usedIcons do
+		local button = icons[index]
+		local spec = button.spec
+		local info = spec and C_Spell.GetSpellCooldown(spec.spellId)
+		if info then
+			local start, duration = info.startTime, info.duration
+			if ns.IsPlain(start) and ns.IsPlain(duration) then
+				if start and duration and duration > 0 then
+					button.cooldown:SetCooldown(start, duration, info.modRate or 1)
+				else
+					button.cooldown:Clear()
+				end
+			end
+		elseif spec then
+			button.cooldown:Clear()
+		end
+	end
+end
+
+--[[
+    Your target is "target"; a stranger is reachable only now and then, as
+    your focus or mouseover, and found by GUID. One out of reach can't be
+    asked, so their icons stay bright: a wrong fade would hide a buff you
+    could cast. The spell's own range first; with no answer, a player out of
+    sight reads as out of range. A secret answer reads as in range.
+]]
+local function InRange(spec, unit)
+	if not unit then
+		return true
+	end
+	local name = C_Spell.GetSpellName(spec.spellId)
+	if name then
+		local inRange = C_Spell.IsSpellInRange(name, unit)
+		if ns.IsPlain(inRange) and inRange ~= nil then
+			return inRange and true or false
+		end
+	end
+	local visible = UnitIsVisible(unit)
+	if ns.IsPlain(visible) and not visible then
+		return false
+	end
+	return true
+end
+
+local function UpdateRange()
+	if not (content and content:IsVisible()) then
+		return
+	end
+	-- Each listed player is looked up once a pass, however many icons they have.
+	local units = {}
+	for index = 1, usedIcons do
+		local button = icons[index]
+		local spec = button.spec
+		local inRange = true
+		if spec then
+			local unit = units[spec.guid]
+			if unit == nil then
+				unit = spec.isTarget and "target" or ns.GetUnitByGUID(spec.guid) or false
+				units[spec.guid] = unit
+			end
+			inRange = InRange(spec, unit or nil)
+		end
+		button:SetAlpha(inRange and 1 or OUT_OF_RANGE_ALPHA)
+	end
+end
+
+local function UpdateIconState()
+	UpdateCooldowns()
+	UpdateRange()
+end
+
+local cooldownEvents = CreateFrame("Frame")
+cooldownEvents:RegisterEvent("SPELL_UPDATE_COOLDOWN")
+cooldownEvents:SetScript("OnEvent", UpdateCooldowns)
 
 --------------------------------------------------------------------------------
 -- Render
@@ -371,6 +490,7 @@ local function Render(list)
 	anchor:SetWidth(Kit.WindowWidth(width))
 	ShowOptionsWhenActive()
 	content:Show()
+	UpdateIconState()
 end
 
 --------------------------------------------------------------------------------
@@ -385,12 +505,19 @@ local function StartTicker()
 			Refresh()
 		end)
 	end
+	if not rangeTicker then
+		rangeTicker = C_Timer.NewTicker(RANGE_SECONDS, UpdateRange)
+	end
 end
 
 local function StopTicker()
 	if ticker then
 		ticker:Cancel()
 		ticker = nil
+	end
+	if rangeTicker then
+		rangeTicker:Cancel()
+		rangeTicker = nil
 	end
 end
 
@@ -406,12 +533,12 @@ local function HideWindow()
 	heldWidth = 0
 end
 
--- The close button: everyone listed leaves the list, and the next stranger's buff brings the window back.
+-- The close button: the window hides until the next login or reload, and the list stays (ns.CloseReturnFavorWindow).
 local function OnClose()
 	if InCombatLockdown() then
 		return
 	end
-	ns.ForgetAllFavors()
+	ns.CloseReturnFavorWindow()
 	HideWindow()
 end
 

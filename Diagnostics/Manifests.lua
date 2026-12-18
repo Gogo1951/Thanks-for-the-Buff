@@ -1205,7 +1205,7 @@ end
 -- The offered buffs a player of this class and level still lacks, as the window builds its icons.
 local function MissingBuffs(offered, class, level, isGiven)
 	local names = {}
-	for _, spellId in ipairs(offered) do
+	for _, spellId in ipairs(ns.OrderBuffsForClass(offered, class)) do
 		if ns.BuffSuitsClass(spellId, class) and ns.CanTakeBuff(spellId, level) and not isGiven(spellId) then
 			names[#names + 1] = tostring(C_Spell.GetSpellName(spellId) or spellId)
 		end

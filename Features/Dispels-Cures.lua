@@ -179,8 +179,9 @@ end
 --[[
     A cure cast by a friendly player outside your group, seen on any unit token
     that shows them. A secret value anywhere along the way drops the cast.
+    Called from Core's one UNIT_SPELLCAST_SUCCEEDED handler.
 ]]
-local function OnUnitSpellcastSucceeded(unit, castGUID, spellID)
+function ns.OnCureCastSucceeded(unit, castGUID, spellID)
 	if not (ns.IsPlain(unit) and ns.IsPlain(castGUID) and ns.IsPlain(spellID)) then
 		return
 	end
@@ -219,5 +220,3 @@ local function OnUnitSpellcastSucceeded(unit, castGUID, spellID)
 	casts[#casts + 1] = { guid = guid, name = name, spellID = spellID, types = types, time = now }
 	Match()
 end
-
-ns.SetEventHandler("UNIT_SPELLCAST_SUCCEEDED", OnUnitSpellcastSucceeded)
