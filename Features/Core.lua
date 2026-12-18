@@ -33,6 +33,9 @@ function ns:ApplyProfile()
 	if ns.ApplyMinimapButton then
 		ns:ApplyMinimapButton()
 	end
+	if ns.ApplyReturnFavorProfile then
+		ns.ApplyReturnFavorProfile()
+	end
 	ns.RefreshSettings()
 end
 
@@ -140,19 +143,6 @@ local function InitializeDatabase()
 	-- MIGRATION (remove after 2027-02-11): stamps the account so MigrateMessageLanguage runs once, fresh installs included.
 	ns.db.sv.messageLanguageMigrated = true
 	--[[
-	    MIGRATION (remove after 2026-12-14): a profile saved by an earlier TFTB
-	    that had Good News still holds its old switch and its old message,
-	    written with a %a token this version doesn't read. Both go. Its scope and
-	    ticked abilities use today's keys, so they carry over as they are.
-	]]
-	for _, profile in pairs(ns.db.profiles) do
-		local goodNews = type(profile) == "table" and profile.goodNews
-		if type(goodNews) == "table" then
-			goodNews.whisperEnabled = nil
-			goodNews.message = nil
-		end
-	end
-	--[[
 	    MIGRATION (remove after 2027-02-03): the timers moved from a seconds-only
 	    list to one standard list of times. A saved timer that isn't on its new
 	    list moves up to the next step, so what is stored matches what the
@@ -188,6 +178,16 @@ end
 --------------------------------------------------------------------------------
 
 --[[
+    Dispels & Cures: Classic Era and TBC Anniversary read who cleared a debuff
+    off you from the combat log. WoW Forever has no combat log for add-ons, so
+    it matches a nearby player's cure cast to a debuff dropping off you, out of
+    combat only (Features/Dispels-Cures.lua). Every other flavor goes without.
+]]
+ns.DISPELS_FROM_COMBAT_LOG = ns.FLAVOR == "Vanilla" or ns.FLAVOR == "TBC"
+ns.DISPELS_FROM_CASTS = ns.FLAVOR == "Camelot"
+ns.DISPELS_AVAILABLE = ns.DISPELS_FROM_COMBAT_LOG or ns.DISPELS_FROM_CASTS
+
+--[[
     The complete list of events the add-on uses. Core owns it, the dispatcher
     registers the frame from it, and Diagnostics reads it -- so the registered
     set, the tap the event log relies on, and the event-registration probe can
@@ -202,10 +202,18 @@ ns.EVENT_NAMES = {
 	"UPDATE_MOUSEOVER_UNIT",
 	--[[
 	    Combat ending: Buff Back's macro edit held back by combat goes through,
-	    and Give Thanks sends the praise it held back (Praise, and on WoW Forever
-	    and Retail the buffs Buff-Tracking couldn't read). One handler, below.
+	    Give Thanks sends the praise it held back (Praise, and on WoW Forever
+	    and Retail the buffs Buff-Tracking couldn't read), and the Return the
+	    Favor window redraws. One handler, below.
 	]]
 	"PLAYER_REGEN_ENABLED",
+	--[[
+	    Your target changing, or a buff landing on or leaving them: Return
+	    Buff's macro and the Return the Favor window follow your target. One
+	    handler each, below.
+	]]
+	"PLAYER_TARGET_CHANGED",
+	"UNIT_AURA",
 }
 
 --[[
@@ -216,9 +224,8 @@ ns.EVENT_NAMES = {
     Good News, which both leave out, needs your own casts and your pet's:
     SENT names who you cast at and SUCCEEDED confirms the cast went off.
 ]]
-if ns.FLAVOR == "Camelot" or ns.FLAVOR == "Mainline" then
-	table.insert(ns.EVENT_NAMES, "UNIT_AURA")
-else
+local AURAS_ON_YOU = ns.FLAVOR == "Camelot" or ns.FLAVOR == "Mainline"
+if not AURAS_ON_YOU then
 	table.insert(ns.EVENT_NAMES, "COMBAT_LOG_EVENT_UNFILTERED")
 	table.insert(ns.EVENT_NAMES, "UNIT_SPELLCAST_SENT")
 	table.insert(ns.EVENT_NAMES, "UNIT_SPELLCAST_SUCCEEDED")
@@ -228,12 +235,25 @@ end
     Unit events the add-on only ever needs for these units register with
     RegisterUnitEvent, so the client never wakes the dispatcher for every
     nameplate and raid member. Every other event registers unfiltered.
+    UNIT_AURA is your target's on every flavor, and yours too on WoW Forever
+    and Retail.
 ]]
 ns.EVENT_UNITS = {
-	UNIT_AURA = { "player" },
+	UNIT_AURA = AURAS_ON_YOU and { "player", "target" } or { "target" },
 	UNIT_SPELLCAST_SENT = { "player", "pet" },
 	UNIT_SPELLCAST_SUCCEEDED = { "player", "pet" },
 }
+
+--[[
+    Dispels & Cures on WoW Forever, which has no Good News: a nearby player's
+    cure cast, matched to a debuff dropping off you. Their casts reach add-ons
+    only through whatever unit token shows them (target, mouseover, a
+    nameplate), so this one registers for every unit.
+]]
+if ns.DISPELS_FROM_CASTS then
+	table.insert(ns.EVENT_NAMES, "UNIT_SPELLCAST_SUCCEEDED")
+	ns.EVENT_UNITS.UNIT_SPELLCAST_SUCCEEDED = nil
+end
 
 --[[
     Every event routes through this one dispatcher, which is what lets the
@@ -328,8 +348,35 @@ local function OnPlayerRegenEnabled()
 	if ns.FlushCombatThanks then
 		ns.FlushCombatThanks()
 	end
+	if ns.OnReturnFavorCombatEnd then
+		ns.OnReturnFavorCombatEnd()
+	end
+end
+
+-- Your target changing, or their buffs: Return Buff's macro and the Return the Favor window catch up.
+local function OnTargetChanged()
+	if ns.OnBuffBackTargetChanged then
+		ns.OnBuffBackTargetChanged()
+	end
+	if ns.db and ns.RequestReturnFavorRefresh then
+		ns.RequestReturnFavorRefresh()
+	end
+end
+
+-- Your target's buffs go to OnTargetChanged; yours, on WoW Forever and Retail, to Buff-Tracking.
+local function OnUnitAura(unit, updateInfo)
+	if not ns.IsPlain(unit) then
+		return
+	end
+	if unit == "target" then
+		OnTargetChanged()
+	elseif unit == "player" and ns.OnPlayerAura then
+		ns.OnPlayerAura(unit, updateInfo)
+	end
 end
 
 ns.SetEventHandler("PLAYER_LOGIN", OnPlayerLogin)
 ns.SetEventHandler("PLAYER_ENTERING_WORLD", OnPlayerEnteringWorld)
 ns.SetEventHandler("PLAYER_REGEN_ENABLED", OnPlayerRegenEnabled)
+ns.SetEventHandler("PLAYER_TARGET_CHANGED", OnTargetChanged)
+ns.SetEventHandler("UNIT_AURA", OnUnitAura)

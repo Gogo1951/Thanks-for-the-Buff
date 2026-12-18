@@ -113,7 +113,7 @@ ns.EMOTE_GROUP_BY_TOKEN = {
 How We Got the Data
 
 Last Validated
-	2026-12-03, wago.tools, Classic Era 1.15.9.70576
+	2026-12-18, wago.tools, Classic Era 1.15.9.71313
 
 Notes
 	- Sorts every emote that does more than print a line into the group the Give Thanks emote grid shows it under (ns.GetEmoteGroup in Features/Utilities.lua). An emote this client offers that isn't listed is a Text emote: it prints its line and does nothing else.
@@ -132,9 +132,9 @@ Wowhead
 	None.
 
 wago.tools
-	https://wago.tools/db2/EmotesText?build=1.15.9.70576
-	https://wago.tools/db2/Emotes?build=1.15.9.70576
-	https://wago.tools/db2/EmotesTextSound?build=1.15.9.70576
+	https://wago.tools/db2/EmotesText?build=1.15.9.71313
+	https://wago.tools/db2/Emotes?build=1.15.9.71313
+	https://wago.tools/db2/EmotesTextSound?build=1.15.9.71313
 
 QuestieDB
 	None.

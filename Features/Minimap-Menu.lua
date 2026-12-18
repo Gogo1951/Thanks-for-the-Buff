@@ -29,7 +29,7 @@ local IGNORED_LIST_MAX = 5
 -- Button Clicks
 --------------------------------------------------------------------------------
 
-local ReturnFavorRows
+local ReturnFavorRows, ReturnBuffNote
 
 --[[
     Each feature's block: its flyout key and, for Give Thanks alone, the button
@@ -44,12 +44,28 @@ local ReturnFavorRows
 local BLOCKS = {
 	["strangers.enabled"] = { key = "giveThanks", click = "RightButton", description = "GIVE_THANKS_DESCRIPTION" },
 	["buffBack.enabled"] = {
-		description = "RETURN_BUFF_MENU_DESCRIPTION",
+		description = "RETURN_BUFF_MENU_SUMMARY",
 		macro = Data.BUFF_BACK_MACRO,
 		toggleName = "BUTTON_MACRO_ENABLE",
 		toggleDesc = "RETURN_BUFF_ENABLE_DESCRIPTION",
 		rows = function()
 			return ReturnFavorRows()
+		end,
+		-- Under Toggle, the way to Good to Go, whose Buff Duty does this and more; gone once Good to Go is running.
+		after = function()
+			if ns.IsGoodToGoLoaded() then
+				return nil
+			end
+			return {
+				{
+					kind = "action",
+					left = L["GET_GOOD_TO_GO"],
+					closes = true,
+					onClick = function()
+						ns.ShowGoodToGoWindow()
+					end,
+				},
+			}
 		end,
 	},
 	["goodNews.enabled"] = { key = "goodNews", description = "GOOD_NEWS_DESCRIPTION" },
@@ -160,46 +176,74 @@ local function SpellRow(spellId, onClick, extra)
 	return row, name
 end
 
+-- "|T icon|t Name" for a spell, at line height.
+local function SpellLabel(spellId)
+	local icon = C_Spell.GetSpellTexture(spellId)
+	return (icon and ("|T" .. icon .. ":0|t ") or "") .. (C_Spell.GetSpellName(spellId) or tostring(spellId))
+end
+
 --[[
-    Return the Favor's rows: this character's buffs to pick from, the picked
-    one checked, then, while it's on, who the macro is aimed at (or why it
-    can't be made).
+    The Return the Favor window's switch, then Buffs to Offer, which the macro
+    and the window both pick from, counted as offered out of known, with its
+    switches in a flyout.
+]]
+local function ReturnFavorWindowRows(rows)
+	local settings = Profile().returnFavor
+	rows[#rows + 1] = Switch(
+		settings,
+		"windowEnabled",
+		L["RETURN_FAVOR_MENU_WINDOW"],
+		L["RETURN_FAVOR_WINDOW_ENABLE"],
+		L["RETURN_FAVOR_WINDOW_ENABLE_DESCRIPTION"],
+		{
+			onClick = function()
+				settings.windowEnabled = not settings.windowEnabled
+				ns.RequestReturnFavorRefresh()
+			end,
+		}
+	)
+	local _, sorting = ns.GetBuffBackChoices()
+	rows[#rows + 1] = {
+		kind = "value",
+		left = L["RETURN_FAVOR_BUFFS"],
+		right = #ns.GetReturnFavorBuffs() .. "/" .. #sorting,
+		tooltip = Kit.OptionTooltip(L["RETURN_FAVOR_BUFFS"], L["RETURN_FAVOR_BUFFS_DESCRIPTION"]),
+		submenu = "returnFavorBuffs",
+	}
+end
+
+--[[
+    Return the Favor's rows: while the macro is on, who it is aimed at (or why
+    it can't be made), then the window's switch and Buffs to Offer. The macro
+    picks its buff for each player, so there is no buff to pick here.
 ]]
 function ReturnFavorRows()
 	local rows = {}
-	local char = ns.db.char
-	local _, sorting = ns.GetBuffBackChoices()
-	for _, spellId in ipairs(sorting) do
-		local icon = C_Spell.GetSpellTexture(spellId)
-		rows[#rows + 1] = {
-			kind = "choice",
-			left = (icon and ("|T" .. icon .. ":0|t ") or "") .. (C_Spell.GetSpellName(spellId) or tostring(spellId)),
-			selected = spellId == char.buffBackSpell,
-			onClick = function()
-				char.buffBackSpell = spellId
-				ns.ReconcileBuffBack()
-			end,
-		}
+	if Profile().buffBack.enabled then
+		rows[#rows + 1] = { kind = "note", left = ReturnBuffNote() }
 	end
-	if not Profile().buffBack.enabled then
-		return rows
-	end
+	ReturnFavorWindowRows(rows)
+	return rows
+end
+
+-- Who the macro is aimed at, or why it can't be made.
+function ReturnBuffNote()
 	local note
 	if ns.IsBuffBackBlockedByMacroCap() then
-		note = L["RETURN_BUFF_MACROS_FULL"]:format(Data.MAX_GLOBAL_MACROS, Data.BUFF_BACK_MACRO)
+		note = L["RETURN_BUFF_NO_MACRO_ROOM"]:format(Data.MAX_GLOBAL_MACROS, Data.BUFF_BACK_MACRO)
 	else
 		local target = ns.GetBuffBackTarget()
 		local level = target and ns.GetBuffBackTargetLevel()
+		local name = target and ns.ColorNameByClass(ns.GetBuffBackTargetClass(), Ambiguate(target, "short"))
 		if level then
-			note = L["RETURN_BUFF_MENU_AIMED_LEVEL"]:format(Ambiguate(target, "short"), level)
+			note = L["RETURN_BUFF_MENU_AIMED_LEVEL"]:format(name, level)
 		elseif target then
-			note = L["RETURN_BUFF_MENU_AIMED"]:format(Ambiguate(target, "short"))
+			note = L["RETURN_BUFF_MENU_AIMED"]:format(name)
 		else
 			note = L["RETURN_BUFF_MENU_NOBODY"]
 		end
 	end
-	rows[#rows + 1] = { kind = "note", left = note }
-	return rows
+	return note
 end
 
 local function OpenPanel(key)
@@ -212,7 +256,7 @@ end
 
 local FLYOUTS = {}
 
--- Give Thanks: the whisper, the notifications, the limits, the emote list, and the buff lists.
+-- Give Thanks: the whisper, the notifications, the limits with Dispels & Cures, the emote list, and the buff lists.
 function FLYOUTS.giveThanks()
 	local settings = Profile().strangers
 	if not settings.enabled then
@@ -287,6 +331,16 @@ function FLYOUTS.giveThanks()
 		tooltip = Kit.OptionTooltip(L["PRAISE_DELAY_ENABLE"], L["PRAISE_DELAY_DESCRIPTION"]),
 		submenu = "praiseDelay",
 	}
+	-- Only on the clients that can tell who cleared a debuff off you.
+	if ns.DISPELS_AVAILABLE then
+		entries[#entries + 1] = Switch(
+			settings,
+			"dispelsEnabled",
+			L["DISPELS_HEADER"],
+			L["DISPELS_ENABLE"],
+			L["DISPELS_ENABLE_DESCRIPTION"]
+		)
+	end
 
 	-- Emotes List: how many are ticked, and the way to the checklist.
 	local checked = ns.CountCheckedEmotes(settings.emotes)
@@ -409,6 +463,27 @@ function FLYOUTS.language()
 	return Choices(values, sorting, ns.GetMessageLanguage(), ns.SetMessageLanguage)
 end
 
+-- Return the Favor's Buffs to Offer: one switch per buff this character knows, as on the window's Options line.
+function FLYOUTS.returnFavorBuffs()
+	local entries = {}
+	local _, sorting = ns.GetBuffBackChoices()
+	for _, spellId in ipairs(sorting) do
+		local offered = ns.IsReturnFavorBuffOffered(spellId)
+		entries[#entries + 1] = {
+			kind = "toggle",
+			left = SpellLabel(spellId),
+			on = offered,
+			tooltip = function(tooltip)
+				tooltip:SetSpellByID(spellId)
+			end,
+			onClick = function()
+				ns.SetReturnFavorBuffOffered(spellId, not offered)
+			end,
+		}
+	end
+	return entries
+end
+
 --[[
     Good News: who gets it, then this character's class abilities and the
     items, each a switch for the same saved choice as Tracked Abilities.
@@ -489,6 +564,7 @@ function FLYOUTS.wave()
 	end
 	local entries = {}
 
+	entries[#entries + 1] = Kit.Section(L["MENU_WAVE_WHEN"])
 	entries[#entries + 1] =
 		Switch(settings, "restingOnly", L["WAVE_RESTING_ENABLE"], nil, L["WAVE_RESTING_ENABLE_DESCRIPTION"])
 	entries[#entries + 1] = {
@@ -578,6 +654,7 @@ local function BuildMainEntries()
 				stateColor = stateColor,
 				description = macro and L[block.description]:format(macro) or L[block.description],
 				rows = block.rows and block.rows(),
+				after = block.after and block.after(),
 				toggle = {
 					name = macro and L[block.toggleName]:format(macro) or L[feature.caption],
 					desc = macro and L[block.toggleDesc]:format(macro) or L[feature.desc],

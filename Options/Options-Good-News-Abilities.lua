@@ -46,7 +46,10 @@ function ns.BuildGoodNewsAbilitiesOptions()
 				if ns.db.profile.goodNews.enabled then
 					return nil
 				end
-				return L["GOOD_NEWS_ABILITIES_OFF"]:format(L["TAB_GOOD_NEWS"], L["GOOD_NEWS_ENABLE"])
+				return L["GOOD_NEWS_ABILITIES_PAUSED"]:format(
+					Kit.Color("TITLE", L["TAB_GOOD_NEWS"]),
+					L["TAB_GOOD_NEWS"]
+				)
 			end, 0.5),
 			descIntro = Kit.Desc(L["GOOD_NEWS_ABILITIES_DESCRIPTION"], 1),
 			space0 = Kit.Spacer(2),

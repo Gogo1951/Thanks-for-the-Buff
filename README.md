@@ -24,10 +24,11 @@ Sample Messages
 
 <img width="800" alt="README-Infographic-Return-Buff" src="https://github.com/user-attachments/assets/e8e8fddf-fd9d-4a5d-a817-9ab93dda1481" />
 
-* **One Press, Right Back** // A stranger buffs you, and one press of your Return Buff macro casts your buff right back on them, no targeting needed.
-* **Your Buff, Your Pick** // Arcane Intellect, Mark of the Wild, Fortitude, a Blessing, even Power Infusion. Choose which one goes back.
-* **Buff Button** // The macro also works as a buff button for your chosen buff, and it will automatically scale down the spell rank if you are trying to buff a lowbie who is still leveling.
-* **Off Until You Want It** // Starts off. Turn it on in the options whenever you're ready.
+* **One Click, Right Back** // A stranger buffs you, and a small window lists them with the buffs they're missing. One click casts yours on them, no targeting needed.
+* **Your Target Too** // Target any friendly player who's missing one of your buffs, and they're on the list too.
+* **Right Buff, Right Rank** // Pick which of your buffs to offer. Each player gets only the ones that suit their class, scaled down for a lowbie still leveling.
+* **One-Press Macro** // Rather use your action bar? The Return Buff macro casts your buff on the last stranger who buffed you.
+* **Your Rules** // The macro starts off until you turn it on, and the window hides with one switch.
 
 Sample Messages
 
@@ -81,11 +82,12 @@ Sample Messages
 | Left-Click, or rest your cursor on it | Opens the mini-map menu |
 | Right-Click | Turns Give Thanks on or off |
 
-The menu switches Give Thanks, Return the Favor, Good News, and Wave to Friends on or off, picks your emotes and the buff you send back, and ignores a recent buff in one click, without opening the options.
+The menu switches Give Thanks, Return the Favor, Good News, and Wave to Friends on or off, picks your emotes and the buffs you offer, and ignores a recent buff in one click, without opening the options.
 
 ### Good to Know
 
 * **Strangers Only** // Your party and raid never get auto-thanked; that's what the Thank You Button is for.
+* **Cures Count Too** // A stranger who cleanses a debuff off you gets the same thanks as a buff.
 * **Ignored Buffs** // Add any buff you'd rather not thank, and it never gets a thank-you, though you still get your notice.
 
 ## Testing & Localization Status

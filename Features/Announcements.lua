@@ -31,6 +31,18 @@ function ns:PrintMessage(message)
 	print(prefix .. message)
 end
 
+-- Center screen, in red: answers a key press that did nothing, where the player is looking.
+function ns:NoticeMessage(message)
+	if not UIErrorsFrame then
+		return
+	end
+	local hex = ns.PALETTE.OFF
+	local red = tonumber(hex:sub(1, 2), 16) / 255
+	local green = tonumber(hex:sub(3, 4), 16) / 255
+	local blue = tonumber(hex:sub(5, 6), 16) / 255
+	UIErrorsFrame:AddMessage(L["ADDON_SHORT_NAME"] .. " // " .. message, red, green, blue)
+end
+
 --------------------------------------------------------------------------------
 -- Sent Messages (Other Players)
 --------------------------------------------------------------------------------
@@ -207,6 +219,7 @@ local function ColorNameByClass(class, name)
 	end
 	return name
 end
+ns.ColorNameByClass = ColorNameByClass
 
 local function ClassOf(guid)
 	if guid then
@@ -314,6 +327,15 @@ function ns:AnnounceStranger(sourceGUID, sourceName, link)
 		message = message .. " " .. L["MESSAGE_BUFFED_RETURN"]:format(Data.BUFF_BACK_MACRO)
 	end
 	ns:PrintMessage(message)
+end
+
+-- The print out for Dispels & Cures: a player outside your group cleared a debuff off you.
+function ns:BuildStrangerCureMessage(class, sourceName, link)
+	return L["MESSAGE_CURED"]:format(ColorNameByClass(class, sourceName), link)
+end
+
+function ns:AnnounceStrangerCure(sourceGUID, sourceName, link)
+	ns:PrintMessage(ns:BuildStrangerCureMessage(ClassOf(sourceGUID), sourceName, link))
 end
 
 --------------------------------------------------------------------------------

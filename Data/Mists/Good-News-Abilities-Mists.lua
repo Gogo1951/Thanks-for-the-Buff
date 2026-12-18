@@ -342,7 +342,7 @@ ns.GOOD_NEWS_ABILITIES = {
 How We Got the Data
 
 Last Validated
-	2026-12-03, wago.tools, MoP Classic 5.5.4.71089
+	2026-12-18, wago.tools, MoP Classic 5.5.4.71317
 
 Notes
 	- The spells and items you cast on another player that Good News can whisper them about (Features/Good-News.lua). One entry is one checkbox on the Tracked Abilities panel. Hand-picked, not queried: each is a buff, cooldown or rescue cast on one other player, where knowing who gave it is worth a whisper.
@@ -366,15 +366,15 @@ Wowhead
 	None.
 
 wago.tools
-	https://wago.tools/db2/SpellName?build=5.5.4.71089
-	https://wago.tools/db2/Spell?build=5.5.4.71089
-	https://wago.tools/db2/SpellLevels?build=5.5.4.71089
-	https://wago.tools/db2/SkillLineAbility?build=5.5.4.71089
-	https://wago.tools/db2/SkillLine?build=5.5.4.71089
-	https://wago.tools/db2/SpellEffect?build=5.5.4.71089
-	https://wago.tools/db2/Item?build=5.5.4.71089
-	https://wago.tools/db2/ItemSparse?build=5.5.4.71089
-	https://wago.tools/db2/ItemEffect?build=5.5.4.71089
+	https://wago.tools/db2/SpellName?build=5.5.4.71317
+	https://wago.tools/db2/Spell?build=5.5.4.71317
+	https://wago.tools/db2/SpellLevels?build=5.5.4.71317
+	https://wago.tools/db2/SkillLineAbility?build=5.5.4.71317
+	https://wago.tools/db2/SkillLine?build=5.5.4.71317
+	https://wago.tools/db2/SpellEffect?build=5.5.4.71317
+	https://wago.tools/db2/Item?build=5.5.4.71317
+	https://wago.tools/db2/ItemSparse?build=5.5.4.71317
+	https://wago.tools/db2/ItemEffect?build=5.5.4.71317
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/MoP/mopItemDB.lua

@@ -71,6 +71,8 @@ ns.DATABASE_DEFAULTS = {
 			cooldown = 3,
 			-- A step on Data.MIN_DURATION_CHOICES, so what is saved and what is shown match.
 			minBuffDuration = 30,
+			-- Dispels & Cures: a stranger clearing a debuff off you earns the same thanks as a buff.
+			dispelsEnabled = true,
 			soundEnabled = false,
 			--[[
 			    Any client emote, not just the curated defaults: a token set true is
@@ -130,6 +132,18 @@ ns.DATABASE_DEFAULTS = {
 		buffBack = {
 			enabled = false,
 		},
+		--[[
+		    The Return the Favor window: the strangers who just buffed you, with
+		    the buffs you can give them back. `seconds` is one of
+		    Data.RETURN_FAVOR_SECONDS_CHOICES; `point` is the window's top-right
+		    corner, false until it's dragged. Which buffs it offers is per
+		    character, in `char` below.
+		]]
+		returnFavor = {
+			windowEnabled = true,
+			seconds = 40,
+			point = false,
+		},
 		-- The mini-map button's place and its Enable Mini-map Button switch (`hide`), kept by LibDBIcon.
 		minimap = {},
 	},
@@ -143,12 +157,22 @@ ns.DATABASE_DEFAULTS = {
 	char = {
 		ignoredBuffs = {},
 		classToken = false,
-		-- The spell ID of the buff the Buff Back macro casts, false until one is picked.
+		-- The spell ID of the buff the Buff Back macro casts, picked for the last buffer; false until one is.
 		buffBackSpell = false,
 		-- The last player outside your group who buffed this character, for the Buff Back macro.
 		buffBackTarget = false,
 		-- That player's level when their buff landed, false when TFTB couldn't see it; picks the rank the macro casts.
 		buffBackTargetLevel = false,
+		-- That player's class token, false when TFTB couldn't see it; colors their name in the menu and on the panel.
+		buffBackTargetClass = false,
+		-- That player's GUID, so the macro can tell while you have them targeted and leave your target alone.
+		buffBackTargetGUID = false,
+		--[[
+		    Buffs to Offer, for the macro and the window: [spellId] = true or false
+		    where this character's player ticked or unticked one. Any other it knows
+		    is offered unless it is situational (Water Walking, Blessing of Protection).
+		]]
+		returnFavorBuffs = {},
 	},
 	global = {
 		ignoredBuffs = {},

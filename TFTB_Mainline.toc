@@ -64,6 +64,8 @@ Data/Default-Settings.lua
 # Thanks for the Buff
 Features/Core.lua
 Features/Utilities.lua
+Features/Menu-Kit.lua
+Features/Minimap-Menu.lua
 Features/Announcements.lua
 Features/Ignored-Buffs.lua
 Features/Praise.lua
@@ -71,9 +73,10 @@ Features/Buff-Tracking.lua
 Features/Good-News-Abilities.lua
 Features/Thank-You-Button.lua
 Features/Buff-Back.lua
+Features/Return-Favor.lua
 Features/Wave-To-Friends.lua
-Features/Menu-Kit.lua
-Features/Minimap-Menu.lua
+Features/Return-Favor-Window.lua
+Features/Good-To-Go-Window.lua
 Features/Minimap-Button.lua
 
 # Diagnostics

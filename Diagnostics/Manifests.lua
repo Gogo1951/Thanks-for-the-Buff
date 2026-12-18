@@ -148,19 +148,41 @@ ns.DIAGNOSTIC_API_CHECKS = {
 	{ "GetPhysicalScreenSize", HasGlobalFunction("GetPhysicalScreenSize") },
 	-- The context reports' sound and UI scale reads.
 	{ "GetCVar", HasGlobalFunction("GetCVar") },
+	-- Return the Favor: who can take a buff, and the window steps aside while Good to Go's Buff Duty lists the same players.
+	{ "UnitCanAssist", HasGlobalFunction("UnitCanAssist") },
+	{ "C_AddOns.IsAddOnLoaded", HasFunction("C_AddOns", "IsAddOnLoaded") },
+	-- The window hides as combat starts, since its icons are secure, and redraws each second while it shows.
+	{ "RegisterStateDriver", HasGlobalFunction("RegisterStateDriver") },
+	{ "C_Timer.NewTicker", HasFunction("C_Timer", "NewTicker") },
+	-- The window's Use Return Buff Macro line shows until the macro is on a bar.
+	{ "GetActionInfo", HasGlobalFunction("GetActionInfo") },
+	{ "GetActionText", HasGlobalFunction("GetActionText") },
+	-- A Thank You key press that did nothing says why center screen, and prints to chat without it.
+	{
+		"UIErrorsFrame (guarded)",
+		function()
+			return type(UIErrorsFrame) == "table" and type(UIErrorsFrame.AddMessage) == "function"
+		end,
+	},
+	-- The Get Good to Go window names Cmd+C on a Mac, and Ctrl+C without it.
+	{ "IsMacClient (guarded)", HasGlobalFunction("IsMacClient") },
 }
 
 --[[
     Each flavor's buff detection, probed only where it runs: WoW Forever and
     Retail read UNIT_AURA and name a caster out of nameplate range from its
     GUID, and ask C_Secrets before every read; every other flavor reads the
-    combat log. Wave to Friends' Custom List reads a WoW Forever name's surname
+    combat log, which on Classic Era and TBC Anniversary also names who cured
+    you (Dispels & Cures); WoW Forever matches a nearby player's cure cast to
+    a debuff leaving you instead. Wave to Friends' Custom List reads a WoW Forever name's surname
     through UnitNameUnmodified, and a realm client's home realm through
     GetNormalizedRealmName; both skip the read where the client lacks it.
 ]]
 if ns.FLAVOR == "Camelot" then
 	local checks = ns.DIAGNOSTIC_API_CHECKS
 	checks[#checks + 1] = { "UnitNameUnmodified (guarded)", HasGlobalFunction("UnitNameUnmodified") }
+	-- Dispels & Cures reads the debuffs on you, to see one a nearby player's cure took off.
+	checks[#checks + 1] = { "C_UnitAuras.GetDebuffDataByIndex", HasFunction("C_UnitAuras", "GetDebuffDataByIndex") }
 else
 	local checks = ns.DIAGNOSTIC_API_CHECKS
 	checks[#checks + 1] = { "GetNormalizedRealmName (guarded)", HasGlobalFunction("GetNormalizedRealmName") }
@@ -207,7 +229,7 @@ end
 
 -- The add-on's own example reports, appended to the shared Event Log intro.
 ns.DIAGNOSTIC_EVENT_EXAMPLES =
-	"Best for 'nobody got thanked' reports. It records each buff that lands on you, decoded: the spell, who cast it, how long it lasts, and, off WoW Forever and Retail, whether the combat log calls them a friendly player outside your group. On WoW Forever and Retail it records each buff added to you with the gate, if any, that kept TFTB from reading it, and who cast each one it read; a buff that reads 'in combat' is read once combat ends. For 'nobody got waved at' reports, each time you mouse over someone records UPDATE_MOUSEOVER_UNIT; with none, the game never told TFTB. For 'my Good News whisper never went out' reports (Good News isn't on WoW Forever or Retail), each cast of an ability Good News tracks records UNIT_SPELLCAST_SENT, naming who you cast at, then UNIT_SPELLCAST_SUCCEEDED once it goes off, and each revive of yours records RESURRECT, which a Jumper Cables whisper waits for; every other cast is only counted, at the end. For 'my thanks came late' and 'my Return Buff macro still aims at the old player' reports, PLAYER_REGEN_ENABLED records each time combat ends, when the thanks combat held back go out and a macro edit it held back goes through."
+	"Best for 'nobody got thanked' reports. It records each buff that lands on you, decoded: the spell, who cast it, how long it lasts, and, off WoW Forever and Retail, whether the combat log calls them a friendly player outside your group. On WoW Forever and Retail it records each buff added to you with the gate, if any, that kept TFTB from reading it, and who cast each one it read; a buff that reads 'in combat' is read once combat ends. For 'nobody got waved at' reports, each time you mouse over someone records UPDATE_MOUSEOVER_UNIT; with none, the game never told TFTB. For 'my Good News whisper never went out' reports (Good News isn't on WoW Forever or Retail), each cast of an ability Good News tracks records UNIT_SPELLCAST_SENT, naming who you cast at, then UNIT_SPELLCAST_SUCCEEDED once it goes off, and each revive of yours records RESURRECT, which a Jumper Cables whisper waits for; every other cast is only counted, at the end. For 'nobody got thanked for curing me' reports, on Classic Era and TBC Anniversary each debuff a player clears off you records DISPEL, with the spell, who cast it and the debuff it cleared; on WoW Forever each nearby cast of a cure records UNIT_SPELLCAST_SUCCEEDED, and each one TFTB pairs with a debuff leaving you records CURED. For 'the Return the Favor window missed someone' reports, PLAYER_TARGET_CHANGED records each new target it redraws for. For 'my thanks came late' and 'my Return Buff macro still aims at the old player' reports, PLAYER_REGEN_ENABLED records each time combat ends, when the thanks combat held back go out and a macro edit it held back goes through."
 
 --[[
     How many emotes a list has picked, out of how many this client offers, and
@@ -304,6 +326,28 @@ local function PlainText(value)
 end
 
 --[[
+    How this flavor learns who cured you, if it can. On WoW Forever a cure is
+    a nearby player's cast on ns.CURE_SPELLS matched to a debuff of a type it
+    clears leaving you, out of combat, so it also says how many cure spells
+    this client's data holds and how many debuffs on you it is watching (none
+    while you carry no curable debuff, or before an aura update was read).
+]]
+local function DispelsLine()
+	if ns.DISPELS_FROM_COMBAT_LOG then
+		return "read from the combat log"
+	end
+	if not ns.DISPELS_FROM_CASTS then
+		return "not on this client"
+	end
+	local watched = ns.GetCureDebuffs and ns.CountDiagnosticKeys(ns.GetCureDebuffs())
+	return string.format(
+		"nearby players' cure casts matched to a debuff leaving you, out of combat only; cure spells %s, curable debuffs on you watched %s",
+		type(ns.CURE_SPELLS) == "table" and tostring(ns.CountDiagnosticKeys(ns.CURE_SPELLS)) or "MISSING",
+		watched and tostring(watched) or "Dispels-Cures.lua NOT LOADED"
+	)
+end
+
+--[[
     Who the player has targeted and whether TFTB would praise them right now:
     the Thank You Button's player, self and faction checks, whether they're
     friendly and in your party or raid (Give Thanks reacts only to friendly
@@ -357,8 +401,8 @@ end
     The state most likely to explain a "nothing happens when I get buffed"
     report: who the player is and which profile they're on, how buffs are
     detected on this flavor and whether that path is open right now (the
-    post-loading-screen pause, combat, secret auras on WoW Forever and Retail), every
-    Give Thanks switch, its whisper text, picked emotes, minimum duration,
+    post-loading-screen pause, combat, secret auras on WoW Forever and Retail),
+    how this flavor learns who cured you (Dispels & Cures), every Give Thanks switch, its whisper text, picked emotes, minimum duration,
     praise throttles and Ignored Buffs, how this client's emotes sort into the
     panel's groups, the sound settings the Master channel answers to, where
     /tftb goes, and what stops each Thank You button: its command, its toggle,
@@ -413,6 +457,7 @@ function ns:BuildContextReport()
 		lines[#lines + 1] = "Buff detection: combat log"
 	end
 	lines[#lines + 1] = string.format("Auras secret now: %s", tostring(ns.AreAurasSecret()))
+	lines[#lines + 1] = "Dispels & Cures: " .. DispelsLine()
 	lines[#lines + 1] = string.format(
 		"Emotes held back now: %s (combat, casting or a fishing pole in hand)",
 		tostring(ns.GetEmoteBlocker() or "no")
@@ -460,8 +505,9 @@ function ns:BuildContextReport()
 	if db then
 		local strangers = db.strangers or {}
 		lines[#lines + 1] = string.format(
-			"Give Thanks: enabled=%s print=%s whisper=%s whisperTexts=%s/%s/%s messageLanguage=%s emotesPicked=%s sound=%s  praiseDelay=%s/%s praiseCooldown=%s minDuration=%s cooldown=%s",
+			"Give Thanks: enabled=%s dispels=%s print=%s whisper=%s whisperTexts=%s/%s/%s messageLanguage=%s emotesPicked=%s sound=%s  praiseDelay=%s/%s praiseCooldown=%s minDuration=%s cooldown=%s",
 			tostring(strangers.enabled),
+			tostring(strangers.dispelsEnabled),
 			tostring(strangers.printEnabled),
 			tostring(strangers.whisperEnabled),
 			-- Each whisper picks one filled box at random; with all three empty, none is sent.
@@ -1050,7 +1096,13 @@ function ns:BuildBuffBackContextReport()
 	lines[#lines + 1] = ""
 	lines[#lines + 1] = string.format("Buffs on offer to this character: %d", #sorting)
 	for _, spellId in ipairs(sorting) do
-		lines[#lines + 1] = string.format("  %d %s", spellId, tostring(C_Spell.GetSpellName(spellId)))
+		lines[#lines + 1] = string.format(
+			"  %d %s ticked=%s situational=%s",
+			spellId,
+			tostring(C_Spell.GetSpellName(spellId)),
+			tostring(ns.IsReturnFavorBuffOffered(spellId)),
+			tostring(ns.IsBuffSituational(spellId))
+		)
 	end
 	if #sorting == 0 then
 		lines[#lines + 1] = "  none, so the macro is left as the last character with a buff wrote it"
@@ -1065,9 +1117,9 @@ function ns:BuildBuffBackContextReport()
 			tostring(values[picked] ~= nil)
 		)
 	end
-	lines[#lines + 1] = "Picked buff: " .. pickedText
-	-- A pick that isn't on offer gives way to the first buff on offer, as the macro builds it.
-	local casting = (picked and values[picked]) and picked or sorting[1]
+	lines[#lines + 1] = "Picked buff for the last buffer: " .. pickedText
+	-- A pick no longer ticked gives way to a fresh pick for their class and level, as the macro builds it.
+	local casting = ns.GetBuffBackPick()
 	local castText
 	if casting then
 		local rankId, rankText = ns.GetBuffBackRank(casting)
@@ -1088,14 +1140,29 @@ function ns:BuildBuffBackContextReport()
 		C_Spell.GetSpellLevelLearned and "yes" or "MISSING (always your highest rank)"
 	)
 
+	-- The last buffer stays aimed at only for Return the Favor's keep time after their buff, this session.
 	local target = ns.GetBuffBackTarget()
 	local level = ns.GetBuffBackTargetLevel()
 	lines[#lines + 1] = string.format(
-		"Target: %s  Level: %s",
+		"Last buffer: %s  Level: %s  Class: %s",
 		target and PlainText(target)
-			or "none yet (the macro casts on your target until a player outside your group buffs you)",
-		target and (level and tostring(level) or "unseen (your highest rank goes out)") or "-"
+			or string.format(
+				"none in the last %s seconds (the macro casts on your own target)",
+				tostring(ns.db.profile.returnFavor and ns.db.profile.returnFavor.seconds)
+			),
+		target and (level and tostring(level) or "unseen (your highest rank goes out)") or "-",
+		target and tostring(ns.GetBuffBackTargetClass() or "unseen") or "-"
 	)
+	local expected, aim = nil, nil
+	if ns.GetBuffBackExpectedMacro then
+		expected, aim = ns.GetBuffBackExpectedMacro()
+	end
+	local aimText = {
+		buffer = "the last buffer, targeted by name",
+		target = "your own target",
+		done = "nobody: your target has every buff that suits them, so the macro stops",
+	}
+	lines[#lines + 1] = "Aims at now: " .. (aim and aimText[aim] or tostring(aim))
 
 	lines[#lines + 1] = ""
 	local accountMacros = GetNumMacros()
@@ -1116,15 +1183,139 @@ function ns:BuildBuffBackContextReport()
 		)
 	else
 		local body = GetMacroBody(index) or ""
-		-- The macro ends its cast line with a line break, or ends there when it has no target yet.
+		-- Matched against the body the feature would write now, the same test it rewrites the macro on.
 		lines[#lines + 1] = string.format(
-			"Macro (%s): present  castsPick=%s aimsAtTarget=%s",
+			"Macro (%s): present  upToDate=%s",
 			ns.Data.BUFF_BACK_MACRO,
-			castText and tostring((body .. "\n"):find("/cast " .. castText .. "\n", 1, true) ~= nil)
-				or "nothing to cast",
-			target and tostring(body:find("/targetexact " .. target .. "\n", 1, true) ~= nil) or "no target yet"
+			expected and tostring(body == expected) or "nothing to cast"
 		)
 		lines[#lines + 1] = "  " .. MacroText(body)
+		if expected and body ~= expected then
+			lines[#lines + 1] = "  Should read: " .. MacroText(expected)
+		end
+	end
+
+	return table.concat(lines, "\n")
+end
+
+--------------------------------------------------------------------------------
+-- Return the Favor Context
+--------------------------------------------------------------------------------
+
+-- The offered buffs a player of this class and level still lacks, as the window builds its icons.
+local function MissingBuffs(offered, class, level, isGiven)
+	local names = {}
+	for _, spellId in ipairs(offered) do
+		if ns.BuffSuitsClass(spellId, class) and ns.CanTakeBuff(spellId, level) and not isGiven(spellId) then
+			names[#names + 1] = tostring(C_Spell.GetSpellName(spellId) or spellId)
+		end
+	end
+	return #names > 0 and table.concat(names, ", ") or "none"
+end
+
+-- A value read for a unit, as true or false, or <secret> where the game hides it.
+local function UnitFlag(read, ...)
+	return PlainFlag(read(...))
+end
+
+--[[
+    The state behind a "the Return the Favor window never shows / left someone
+    out" report: its switch and keep time, whether Good to Go's Buff Duty is
+    listing the same strangers (the window then steps aside), combat (it hides
+    in combat), the buffs on offer, where it sits, whether its Use Return Buff
+    Macro line still shows, each stranger it holds with what they still lack,
+    and how your current target reads. A stranger is held only while the
+    switch is on, so one who buffed you while it was off is never listed.
+    Read only: the list is read as it stands, never pruned or redrawn here.
+]]
+function ns:BuildReturnFavorContextReport()
+	local lines = { GetClientHeader(), "" }
+	local settings = ns.db and ns.db.profile.returnFavor
+	if not settings then
+		lines[#lines + 1] = "Saved variables not initialized."
+		return table.concat(lines, "\n")
+	end
+	if not (ns.IsReturnFavorWindowOn and ns.GetReturnFavorStrangers) then
+		lines[#lines + 1] = "Return the Favor is not loaded on this client."
+		return table.concat(lines, "\n")
+	end
+
+	lines[#lines + 1] = string.format(
+		"Return the Favor window: switch=%s keepSeconds=%s  Good to Go loaded=%s listingTheseStrangers=%s  Window may show=%s",
+		tostring(settings.windowEnabled),
+		tostring(settings.seconds),
+		tostring(ns.IsGoodToGoLoaded()),
+		tostring(ns.IsGoodToGoListingFavors()),
+		tostring(ns.IsReturnFavorWindowOn())
+	)
+	lines[#lines + 1] = string.format(
+		"InCombat=%s (the window hides in combat)  Buff tracking ready (past the post-loading-screen pause): %s",
+		tostring(InCombatLockdown() and true or false),
+		tostring(ns.IsBuffTrackingReady and ns.IsBuffTrackingReady())
+	)
+	local point = settings.point
+	lines[#lines + 1] = string.format(
+		"Position (top-right corner): %s  Use Return Buff Macro line shown: %s",
+		type(point) == "table" and string.format("%s, %s", tostring(point[1]), tostring(point[2]))
+			or "default, left of center",
+		tostring(not ns.IsReturnBuffMacroOnBars())
+	)
+
+	local offered = ns.GetReturnFavorBuffs()
+	local names = {}
+	for _, spellId in ipairs(offered) do
+		names[#names + 1] = tostring(C_Spell.GetSpellName(spellId) or spellId)
+	end
+	lines[#lines + 1] = string.format(
+		"Buffs to Offer: %d%s",
+		#offered,
+		#offered > 0 and (" (" .. table.concat(names, ", ") .. ")") or " (none ticked or known, so nobody is listed)"
+	)
+
+	lines[#lines + 1] = ""
+	local now = GetTime()
+	local guids = SortedKeys(ns.GetReturnFavorStrangers())
+	lines[#lines + 1] = string.format("Strangers held: %d of at most %d", #guids, ns.Data.RETURN_FAVOR_MAX)
+	for _, guid in ipairs(guids) do
+		local favor = ns.GetReturnFavorStrangers()[guid]
+		local age = now - favor.at
+		local unit = ns.GetUnitByGUID(guid)
+		lines[#lines + 1] = string.format(
+			"  %s class=%s level=%s buffedAgo=%ds%s inReach=%s missing=%s",
+			tostring(favor.short),
+			tostring(favor.class or "unseen"),
+			tostring(favor.level or "unseen"),
+			math.floor(age),
+			age > settings.seconds and " (EXPIRED, dropped at the next redraw)" or "",
+			tostring(unit ~= nil),
+			MissingBuffs(offered, favor.class, favor.level, function(spellId)
+				return favor.given[spellId] or (unit ~= nil and ns.UnitHasBuff(unit, spellId))
+			end)
+		)
+	end
+
+	-- Listed first whether or not they buffed you: a friendly player you can help who is missing a buff.
+	lines[#lines + 1] = ""
+	if not UnitExists("target") then
+		lines[#lines + 1] = "Current target: none"
+	else
+		local _, class = UnitClass("target")
+		class = ns.IsPlain(class) and class or nil
+		local level = UnitLevel("target")
+		level = ns.IsPlain(level) and level and level > 0 and level or nil
+		lines[#lines + 1] = string.format(
+			"Current target: player=%s connected=%s dead=%s self=%s canAssist=%s class=%s level=%s missing=%s",
+			UnitFlag(UnitIsPlayer, "target"),
+			UnitFlag(UnitIsConnected, "target"),
+			UnitFlag(UnitIsDeadOrGhost, "target"),
+			UnitFlag(UnitIsUnit, "target", "player"),
+			UnitFlag(UnitCanAssist, "player", "target"),
+			tostring(class or "unseen"),
+			tostring(level or "unseen"),
+			MissingBuffs(offered, class, level, function(spellId)
+				return ns.UnitHasBuff("target", spellId)
+			end)
+		)
 	end
 
 	return table.concat(lines, "\n")
@@ -1328,9 +1519,10 @@ end
       landing on you is logged in full instead (ns:LogAuraApplied), and every
       revive of yours, which Good News' Jumper Cables whisper waits for (the
       ns.ClaimGoodNewsResurrect wrapper above).
-    - UNIT_AURA, registered on WoW Forever and Retail for the player only: its
-      update table can't be logged as text, so each added aura on you is logged
-      with the gate that decided it instead (ns:LogAuraUpdate).
+    - UNIT_AURA, registered for the player on WoW Forever and Retail, and for
+      your target on every flavor: its update table can't be logged as text,
+      so each added aura on you is logged with the gate that decided it
+      instead (ns:LogAuraUpdate); your target's aren't logged.
 ]]
 ns.DIAGNOSTIC_EVENT_EXCLUDE = {
 	COMBAT_LOG_EVENT_UNFILTERED = true,
@@ -1367,7 +1559,14 @@ end
     UNIT_SPELLCAST_SENT is (unit, target, castGUID, spellID) and
     UNIT_SPELLCAST_SUCCEEDED is (unit, castGUID, spellID). A cast of a spell
     Good News tracks logs in full; every other one is counted at the end.
+    On WoW Forever SUCCEEDED is Dispels & Cures' instead, firing for every
+    nearby player's casts, and only a cure on ns.CURE_SPELLS, the one cast it
+    acts on there, logs in full.
 ]]
+local function IsCureSpell(spellID)
+	return ns.CURE_SPELLS ~= nil and ns.CURE_SPELLS[spellID] ~= nil
+end
+
 ns.DIAGNOSTIC_MESSAGE_EVENTS = {
 	UNIT_SPELLCAST_SENT = {
 		id = 4,
@@ -1375,7 +1574,7 @@ ns.DIAGNOSTIC_MESSAGE_EVENTS = {
 	},
 	UNIT_SPELLCAST_SUCCEEDED = {
 		id = 3,
-		correlates = IsCorrelatedSpell,
+		correlates = ns.DISPELS_FROM_CASTS and IsCureSpell or IsCorrelatedSpell,
 	},
 }
 
@@ -1415,6 +1614,8 @@ end
       ranks share its first spell's name, so that one stands for them all;
     - every Return Buff rank list, by its first spell through
       C_Spell.GetSpellName, as the Return the Favor panel and the macro name it;
+    - every Dispels & Cures cure spell, where this client's data has them,
+      through C_Spell.GetSpellName, as the print's link names it;
     - the class name over each class's rows, from LOCALIZED_CLASS_NAMES_MALE
       as the panel reads it.
 ]]
@@ -1556,6 +1757,22 @@ do
 				end,
 			}
 		end
+	end
+
+	-- Dispels & Cures' cures, where this client has them: the print links the cure by its name.
+	local cures = type(ns.CURE_SPELLS) == "table" and ns.CURE_SPELLS or {}
+	for _, spellId in ipairs(SortedKeys(cures)) do
+		rows[#rows + 1] = {
+			constant = "CURE_SPELLS",
+			kind = "spell",
+			id = spellId,
+			lookup = function()
+				return C_Spell.GetSpellName(spellId)
+			end,
+			request = function()
+				C_Spell.RequestLoadSpellData(spellId)
+			end,
+		}
 	end
 
 	table.sort(classes)
@@ -1731,12 +1948,14 @@ local function MessageRows()
 	end
 
 	--[[
-	    The Return Buff macro, in the shape Features/Buff-Back.lua writes it
-	    ("/targetexact Name", "/cast Buff(Rank N)", "/targetlasttarget"), at its
-	    longest for this character: the longest cast line any buff on offer can
-	    take, with the longest rank text of any rank this character knows of it
-	    where the client has ranks, aimed at the saved target, or the sample
-	    name before anyone has buffed this character.
+	    The Return Buff macro, in the longest shape Features/Buff-Back.lua writes
+	    it, aimed at the last buffer ("/cleartarget", "/targetexact Name",
+	    "/cast [help] Buff(Rank N)"), at its longest for this character: the
+	    longest cast line any buff on offer can take, with the longest rank text
+	    of any rank this character knows of it where the client has ranks, aimed
+	    at the last buffer, or the sample name while nobody has buffed this
+	    character lately. The Return the Favor window's icons cast the same three
+	    lines.
 	]]
 	if ns.GetBuffBackChoices then
 		local _, sorting = ns.GetBuffBackChoices()
@@ -1778,7 +1997,7 @@ local function MessageRows()
 			rows[#rows + 1] = {
 				label = "Return Buff macro (" .. ns.Data.BUFF_BACK_MACRO .. ")",
 				ceiling = MACRO_MAX_LENGTH,
-				text = "/targetexact " .. target .. "\n/cast " .. longest .. "\n/targetlasttarget",
+				text = "/cleartarget\n/targetexact " .. target .. "\n/cast [help] " .. longest,
 			}
 		end
 	end
@@ -1890,22 +2109,27 @@ local ABILITY_DATA_COLUMNS = {
 
 --[[
     Every spell id in Return Buff's rank lists, keyed by class and the list's
-    position in it, with its rank's position in the list (lowest first).
-    Classes come out sorted, so the export reads in a fixed order.
+    position in it, with its rank's position in the list (lowest first) and
+    the list itself, for its traits. Classes come out sorted, so the export
+    reads in a fixed order.
 ]]
 local function CollectReturnBuffIds(spellsByClass)
 	local found = {}
 	for _, class in ipairs(SortedKeys(spellsByClass)) do
 		for index, ranks in ipairs(spellsByClass[class]) do
 			for rank, spellId in ipairs(ranks) do
-				found[#found + 1] = { id = spellId, key = class .. "[" .. index .. "]", row = rank }
+				found[#found + 1] =
+					{ id = spellId, key = class .. "[" .. index .. "]", row = { rank = rank, ranks = ranks } }
 			end
 		end
 	end
 	return found
 end
 
--- A Return Buff id's class and list position, and its rank's position in that list.
+-- The traits a Return Buff list carries beside its ids, which decide who it's offered to.
+local RETURN_BUFF_TRAITS = { "covers", "exclusive", "manaOnly", "noCasters", "situational" }
+
+-- A Return Buff id's class and list position, its rank's position in that list, and the list's traits.
 local RETURN_BUFF_DATA_COLUMNS = {
 	{
 		"DATA_ROW",
@@ -1915,8 +2139,21 @@ local RETURN_BUFF_DATA_COLUMNS = {
 	},
 	{
 		"DATA_RANK",
-		function(_, rank)
-			return rank
+		function(_, entry)
+			return entry.rank
+		end,
+	},
+	{
+		"DATA_TRAITS",
+		function(_, entry)
+			local traits = {}
+			for _, trait in ipairs(RETURN_BUFF_TRAITS) do
+				local value = entry.ranks[trait]
+				if value ~= nil then
+					traits[#traits + 1] = value == true and trait or (trait .. "=" .. tostring(value))
+				end
+			end
+			return table.concat(traits, " ")
 		end,
 	},
 }
@@ -1955,6 +2192,7 @@ ns.DIAGNOSTIC_DATA_SOURCES = {
 			},
 		},
 	},
+	-- Game-IDs' CURE_SPELLS row joins it below, only where Dispels & Cures matches cure casts (WoW Forever).
 	{
 		label = "Emote-Groups",
 		sources = {
@@ -1984,6 +2222,34 @@ ns.DIAGNOSTIC_DATA_SOURCES = {
 		},
 	},
 }
+
+--[[
+    Dispels & Cures' cure spells. Only WoW Forever matches cure casts, so the
+    row is added only there; every other folder declares the table empty.
+    Each id comes with the debuff types it clears.
+]]
+if ns.DISPELS_FROM_CASTS then
+	local gameIds = ns.DIAGNOSTIC_DATA_SOURCES[1].sources
+	gameIds[#gameIds + 1] = {
+		table = "CURE_SPELLS",
+		kind = "spell",
+		collect = function(cures)
+			local found = {}
+			for spellId, types in pairs(cures) do
+				found[#found + 1] = { id = spellId, key = spellId, row = types }
+			end
+			return found
+		end,
+		dataColumns = {
+			{
+				"DATA_CLEARS",
+				function(_, types)
+					return table.concat(types, " ")
+				end,
+			},
+		},
+	}
+end
 
 --------------------------------------------------------------------------------
 -- Display Context
@@ -2109,7 +2375,7 @@ ns.DIAGNOSTIC_REPORTS_OWN = {
 		{
 			id = "context",
 			title = "Buff Reactions Context",
-			description = "Shows your character and profile, how buffs are detected and whether that is ready right now, the thank-yous waiting for combat to end and, on WoW Forever and Retail, whether the after-combat buff check is still to come and whether it has the buffs on you to check against, Give Thanks' switches, whisper text, picked emotes, ignored buffs and cooldowns, how this client's emotes sort into the panel's groups, your current target, sound settings, and each Thank You button's command, macro and its icon, whisper and emotes.",
+			description = "Shows your character and profile, how buffs are detected and whether that is ready right now, the thank-yous waiting for combat to end and, on WoW Forever and Retail, whether the after-combat buff check is still to come and whether it has the buffs on you to check against, how this client learns who cured you, Give Thanks' switches, whisper text, picked emotes, ignored buffs and cooldowns, how this client's emotes sort into the panel's groups, your current target, sound settings, and each Thank You button's command, macro and its icon, whisper and emotes.",
 			build = function()
 				return ns:BuildContextReport()
 			end,
@@ -2136,6 +2402,14 @@ ns.DIAGNOSTIC_REPORTS_OWN = {
 			description = "Shows whether Return Buff is on, the buffs on offer, the one this character picked and the one the macro casts, who it aims at and their level, the rank it picks for them, the account macro slots, and the macro as the game holds it.",
 			build = function()
 				return ns:BuildBuffBackContextReport()
+			end,
+		},
+		{
+			id = "returnFavor",
+			title = "Return the Favor Context",
+			description = "Shows whether the Return the Favor window can show: its switch and keep time, whether Good to Go is listing the same players, combat, the buffs on offer and where the window sits, then each player it holds with the buffs they still lack, and how your current target reads.",
+			build = function()
+				return ns:BuildReturnFavorContextReport()
 			end,
 		},
 		{
