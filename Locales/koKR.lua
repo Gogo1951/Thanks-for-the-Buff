@@ -307,7 +307,8 @@ L["RETURN_FAVOR_WINDOW_ENABLE"] = "은혜 갚기 창 표시"
 L["RETURN_FAVOR_WINDOW_ENABLE_DESCRIPTION"] =
 	"내 대상과 최근에 나에게 버프를 걸어 준 낯선 사람, 그리고 내가 줄 수 있는 버프를 보여 줍니다. 아이콘을 클릭하면 그 사람에게 시전하고, 오른쪽 클릭하면 낯선 사람을 목록에서 제거합니다."
 L["RETURN_FAVOR_RESET_POSITION"] = "위치 초기화"
-L["RETURN_FAVOR_RESET_POSITION_DESCRIPTION"] = "창을 처음 나타나는 위치로 되돌립니다."
+L["RETURN_FAVOR_RESET_POSITION_DESCRIPTION"] =
+	"은혜 갚기 창과 Good to Go 받기 창을 처음 나타나는 위치로 되돌립니다."
 L["RETURN_FAVOR_SECONDS"] = "목록 유지 시간"
 L["RETURN_FAVOR_SECONDS_DESCRIPTION"] =
 	"낯선 사람이 마지막 버프 후 목록에 남아 있는 시간을 설정합니다."

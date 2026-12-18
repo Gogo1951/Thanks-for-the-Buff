@@ -16,7 +16,8 @@ local Data = ns.Data
     News rows that leave a buff, those this character knows and has left
     ticked under Buffs to Offer (ns.GetReturnFavorBuffs). The macro picks one
     per buffer, as Good to Go's Buff Duty would: the first that suits their
-    class and level and that they aren't already wearing (ns.PickBuffFor). It
+    class and level and that they aren't already wearing, the buffs made for
+    their class first (ns.PickBuffFor, ns.OrderBuffsForClass). It
     casts by name: your highest rank, or, on clients with ranks, the rank the
     level of whoever it aims at can take: the last buffer while they're live,
     otherwise your target (ns.GetBuffBackRank). The options panel is
@@ -157,6 +158,33 @@ function ns.BuffSuitsClass(spellId, class)
 end
 
 --[[
+    The buffs in the order a player of this class is offered them: first those
+    made for some classes only (manaOnly, noCasters) that suit theirs, so a
+    Warrior gets Might and a Mage Wisdom before Kings; then the rest. Each part
+    keeps the order it came in. An unknown class keeps the order unchanged,
+    since a buff made for some classes may be wasted on them.
+]]
+function ns.OrderBuffsForClass(spellIds, class)
+	if not class then
+		return spellIds
+	end
+	local first, rest = {}, {}
+	for _, spellId in ipairs(spellIds) do
+		local traits = traitsByChoice[spellId]
+		local tailored = traits and (traits.manaOnly or traits.noCasters)
+		if tailored and ns.BuffSuitsClass(spellId, class) then
+			first[#first + 1] = spellId
+		else
+			rest[#rest + 1] = spellId
+		end
+	end
+	for _, spellId in ipairs(rest) do
+		first[#first + 1] = spellId
+	end
+	return first
+end
+
+--[[
     Whether a unit wears this buff, or a party-wide version of it, from
     anyone. By spell ID, every rank's, since rank names differ within some
     locales. Nothing is read while auras are secret (WoW Forever, in combat).
@@ -212,7 +240,8 @@ end
 
 --[[
     The buff the macro casts on a player: the first ticked under Buffs to
-    Offer that suits their class and level and that they don't have, where
+    Offer, in their class's order (ns.OrderBuffsForClass), that suits their
+    class and level and that they don't have, where
     `unit` lets TFTB see them. With none that fits, the first that suits them,
     then the first ticked at all, for the panel to show. The second return is
     true when there's nothing to give them: TFTB can see they have every buff
@@ -220,7 +249,7 @@ end
     known.
 ]]
 function ns.PickBuffFor(class, level, unit)
-	local offered = ns.GetReturnFavorBuffs()
+	local offered = ns.OrderBuffsForClass(ns.GetReturnFavorBuffs(), class)
 	local suited
 	for _, spellId in ipairs(offered) do
 		if ns.BuffSuitsClass(spellId, class) and ns.CanTakeBuff(spellId, level) then
@@ -464,7 +493,8 @@ function ns.ReconcileBuffBack()
 	end
 
 	local body = MacroBody(CastText(spellId, aim), aim)
-	local icon = Data.THANK_YOU_DEFAULT_ICON
+	-- It wears the picked buff's icon, as Good to Go's Buff Duty shows the spell it would cast.
+	local icon = C_Spell.GetSpellTexture(spellId) or Data.THANK_YOU_DEFAULT_ICON
 	if index == 0 then
 		if GetNumMacros() < Data.MAX_GLOBAL_MACROS then
 			CreateMacro(Data.BUFF_BACK_MACRO, icon, body, nil)
@@ -560,7 +590,7 @@ function ns.SetBuffBackTarget(name, guid)
 end
 
 --[[
-    True while Return Buff is on with a buff to cast but its macro is missing
+    True while Return Buff is on with a buff ticked under Buffs to Offer but its macro is missing
     because the account's macro slots are full, so the panel can say so
     instead of leaving Pick Up Macro gray with no reason.
 ]]
@@ -569,7 +599,7 @@ function ns.IsBuffBackBlockedByMacroCap()
 	if not (settings and settings.enabled) or GetMacroIndexByName(Data.BUFF_BACK_MACRO) > 0 then
 		return false
 	end
-	return #select(2, ns.GetBuffBackChoices()) > 0 and GetNumMacros() >= Data.MAX_GLOBAL_MACROS
+	return #ns.GetReturnFavorBuffs() > 0 and GetNumMacros() >= Data.MAX_GLOBAL_MACROS
 end
 
 -- The player Return Buff aims at, or nil while nobody has buffed this character lately.

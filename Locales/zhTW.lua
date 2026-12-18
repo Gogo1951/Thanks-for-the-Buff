@@ -287,7 +287,8 @@ L["RETURN_FAVOR_WINDOW_ENABLE"] = "顯示回報好意視窗"
 L["RETURN_FAVOR_WINDOW_ENABLE_DESCRIPTION"] =
 	"列出你的目標和最近為你施加增益的陌生人，以及你可以給他們的增益。點擊圖示即可對其施放；右鍵點擊可將陌生人從清單中移除。"
 L["RETURN_FAVOR_RESET_POSITION"] = "重置位置"
-L["RETURN_FAVOR_RESET_POSITION_DESCRIPTION"] = "將視窗放回它最初出現的位置。"
+L["RETURN_FAVOR_RESET_POSITION_DESCRIPTION"] =
+	"將「回報好意」和「取得 Good to Go」視窗放回它們最初出現的位置。"
 L["RETURN_FAVOR_SECONDS"] = "清單保留時間"
 L["RETURN_FAVOR_SECONDS_DESCRIPTION"] = "設定陌生人在最後一次為你施加增益後留在清單中的時長。"
 L["RETURN_FAVOR_BUFFS"] = "提供的增益"

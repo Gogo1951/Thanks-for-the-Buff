@@ -223,13 +223,15 @@ ns.EVENT_NAMES = {
 
     Good News, which both leave out, needs your own casts and your pet's:
     SENT names who you cast at and SUCCEEDED confirms the cast went off.
+    SUCCEEDED is heard on every flavor: Return the Favor marks a buff given
+    when your cast from its window goes off.
 ]]
 local AURAS_ON_YOU = ns.FLAVOR == "Camelot" or ns.FLAVOR == "Mainline"
 if not AURAS_ON_YOU then
 	table.insert(ns.EVENT_NAMES, "COMBAT_LOG_EVENT_UNFILTERED")
 	table.insert(ns.EVENT_NAMES, "UNIT_SPELLCAST_SENT")
-	table.insert(ns.EVENT_NAMES, "UNIT_SPELLCAST_SUCCEEDED")
 end
+table.insert(ns.EVENT_NAMES, "UNIT_SPELLCAST_SUCCEEDED")
 
 --[[
     Unit events the add-on only ever needs for these units register with
@@ -251,7 +253,6 @@ ns.EVENT_UNITS = {
     nameplate), so this one registers for every unit.
 ]]
 if ns.DISPELS_FROM_CASTS then
-	table.insert(ns.EVENT_NAMES, "UNIT_SPELLCAST_SUCCEEDED")
 	ns.EVENT_UNITS.UNIT_SPELLCAST_SUCCEEDED = nil
 end
 
@@ -375,8 +376,26 @@ local function OnUnitAura(unit, updateInfo)
 	end
 end
 
+--[[
+    A cast going off, in one handler: Good News' whisper, Dispels & Cures'
+    cure on WoW Forever, and Return the Favor's buff marked given. Each
+    checks whose cast it was.
+]]
+local function OnUnitSpellcastSucceeded(unit, castGUID, spellID)
+	if ns.OnGoodNewsCastSucceeded then
+		ns.OnGoodNewsCastSucceeded(unit, castGUID, spellID)
+	end
+	if ns.OnCureCastSucceeded then
+		ns.OnCureCastSucceeded(unit, castGUID, spellID)
+	end
+	if ns.OnReturnFavorCastSucceeded then
+		ns.OnReturnFavorCastSucceeded(unit, spellID)
+	end
+end
+
 ns.SetEventHandler("PLAYER_LOGIN", OnPlayerLogin)
 ns.SetEventHandler("PLAYER_ENTERING_WORLD", OnPlayerEnteringWorld)
 ns.SetEventHandler("PLAYER_REGEN_ENABLED", OnPlayerRegenEnabled)
 ns.SetEventHandler("PLAYER_TARGET_CHANGED", OnTargetChanged)
 ns.SetEventHandler("UNIT_AURA", OnUnitAura)
+ns.SetEventHandler("UNIT_SPELLCAST_SUCCEEDED", OnUnitSpellcastSucceeded)

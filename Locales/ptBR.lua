@@ -297,7 +297,8 @@ L["RETURN_FAVOR_WINDOW_ENABLE"] = "Mostrar janela Retribuir o favor"
 L["RETURN_FAVOR_WINDOW_ENABLE_DESCRIPTION"] =
 	"Lista seu alvo e os estranhos que buffaram você recentemente, com os buffs que você pode dar a eles. Clique em um ícone para lançá-lo neles; clique com o botão direito para tirar um estranho da lista."
 L["RETURN_FAVOR_RESET_POSITION"] = "Redefinir posição"
-L["RETURN_FAVOR_RESET_POSITION_DESCRIPTION"] = "Coloca a janela de volta onde ela aparece no início."
+L["RETURN_FAVOR_RESET_POSITION_DESCRIPTION"] =
+	"Coloca as janelas Retribuir o favor e Obter o Good to Go de volta onde elas aparecem no início."
 L["RETURN_FAVOR_SECONDS"] = "Tempo na lista"
 L["RETURN_FAVOR_SECONDS_DESCRIPTION"] = "Define por quanto tempo um estranho fica na lista depois do último buff dele."
 L["RETURN_FAVOR_BUFFS"] = "Buffs a oferecer"

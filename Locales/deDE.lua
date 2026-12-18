@@ -299,7 +299,8 @@ L["RETURN_FAVOR_WINDOW_ENABLE"] = 'Fenster "Gefallen erwidern" anzeigen'
 L["RETURN_FAVOR_WINDOW_ENABLE_DESCRIPTION"] =
 	"Listet Euer Ziel und die Fremden auf, die Euch kürzlich gebufft haben, mit den Buffs, die Ihr ihnen geben könnt. Klickt auf ein Symbol, um es auf sie zu wirken; per Rechtsklick nehmt Ihr einen Fremden von der Liste."
 L["RETURN_FAVOR_RESET_POSITION"] = "Position zurücksetzen"
-L["RETURN_FAVOR_RESET_POSITION_DESCRIPTION"] = "Setzt das Fenster dorthin zurück, wo es zuerst erscheint."
+L["RETURN_FAVOR_RESET_POSITION_DESCRIPTION"] =
+	"Setzt die Fenster „Gefallen erwidern“ und „Good to Go holen“ dorthin zurück, wo sie zuerst erscheinen."
 L["RETURN_FAVOR_SECONDS"] = "Wie lange auflisten"
 L["RETURN_FAVOR_SECONDS_DESCRIPTION"] =
 	"Legt fest, wie lange ein Fremder nach seinem letzten Buff auf der Liste bleibt."

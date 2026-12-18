@@ -300,7 +300,8 @@ L["RETURN_FAVOR_WINDOW_ENABLE"] = "Afficher la fenêtre Rendre la pareille"
 L["RETURN_FAVOR_WINDOW_ENABLE_DESCRIPTION"] =
 	"Liste votre cible et les inconnus qui vous ont amélioré récemment, avec les améliorations que vous pouvez leur donner. Cliquez sur une icône pour la lancer sur eux ; faites un clic droit pour retirer un inconnu de la liste."
 L["RETURN_FAVOR_RESET_POSITION"] = "Réinitialiser la position"
-L["RETURN_FAVOR_RESET_POSITION_DESCRIPTION"] = "Replace la fenêtre là où elle apparaît au départ."
+L["RETURN_FAVOR_RESET_POSITION_DESCRIPTION"] =
+	"Replace les fenêtres Rendre la pareille et Obtenir Good to Go là où elles apparaissent au départ."
 L["RETURN_FAVOR_SECONDS"] = "Durée dans la liste"
 L["RETURN_FAVOR_SECONDS_DESCRIPTION"] =
 	"Définit combien de temps un inconnu reste dans la liste après sa dernière amélioration."

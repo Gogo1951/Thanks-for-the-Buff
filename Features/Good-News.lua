@@ -205,8 +205,9 @@ end
     The cast went off. A RESURRECT cast stays parked: Jumper Cables succeed
     whether or not the target gets up, so the whisper waits for
     ns.ClaimGoodNewsResurrect, and Sweep discards it if no revive comes.
+    Called from Core's one UNIT_SPELLCAST_SUCCEEDED handler.
 ]]
-local function OnUnitSpellcastSucceeded(_, castGUID)
+function ns.OnGoodNewsCastSucceeded(_, castGUID)
 	if not ns.IsPlain(castGUID) or not castGUID then
 		return
 	end
@@ -238,4 +239,3 @@ function ns.ClaimGoodNewsResurrect(destGUID, spellID)
 end
 
 ns.SetEventHandler("UNIT_SPELLCAST_SENT", OnUnitSpellcastSent)
-ns.SetEventHandler("UNIT_SPELLCAST_SUCCEEDED", OnUnitSpellcastSucceeded)

@@ -12,7 +12,8 @@ local Kit = ns.MenuKit
     copy it, and Close.
     Drawn on the menu plate by Menu-Kit's window calls and numbers (Style
     Guide → WINDOWS); Escape closes it too. It holds nothing secure, so it
-    stays open in combat.
+    stays open in combat. It moves by its title bar and reopens where the
+    player left it, saved as its top-center in the profile.
 ]]
 
 local WIDTH = Kit.WindowWidth(320)
@@ -30,19 +31,57 @@ local TOP_OFFSET = -135
 
 local window
 
+local function RestorePosition(frame)
+	local point = ns.db.profile.goodToGoWindow.point
+	frame:ClearAllPoints()
+	if type(point) == "table" and point[1] and point[2] then
+		frame:SetPoint("TOP", UIParent, "BOTTOMLEFT", point[1], point[2])
+	else
+		frame:SetPoint("TOP", UIParent, "TOP", 0, TOP_OFFSET)
+	end
+end
+
+local function SavePosition(frame)
+	ns.db.profile.goodToGoWindow.point = { (frame:GetLeft() + frame:GetRight()) / 2, frame:GetTop() }
+end
+
+-- Reset Position, on the Return the Favor panel, which resets this window with its own.
+function ns.ResetGoodToGoWindowPosition()
+	ns.db.profile.goodToGoWindow.point = false
+	if window then
+		RestorePosition(window)
+	end
+end
+
 local function CreateWindow()
 	local frame = CreateFrame("Frame", "TFTBGoodToGoWindow", UIParent)
 	frame:SetWidth(WIDTH)
-	frame:SetPoint("TOP", UIParent, "TOP", 0, TOP_OFFSET)
 	frame:SetFrameStrata("DIALOG")
 	frame:SetToplevel(true)
 	frame:SetClampedToScreen(true)
+	frame:SetMovable(true)
 	frame:EnableMouse(true)
 	Kit.AddPlate(frame)
 	table.insert(UISpecialFrames, frame:GetName()) -- Escape closes it
 
-	Kit.AddWindowHeader(frame, L["GET_GOOD_TO_GO"], function()
+	local _, closeButton = Kit.AddWindowHeader(frame, L["GET_GOOD_TO_GO"], function()
 		frame:Hide()
+	end)
+
+	-- The title bar, from the left edge to the close button: the one place it drags from.
+	local titleBar = CreateFrame("Frame", nil, frame)
+	titleBar:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
+	titleBar:SetPoint("RIGHT", closeButton, "LEFT", 0, 0)
+	titleBar:SetHeight(Kit.WINDOW_BODY_TOP)
+	titleBar:EnableMouse(true)
+	titleBar:RegisterForDrag("LeftButton")
+	titleBar:SetScript("OnDragStart", function()
+		frame:StartMoving()
+	end)
+	titleBar:SetScript("OnDragStop", function()
+		frame:StopMovingOrSizing()
+		SavePosition(frame)
+		RestorePosition(frame)
 	end)
 
 	frame.about = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
@@ -114,6 +153,7 @@ end
 
 function ns.ShowGoodToGoWindow()
 	window = window or CreateWindow()
+	RestorePosition(window)
 	Layout(window)
 	window:Show()
 	window.box:SetText(ns.GOOD_TO_GO_LINKS.CURSEFORGE)

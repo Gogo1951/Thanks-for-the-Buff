@@ -174,8 +174,9 @@ Data.THANK_YOU_BUTTONS = {
 --[[
     The Return Buff macro: account-wide, like the Thank You macros, so it never
     takes one of a character's own slots; each character rewrites it with its own
-    buff and target as it logs in. It wears the Thank You macro's ribbon
-    (Data.THANK_YOU_DEFAULT_ICON).
+    buff and target as it logs in. It wears the icon of the buff it would
+    cast, or the Thank You macro's ribbon (Data.THANK_YOU_DEFAULT_ICON) when
+    the game has none for it.
 ]]
 Data.BUFF_BACK_MACRO = "- Return Buff"
 
