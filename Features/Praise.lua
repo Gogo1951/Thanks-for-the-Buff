@@ -290,8 +290,9 @@ local function TryPraise(db, sourceGUID, sourceName, link)
 end
 
 local function HandleStrangersBuff(sourceGUID, sourceName, spellID)
-	-- Return Buff aims at whoever this was, at their level, whether or not Give Thanks is on.
+	-- Return Buff aims at whoever this was, at their level, whether or not Give Thanks is on; the Return the Favor window lists them.
 	ns.SetBuffBackTarget(sourceName, sourceGUID)
+	ns.NoteFavor(sourceGUID, sourceName)
 
 	local db = ns.db.profile.strangers
 	if not db.enabled then
@@ -357,6 +358,41 @@ end
 ns.HandleStrangersBuff = HandleStrangersBuff
 
 --[[
+    Dispels & Cures: a player outside your group cleared a debuff off you with
+    spellID. The same reaction as a buff -- print, sound, then the praise under
+    the same cooldowns, delay and combat hold -- with the cure's link as
+    {spell}. A cure leaves no buff behind, so the minimum buff duration,
+    Ignored Buffs and Return the Favor's target don't apply.
+]]
+function ns.HandleStrangersCure(sourceGUID, sourceName, spellID)
+	local db = ns.db.profile.strangers
+	if not (db.enabled and db.dispelsEnabled) then
+		return
+	end
+
+	local link = ns.GetBuffLink(spellID)
+	if db.printEnabled then
+		ns:AnnounceStrangerCure(sourceGUID, sourceName, link)
+	end
+	if db.soundEnabled then
+		ns.PlayBuffSound()
+	end
+
+	if InCombatLockdown() or holdingThanks then
+		local entry = combatThanks[sourceGUID]
+		if not entry then
+			entry = { spellIDs = {}, seen = {} }
+			combatThanks[sourceGUID] = entry
+		end
+		entry.name = sourceName
+		entry.cureSpellID = spellID
+		return
+	end
+
+	TryPraise(db, sourceGUID, sourceName, link)
+end
+
+--[[
     Buff-Tracking's post-combat catch-up holds praise while it hands over the
     fight's buffs, then flushes, so each player is thanked once however many
     buffs they cast.
@@ -369,7 +405,8 @@ end
     Combat has ended: send the praise it held back, one per player, under the
     same switches, Ignored Buffs and cooldowns as any other. A player is
     thanked if any buff they cast is still on you and not ignored; one whose
-    buffs all wore off during the fight is let go. The print and the sound
+    buffs all wore off during the fight is let go, unless they also cured you
+    (Dispels & Cures), which is thanked with the cure. The print and the sound
     already went out when each buff landed.
 ]]
 function ns.FlushCombatThanks()
@@ -383,11 +420,16 @@ function ns.FlushCombatThanks()
 		return
 	end
 	for sourceGUID, entry in pairs(held) do
+		local praised = false
 		for _, spellID in ipairs(entry.spellIDs) do
 			if not ns.IsBuffIgnored(spellID) and ns.GetBuffDuration("player", spellID) then
 				TryPraise(db, sourceGUID, entry.name, ns.GetBuffLink(spellID))
+				praised = true
 				break
 			end
+		end
+		if not praised and entry.cureSpellID and db.dispelsEnabled then
+			TryPraise(db, sourceGUID, entry.name, ns.GetBuffLink(entry.cureSpellID))
 		end
 	end
 end

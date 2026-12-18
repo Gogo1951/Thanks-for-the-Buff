@@ -23,6 +23,102 @@ end
 -- The Example's stand-in until a stranger has buffed this character.
 local SAMPLE_TARGET = ns.SAMPLE_NAMES.PRIEST
 
+--[[
+    The Return the Favor window's settings, under the macro's: its switch with
+    Reset Position beside it, How Long to List, then Buffs to Offer, one box
+    per buff this character knows (kept per character), which the macro picks
+    from too. A silver line says so while Good to Go's Buff Duty is listing
+    these strangers instead.
+]]
+local function AddWindowOptions(args, knowsNone)
+	local function settings()
+		return ns.db.profile.returnFavor
+	end
+	local function windowOff()
+		return not settings().windowEnabled
+	end
+	-- Buffs to Offer serves the macro and the window, so it hides only while both are off.
+	local function bothOff()
+		return windowOff() and not ns.db.profile.buffBack.enabled
+	end
+
+	Kit.Section(args, "window", 10, L["RETURN_FAVOR_WINDOW_HEADER"])
+	args.windowGoodToGo = Kit.StatusLine(function()
+		if settings().windowEnabled and ns.IsGoodToGoListingFavors() then
+			return L["RETURN_FAVOR_GOOD_TO_GO"]
+		end
+		return nil
+	end, 11)
+	local reset = {
+		type = "execute",
+		desc = L["RETURN_FAVOR_RESET_POSITION_DESCRIPTION"],
+		disabled = function()
+			return InCombatLockdown()
+		end,
+		func = function()
+			ns.ResetReturnFavorPosition()
+		end,
+	}
+	args.window = Kit.ToggleRow(12, {
+		type = "toggle",
+		name = L["RETURN_FAVOR_WINDOW_ENABLE"],
+		desc = L["RETURN_FAVOR_WINDOW_ENABLE_DESCRIPTION"],
+		get = function()
+			return settings().windowEnabled
+		end,
+		set = function(_, value)
+			settings().windowEnabled = value
+			ns.RequestReturnFavorRefresh()
+			ns.RefreshSettings()
+		end,
+	}, { control = reset })
+	-- ToggleRow blanks a control's caption; a button keeps its own.
+	reset.name = L["RETURN_FAVOR_RESET_POSITION"]
+
+	local seconds = {}
+	for _, value in ipairs(Data.RETURN_FAVOR_SECONDS_CHOICES) do
+		seconds[value] = ns.FormatDuration(value)
+	end
+	args.seconds = Kit.LabelRow(13, windowOff, L["RETURN_FAVOR_SECONDS"], {
+		type = "select",
+		desc = L["RETURN_FAVOR_SECONDS_DESCRIPTION"],
+		values = seconds,
+		sorting = Data.RETURN_FAVOR_SECONDS_CHOICES,
+		get = function()
+			return ns.NextStepUp(Data.RETURN_FAVOR_SECONDS_CHOICES, settings().seconds)
+		end,
+		set = function(_, value)
+			settings().seconds = value
+			ns.RequestReturnFavorRefresh()
+			ns.RefreshSettings()
+		end,
+	})
+
+	Kit.Section(args, "buffs", 20, L["RETURN_FAVOR_BUFFS"], L["RETURN_FAVOR_BUFFS_DESCRIPTION"], bothOff)
+	args.buffsNone = Kit.WarningLine(L["RETURN_BUFF_NONE"], function()
+		return not bothOff() and knowsNone()
+	end, 21)
+	local buffs = { type = "group", name = "", inline = true, order = 22, hidden = bothOff, args = {} }
+	local values, sorting = ns.GetBuffBackChoices()
+	for index, spellId in ipairs(sorting) do
+		buffs.args["buff" .. spellId] = {
+			type = "toggle",
+			name = values[spellId],
+			desc = C_Spell.GetSpellDescription(spellId) or "",
+			width = "full",
+			order = index,
+			get = function()
+				return ns.IsReturnFavorBuffOffered(spellId)
+			end,
+			set = function(_, value)
+				ns.SetReturnFavorBuffOffered(spellId, value)
+				ns.RefreshSettings()
+			end,
+		}
+	end
+	args.buffs = buffs
+end
+
 function ns.BuildReturnBuffOptions()
 	local function settings()
 		return ns.db.profile.buffBack
@@ -30,10 +126,9 @@ function ns.BuildReturnBuffOptions()
 	local function off()
 		return not settings().enabled
 	end
-	-- The buff picked, kept per character since each class has its own buffs.
+	-- The buff the macro casts now, picked for the last buffer from Buffs to Offer.
 	local function pickedSpell()
-		local spellId = ns.db.char.buffBackSpell
-		return spellId and (ns.GetBuffBackChoices())[spellId] and spellId or nil
+		return ns.GetBuffBackPick()
 	end
 	local function knowsNone()
 		return #select(2, ns.GetBuffBackChoices()) == 0
@@ -65,40 +160,20 @@ function ns.BuildReturnBuffOptions()
 			end, 4),
 			-- The macro can't be made while the account's macro slots are full; Pick Up Macro stays gray until then.
 			full = Kit.WarningLine(function()
-				return L["RETURN_BUFF_MACROS_FULL"]:format(Data.MAX_GLOBAL_MACROS, Data.BUFF_BACK_MACRO)
+				return L["RETURN_BUFF_NO_MACRO_ROOM"]:format(Data.MAX_GLOBAL_MACROS, Data.BUFF_BACK_MACRO)
 			end, ns.IsBuffBackBlockedByMacroCap, 4.5),
 			space1 = Kit.Spacer(5, off),
-			spell = Kit.LabelRow(
-				6,
-				function()
-					return off() or knowsNone()
-				end,
-				L["RETURN_BUFF_SPELL"],
-				{
-					type = "select",
-					desc = L["RETURN_BUFF_SPELL_DESCRIPTION"],
-					values = function()
-						return (ns.GetBuffBackChoices())
-					end,
-					sorting = function()
-						return select(2, ns.GetBuffBackChoices())
-					end,
-					get = pickedSpell,
-					set = function(_, value)
-						ns.db.char.buffBackSpell = value
-						ns.ReconcileBuffBack()
-						ns.RefreshSettings()
-					end,
-				}
-			),
 			-- Who the macro would cast on: the last stranger who buffed you, or the house Priest before anyone has.
 			example = Kit.Example(7, function()
 				return off() or not pickedSpell()
 			end, function()
 				local target = ns.GetBuffBackTarget()
 				local name = target and Ambiguate(target, "short") or SAMPLE_TARGET
+				local class = target and ns.GetBuffBackTargetClass()
 				if not target then
 					name = Kit.Color(Kit.ClassColor("PRIEST"), name)
+				elseif class then
+					name = Kit.Color(Kit.ClassColor(class), name)
 				end
 				-- The rank the macro casts at that player's level, named after the link when it isn't your highest.
 				local rankId, rankText = ns.GetBuffBackRank(pickedSpell())
@@ -112,5 +187,6 @@ function ns.BuildReturnBuffOptions()
 		},
 	}
 
+	AddWindowOptions(options.args, knowsNone)
 	return options
 end

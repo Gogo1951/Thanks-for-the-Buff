@@ -242,7 +242,7 @@ function ns.BuildIgnoredBuffsOptions()
 			if ns.db.profile.strangers.enabled then
 				return nil
 			end
-			return L["GIVE_THANKS_LIST_OFF"]:format(L["TAB_GIVE_THANKS"], L["GIVE_THANKS_ENABLE"])
+			return L["GIVE_THANKS_LIST_PAUSED"]:format(Kit.Color("TITLE", L["TAB_GIVE_THANKS"]), L["TAB_GIVE_THANKS"])
 		end, 0.5),
 		descIntro = Kit.Desc(L["IGNORED_BUFFS_DESCRIPTION"], 1),
 		spacerIntro = Kit.Spacer(2),

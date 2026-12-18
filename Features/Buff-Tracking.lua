@@ -164,6 +164,36 @@ local function IsGroupMemberOrPet(guid, name)
 	return false
 end
 
+-- Dispels & Cures (Features/Dispels-Cures.lua) reads these on WoW Forever.
+ns.IsPlayerGUID = IsPlayerGUID
+ns.IsGroupMemberOrPet = IsGroupMemberOrPet
+
+--[[
+    Is this combat-log source a friendly player outside your group? Only the
+    GUID check proves the source is a player (a pet's doesn't, whatever its
+    flags claim); the flags then say whose side they're on, and the
+    affiliation flag recognizes an outsider without a UnitIn* scan. Trap: a
+    name lookup misses cross-realm sources, whose combat-log name is
+    "Name-Realm", which is why affiliation decides. A pet is never credited:
+    its name is not a player's, so the whisper would bounce.
+]]
+local function IsStrangerSource(sourceGUID, sourceName, sourceFlags)
+	if not sourceGUID or sourceGUID == playerGUID then
+		return false
+	end
+	if not IsPlayerGUID(sourceGUID) or not sourceName then
+		return false
+	end
+	if bit.band(sourceFlags or 0, COMBATLOG_OBJECT_REACTION_FRIENDLY) == 0 then
+		return false
+	end
+	if bit.band(sourceFlags or 0, COMBATLOG_OBJECT_AFFILIATION_OUTSIDER) == 0 then
+		return false
+	end
+	-- Backstop for the affiliation flag: a group member is never a stranger.
+	return not IsGroupMemberOrPet(sourceGUID, sourceName)
+end
+
 --------------------------------------------------------------------------------
 -- Event Handlers
 --------------------------------------------------------------------------------
@@ -183,6 +213,35 @@ local function OnCombatLogEventUnfiltered()
 	if subEvent == "SPELL_RESURRECT" then
 		if sourceGUID == playerGUID and ns.ClaimGoodNewsResurrect then
 			ns.ClaimGoodNewsResurrect(destGUID, spellID)
+		end
+		return
+	end
+
+	--[[
+	    Dispels & Cures on Classic Era and TBC Anniversary: the combat log names
+	    who cleared a debuff off you, and with which spell. auraType (the 18th
+	    field) tells a debuff from a buff.
+	]]
+	if subEvent == "SPELL_DISPEL" then
+		if destGUID ~= playerGUID or not ns.DISPELS_FROM_COMBAT_LOG then
+			return
+		end
+		local extraSpellID, _, _, auraType = select(15, CombatLogGetCurrentEventInfo())
+		if auraType ~= "DEBUFF" then
+			return
+		end
+		if ns.diagnostics and ns.diagnostics.logging then
+			ns:LogEventNow(
+				"COMBAT_LOG_EVENT_UNFILTERED",
+				"DISPEL",
+				spellID,
+				C_Spell.GetSpellName(spellID) or "?",
+				sourceName or "?",
+				extraSpellID
+			)
+		end
+		if IsStrangerSource(sourceGUID, sourceName, sourceFlags) then
+			ns.HandleStrangersCure(sourceGUID, sourceName, spellID)
 		end
 		return
 	end
@@ -209,31 +268,8 @@ local function OnCombatLogEventUnfiltered()
 		ns:LogAuraApplied(spellID, sourceName, sourceFlags)
 	end
 
-	if not sourceGUID or sourceGUID == playerGUID then
-		return
-	end
-
-	--[[
-	    A stranger buff is a HELPFUL aura that lands on you from a friendly
-	    player outside your group. Only the GUID check proves the source is a
-	    player (a pet's doesn't, whatever its flags claim); the flags then say
-	    whose side they're on, and the affiliation flag recognizes an outsider
-	    without a UnitIn* scan. Trap: a name lookup misses cross-realm sources,
-	    whose combat-log name is "Name-Realm", which is why affiliation decides.
-	    A pet that buffs you is never credited: its name is not a player's, so
-	    the whisper would bounce.
-	]]
-	if not IsPlayerGUID(sourceGUID) or not sourceName then
-		return
-	end
-	if bit.band(sourceFlags or 0, COMBATLOG_OBJECT_REACTION_FRIENDLY) == 0 then
-		return
-	end
-	if bit.band(sourceFlags or 0, COMBATLOG_OBJECT_AFFILIATION_OUTSIDER) == 0 then
-		return
-	end
-	-- Backstop for the affiliation flag: a group member is never a stranger.
-	if IsGroupMemberOrPet(sourceGUID, sourceName) then
+	-- A stranger buff is a HELPFUL aura that lands on you from a friendly player outside your group.
+	if not IsStrangerSource(sourceGUID, sourceName, sourceFlags) then
 		return
 	end
 
@@ -480,6 +516,10 @@ local function OnUnitAura(unit, updateInfo)
 	if not isReady or not ns.db or InCombatLockdown() or ns.AreAurasSecret() then
 		return
 	end
+	-- Dispels & Cures on WoW Forever watches the debuffs on you leave (Features/Dispels-Cures.lua).
+	if ns.OnCureAuraUpdate then
+		ns.OnCureAuraUpdate(updateInfo)
+	end
 	-- The first readable update after a fight catches up on everything that landed in it, this update included.
 	if catchUpPending then
 		CatchUpCombatAuras()
@@ -537,6 +577,8 @@ function ns.SetupBuffTracking()
 	StartSafetyTimer(Data.SAFETY_PAUSE)
 end
 
+-- Core owns UNIT_AURA, which your target's buffs share, and hands yours here.
+ns.OnPlayerAura = OnUnitAura
+
 ns.SetEventHandler("COMBAT_LOG_EVENT_UNFILTERED", OnCombatLogEventUnfiltered)
-ns.SetEventHandler("UNIT_AURA", OnUnitAura)
 ns.SetEventHandler("LOADING_SCREEN_DISABLED", OnLoadingScreenDisabled)

@@ -8,8 +8,8 @@ local GetColor = ns.GetColor
 --[[
     "Give Thanks" panel -- a helpful buff on you from a player outside
     your group. Sections in order: the Praise Limits, the Emotes List count with
-    its Choose Emotes button, the thank-you whisper, the Notifications only you
-    get. The emote checklist is a child panel of its own, Emotes List
+    its Choose Emotes button, Dispels & Cures (where the client has it), the
+    thank-you whisper, the Notifications only you get. The emote checklist is a child panel of its own, Emotes List
     (Options-Emotes-List.lua), since it is by far the longest.
 ]]
 
@@ -145,6 +145,22 @@ local function DefinePraiseDelaySelect()
 end
 
 --------------------------------------------------------------------------------
+-- Dispels & Cures
+--------------------------------------------------------------------------------
+
+local function NoDispels()
+	return not ns.DISPELS_AVAILABLE
+end
+
+-- WoW Forever pairs a cast with a debuff leaving you, which only works out of combat, so its description says so.
+local function DispelsDescription()
+	if ns.DISPELS_FROM_CASTS then
+		return L["DISPELS_DESCRIPTION"] .. " " .. L["DISPELS_OUT_OF_COMBAT"]
+	end
+	return L["DISPELS_DESCRIPTION"]
+end
+
+--------------------------------------------------------------------------------
 -- Options Table
 --------------------------------------------------------------------------------
 
@@ -220,6 +236,21 @@ function ns.BuildGiveThanksOptions()
 				end,
 			}, Kit.Color("VALUE", L["MENU_CHECKED"]:format(ns.CountCheckedEmotes(settings().emotes)))),
 			emotesSpace3 = Kit.Spacer(30.5),
+
+			--[[
+			    Dispels & Cures: the same thanks for a stranger who clears a debuff
+			    off you. Only on the clients that can tell who did (ns.DISPELS_AVAILABLE).
+			]]
+			dispelsHeader = Kit.Header(L["DISPELS_HEADER"], 35, NoDispels),
+			dispelsSpace1 = Kit.Spacer(35.1, NoDispels),
+			dispelsDesc = Kit.Desc(DispelsDescription(), 35.2, NoDispels),
+			dispelsSpace2 = Kit.Spacer(35.3, NoDispels),
+			dispelsStrangers = Kit.ToggleRow(
+				35.4,
+				Switch("dispelsEnabled", L["DISPELS_ENABLE"], L["DISPELS_ENABLE_DESCRIPTION"]),
+				{ hidden = NoDispels }
+			),
+			dispelsSpace3 = Kit.Spacer(35.5, NoDispels),
 
 			headerWhispers = Kit.Header(L["GIVE_THANKS_WHISPER_HEADER"], 40),
 			spaceWhispers = Kit.Spacer(40.5),

@@ -23,6 +23,8 @@ L["CHAT_OPTIONS_IN_COMBAT"] = "出于安全考虑，战斗中无法打开选项�
 L["MESSAGE_BUFFED"] = "%s 给你施放了 %s！"
 -- %s is the Return the Favor macro's name.
 L["MESSAGE_BUFFED_RETURN"] = '按下你的 "%s" 宏即可回赠增益。'
+-- Dispels & Cures print out: the player's name, then the spell they cleared your debuff with.
+L["MESSAGE_CURED"] = "%s 用 %s 为你驱散了减益！"
 
 -- Thank You Button
 L["MESSAGE_SELECT_PLAYER"] = "请先以一名玩家为目标。"
@@ -94,7 +96,8 @@ L["GIVE_THANKS_ENABLE"] = "启用致谢"
 L["GIVE_THANKS_ENABLE_DESCRIPTION"] = "开启对队伍外玩家所施增益的感谢。"
 L["GIVE_THANKS_DESCRIPTION"] = "在开放世界中，感谢队伍外的玩家为你施放的增益。"
 -- Shown on the Emotes List and Ignored Buffs pages while Give Thanks is off.
-L["GIVE_THANKS_LIST_OFF"] = '%s已关闭，因此不会使用此列表。开启"%s"即可使用。'
+-- The first %s is the feature's name, shown in gold; the second is the page that holds its switch.
+L["GIVE_THANKS_LIST_PAUSED"] = '%s已关闭，因此不会使用此列表。它的开关在"%s"页面。'
 
 -- Praise Limits
 L["PRAISE_HEADER"] = "感谢限制"
@@ -116,6 +119,14 @@ L["PRAISE_DELAY_LENGTH_DESCRIPTION"] = "设置发送密语和表情前的等待�
 
 -- Emotes
 L["GIVE_THANKS_EMOTES_DESCRIPTION"] = "致谢会从你勾选的表情中随机发送一个。"
+
+-- Dispels & Cures
+L["DISPELS_HEADER"] = "驱散与治疗"
+L["DISPELS_DESCRIPTION"] = "队伍外的玩家为你移除减益效果时，像对待增益一样感谢他们。"
+-- Follows DISPELS_DESCRIPTION on the one client where it only works out of combat.
+L["DISPELS_OUT_OF_COMBAT"] = "仅在非战斗状态下生效。"
+L["DISPELS_ENABLE"] = "启用驱散与治疗"
+L["DISPELS_ENABLE_DESCRIPTION"] = "感谢为你驱散或治疗减益效果的队伍外玩家。"
 
 -- Give Thanks Whisper
 L["GIVE_THANKS_WHISPER_HEADER"] = "致谢密语"
@@ -161,7 +172,8 @@ L["GOOD_NEWS_TOKENS"] = "占位符：%s 你施放的内容，%s 接收者"
 L["TAB_GOOD_NEWS_ABILITIES"] = "追踪的技能"
 L["GOOD_NEWS_ABILITIES_DESCRIPTION"] =
 	"当你对其他玩家施放此处勾选的技能时，好消息会发送密语告知。"
-L["GOOD_NEWS_ABILITIES_OFF"] = '%s已关闭，因此暂不发送任何密语。开启"%s"即可发送。'
+-- The first %s is the feature's name, shown in gold; the second is the page that holds its switch.
+L["GOOD_NEWS_ABILITIES_PAUSED"] = '%s已关闭，因此暂不发送任何密语。它的开关在"%s"页面。'
 -- The heading over the rows no class owns: scrolls, and abilities cast by a trinket's pet.
 L["GOOD_NEWS_ITEMS"] = "物品"
 
@@ -254,22 +266,52 @@ L["RETURN_BUFF_ENABLE_DESCRIPTION"] =
 L["RETURN_BUFF_FEATURE_DESCRIPTION"] =
 	"开启回报好意宏，对最后一个为你施加增益的队伍外玩家施放你的增益。"
 -- %s is the macro's name.
-L["RETURN_BUFF_MENU_DESCRIPTION"] =
-	"按一下你的 %s 宏，即可对最后一个为你施加增益的队伍外玩家施放你的增益。"
+L["RETURN_BUFF_MENU_SUMMARY"] =
+	'按一下你的"%s"宏，即可对最后一个为你施加增益的队伍外玩家施放你的增益。'
 -- %s is the player the macro casts on; %d their level.
 L["RETURN_BUFF_MENU_AIMED"] = "已瞄准 %s。"
 L["RETURN_BUFF_MENU_AIMED_LEVEL"] = "已瞄准 %s（%d级）。"
-L["RETURN_BUFF_MENU_NOBODY"] = "还没有人为你施加增益，所以会对你的当前目标施放。"
-L["RETURN_BUFF_SPELL"] = "要施放的增益"
-L["RETURN_BUFF_SPELL_DESCRIPTION"] = "设置宏施放你的哪个增益。"
+L["RETURN_BUFF_MENU_NOBODY"] = "最近没有人为你施加增益，所以会对你的当前目标施放。"
 L["RETURN_BUFF_EXAMPLE"] = "最后为你施加增益的是%s，所以宏会对其施放%s。"
 L["RETURN_BUFF_EXAMPLE_LEVEL"] = "最后为你施加增益的是%s（%d级），所以宏会对其施放%s。"
 L["RETURN_BUFF_NONE"] = "这个角色还不会可以对其他玩家施放的增益。"
-L["RETURN_BUFF_MACROS_FULL"] = "你的通用宏已满（%d个）。删除一个，为 %s 腾出位置。"
+-- %d is the account's macro limit; %s the macro's name.
+L["RETURN_BUFF_NO_MACRO_ROOM"] = '你的通用宏已满（%d个）。删除一个，为"%s"腾出位置。'
 L["RETURN_BUFF_HELP"] =
 	"在有人为你施加增益之前，宏会对你的当前目标施放。游戏不允许插件在战斗中修改宏，因此战斗中获得的增益会在战斗结束后才更新宏。"
 L["RETURN_BUFF_RANK_HELP"] =
 	"宏会施放该玩家等级可接受的最高等级。如果 TFTB 无法看到其等级，则施放你的最高等级。"
+-- The Return the Favor window: its section on the panel, its switch and settings, and its own lines.
+L["RETURN_FAVOR_WINDOW_HEADER"] = "回报好意窗口"
+L["RETURN_FAVOR_WINDOW_ENABLE"] = "显示回报好意窗口"
+L["RETURN_FAVOR_WINDOW_ENABLE_DESCRIPTION"] =
+	"列出你的目标和最近为你施加增益的陌生人，以及你可以给他们的增益。点击图标即可对其施放；右键点击可将陌生人从列表中移除。"
+L["RETURN_FAVOR_RESET_POSITION"] = "重置位置"
+L["RETURN_FAVOR_RESET_POSITION_DESCRIPTION"] = "将窗口放回它最初出现的位置。"
+L["RETURN_FAVOR_SECONDS"] = "列表保留时间"
+L["RETURN_FAVOR_SECONDS_DESCRIPTION"] = "设置陌生人在最后一次为你施加增益后留在列表中的时长。"
+L["RETURN_FAVOR_BUFFS"] = "提供的增益"
+L["RETURN_FAVOR_BUFFS_DESCRIPTION"] =
+	"设置宏和窗口提供你的哪些增益。每位玩家只会得到适合其职业和等级的增益。每个角色都有自己的列表。"
+L["RETURN_FAVOR_GOOD_TO_GO"] = "Good to Go 的增益值班正在列出这些玩家，因此此窗口保持隐藏。"
+-- The window's line that puts the "- Return Buff" macro on the cursor; "Return Buff" is the macro's name.
+L["RETURN_FAVOR_MACRO_ROW"] = '使用"Return Buff"宏'
+L["RETURN_FAVOR_OPTIONS"] = "选项"
+-- An icon's tooltip: CAST is its Click, %s who the cast lands on; TAKE_OFF is its Right-Click; CLICK is the gray hint beside CAST.
+L["RETURN_FAVOR_TOOLTIP_CAST"] = "对 %s 施放"
+L["RETURN_FAVOR_TOOLTIP_TAKE_OFF"] = "从列表中移除"
+L["RETURN_FAVOR_CLICK"] = "点击"
+-- The mini-map menu's switch for the window, under Return the Favor.
+L["RETURN_FAVOR_MENU_WINDOW"] = "窗口"
+-- The mini-map menu's last line under Return the Favor, and the title of the window it opens.
+L["GET_GOOD_TO_GO"] = "获取 Good to Go"
+L["GET_GOOD_TO_GO_ABOUT"] = "回报好意是 Good to Go 中增益值班的轻量版。"
+L["GET_GOOD_TO_GO_MORE"] =
+	"想少花时间准备就能进团？Good to Go 会让你的背包保持充足，发现缺失的增益，并让你的消耗品和法术宏保持最新。"
+-- Sits right above the box holding Good to Go's CurseForge link.
+L["GET_GOOD_TO_GO_LINK"] = "在 CurseForge 上获取完整插件。"
+-- %s is the copy keys, Ctrl+C or Cmd+C.
+L["GET_GOOD_TO_GO_COPY"] = "按 %s 复制链接。"
 
 --------------------------------------------------------------------------------
 -- Options: Wave to Friends
@@ -388,6 +430,7 @@ L["MENU_IGNORED_PRINT"] = "已将 %s 加入忽略的增益。"
 L["MENU_UNIGNORED_PRINT"] = "已将 %s 移出忽略的增益。"
 
 -- Wave to Friends.
+L["MENU_WAVE_WHEN"] = "何时挥手"
 L["MENU_WHO_WAVES"] = "向谁挥手"
 L["MENU_EDIT_CUSTOM"] = "编辑自定义列表"
 

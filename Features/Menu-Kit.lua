@@ -992,6 +992,10 @@ local function Side(px, py, ax, ay, bx, by)
 end
 
 local function InTriangle(px, py, ax, ay, bx, by, cx, cy)
+	-- A flat triangle holds no area, so nothing is inside it, not even the line it lies on.
+	if Side(cx, cy, ax, ay, bx, by) == 0 then
+		return false
+	end
 	local d1 = Side(px, py, ax, ay, bx, by)
 	local d2 = Side(px, py, bx, by, cx, cy)
 	local d3 = Side(px, py, cx, cy, ax, ay)
@@ -1057,6 +1061,8 @@ local ArmRest, CancelRest -- The rest on a button before its menu opens (Rest, F
                                         -- and loads after this file: ns.RefreshSettings here is nil
           fallback = nil,               -- optional { RightButton = fn }: when no row's click matches
           publish = nil,                -- false: don't set ns.ShowMenu and the rest
+          stayOpen = nil,               -- true: a click elsewhere, another Gogo menu opening and
+                                        -- CLOSE_DELAY off the cursor close only its sub-menus
       })
 
     A sub-menu with nothing to show doesn't open, and its row has no arrow.
@@ -1077,7 +1083,7 @@ function Kit.CreateMenu(spec)
 	menu.record = {
 		menu = true,
 		blur = function()
-			menu:Hide()
+			menu:Dismiss()
 		end,
 		isOpen = function()
 			return menu.frame:IsVisible()
@@ -1511,12 +1517,23 @@ function Menu:Open(anchor, how, flyoutKey, rested)
 	self:Render()
 end
 
+-- Also drops a rest still waiting to open it, so a click that closes it can't be followed by the rest reopening it.
 function Menu:Hide()
+	CancelRest(self)
 	self.frame:Hide()
 end
 
 function Menu:IsShown()
 	return self.frame:IsShown()
+end
+
+-- What a click elsewhere, another menu opening or the close timer does: hides the menu, or only its sub-menus with stayOpen.
+function Menu:Dismiss()
+	if self.spec.stayOpen then
+		self:CloseFrom(2)
+	else
+		self:Hide()
+	end
 end
 
 -- Redraws in place while open; a no-op otherwise.
@@ -1687,10 +1704,10 @@ function Menu:EnterRow(row, panel)
 		return
 	end
 	if self:AimingAt(depth + 1) then
-		state.pending = { row = row, depth = depth, at = GetTime() }
+		state.pending = { row = row, depth = depth, at = GetTime(), submenu = row.entry.submenu }
 		self:Quiet(row)
 	elseif row.opensFlyout then
-		state.pending = { row = row, depth = depth, at = GetTime() }
+		state.pending = { row = row, depth = depth, at = GetTime(), submenu = row.entry.submenu }
 	else
 		self:CloseFrom(depth + 1)
 	end
@@ -1712,6 +1729,11 @@ function Menu:SettleRow()
 	if self:AimingAt(depth + 1) then
 		pending.at = GetTime()
 		return
+	end
+	-- A refresh that rebinds the row to another sub-menu starts the wait again.
+	local submenu = row.entry and row.entry.submenu
+	if submenu ~= pending.submenu then
+		pending.submenu, pending.at = submenu, GetTime()
 	end
 	self:Quiet(nil)
 	if row.opensFlyout then
@@ -1765,7 +1787,7 @@ function Menu:OnUpdate(elapsed)
 	state.idle = state.idle + elapsed
 	local delay = (state.rested and not state.engaged) and UNENGAGED_CLOSE or CLOSE_DELAY
 	if state.idle >= delay then
-		self:Hide()
+		self:Dismiss()
 	end
 end
 
@@ -1974,8 +1996,9 @@ function Kit.MakeFocusable(window)
 		isOpen = function()
 			return focus.active and window:IsVisible()
 		end,
+		-- A menu open off one of its lines counts, even where it hangs over another window.
 		isOver = function()
-			return Kit.IsCursorOver(window)
+			return Kit.IsCursorOver(window) or OnWindowMenu(window, false)
 		end,
 		contains = function(frame)
 			return Kit.IsInside(frame, window)
@@ -2069,6 +2092,13 @@ local function WatchWindow(window, elapsed)
 		focus.rest = focus.rest or NewRest()
 		if Rested(focus.rest, elapsed) then
 			Focus(window)
+			-- The line under the cursor had its hover turned away while inactive, and no new one comes.
+			for _, row in ipairs(focus.rows) do
+				if row:IsVisible() and Kit.IsCursorOver(row) then
+					Kit.HoverRowMenu(row, row.menu)
+					break
+				end
+			end
 		end
 	else
 		focus.rest = nil
@@ -2140,7 +2170,7 @@ events:SetScript("OnEvent", function(_, event)
 	for _, menu in ipairs(menus) do
 		local anchor = menu.state.anchor
 		if menu:IsShown() and not menu:IsCursorOver() and not (anchor and Kit.IsCursorOver(anchor)) then
-			menu:Hide()
+			menu:Dismiss()
 		end
 	end
 end)

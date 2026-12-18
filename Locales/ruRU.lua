@@ -24,6 +24,8 @@ L["CHAT_OPTIONS_IN_COMBAT"] =
 L["MESSAGE_BUFFED"] = "%s накладывает на вас %s!"
 -- %s is the Return the Favor macro's name.
 L["MESSAGE_BUFFED_RETURN"] = 'Нажмите макрос "%s", чтобы наложить бафф в ответ.'
+-- Dispels & Cures print out: the player's name, then the spell they cleared your debuff with.
+L["MESSAGE_CURED"] = "%s снимает с вас дебафф заклинанием %s!"
 
 -- Thank You Button
 L["MESSAGE_SELECT_PLAYER"] = "Сначала выберите игрока в качестве цели."
@@ -100,8 +102,9 @@ L["GIVE_THANKS_ENABLE_DESCRIPTION"] =
 L["GIVE_THANKS_DESCRIPTION"] =
 	"Благодарите игроков вне вашей группы, когда они накладывают на вас баффы в открытом мире."
 -- Shown on the Emotes List and Ignored Buffs pages while Give Thanks is off.
-L["GIVE_THANKS_LIST_OFF"] =
-	'Функция "%s" выключена, поэтому этот список не используется. Включите "%s", чтобы использовать его.'
+-- The first %s is the feature's name, shown in gold; the second is the page that holds its switch.
+L["GIVE_THANKS_LIST_PAUSED"] =
+	'Функция "%s" выключена, поэтому этот список не используется. Ее переключатель находится на странице "%s".'
 
 -- Praise Limits
 L["PRAISE_HEADER"] = "Ограничения благодарностей"
@@ -126,6 +129,16 @@ L["PRAISE_DELAY_LENGTH_DESCRIPTION"] =
 -- Emotes
 L["GIVE_THANKS_EMOTES_DESCRIPTION"] =
 	"Функция Благодарности использует одну из отмеченных эмоций наугад."
+
+-- Dispels & Cures
+L["DISPELS_HEADER"] = "Рассеивание и исцеление"
+L["DISPELS_DESCRIPTION"] =
+	"Благодарит игроков вне вашей группы, когда они снимают с вас дебафф, так же как за бафф."
+-- Follows DISPELS_DESCRIPTION on the one client where it only works out of combat.
+L["DISPELS_OUT_OF_COMBAT"] = "Работает только вне боя."
+L["DISPELS_ENABLE"] = "Включить рассеивание и исцеление"
+L["DISPELS_ENABLE_DESCRIPTION"] =
+	"Благодарит игрока вне вашей группы, который рассеивает или исцеляет дебафф на вас."
 
 -- Give Thanks Whisper
 L["GIVE_THANKS_WHISPER_HEADER"] = "Шепот благодарности"
@@ -177,8 +190,9 @@ L["GOOD_NEWS_TOKENS"] = "Подстановки: %s что вы применил
 L["TAB_GOOD_NEWS_ABILITIES"] = "Отслеживаемые способности"
 L["GOOD_NEWS_ABILITIES_DESCRIPTION"] =
 	"Функция Хорошие новости шепчет о способностях, отмеченных здесь, когда вы применяете их на другого игрока."
-L["GOOD_NEWS_ABILITIES_OFF"] =
-	'Функция "%s" выключена, поэтому пока ничего не отправляется шёпотом. Включите "%s", чтобы отправлять.'
+-- The first %s is the feature's name, shown in gold; the second is the page that holds its switch.
+L["GOOD_NEWS_ABILITIES_PAUSED"] =
+	'Функция "%s" выключена, поэтому пока ничего не отправляется шепотом. Ее переключатель находится на странице "%s".'
 -- The heading over the rows no class owns: scrolls, and abilities cast by a trinket's pet.
 L["GOOD_NEWS_ITEMS"] = "Предметы"
 
@@ -277,28 +291,61 @@ L["RETURN_BUFF_ENABLE_DESCRIPTION"] =
 L["RETURN_BUFF_FEATURE_DESCRIPTION"] =
 	"Включает макрос для ответной услуги, который накладывает ваш бафф на последнего игрока не из вашей группы, наложившего бафф на вас."
 -- %s is the macro's name.
-L["RETURN_BUFF_MENU_DESCRIPTION"] =
-	"Одно нажатие макроса %s накладывает ваш бафф на последнего игрока не из вашей группы, наложившего бафф на вас."
+L["RETURN_BUFF_MENU_SUMMARY"] =
+	'Одно нажатие макроса "%s" накладывает ваш бафф на последнего игрока не из вашей группы, наложившего бафф на вас.'
 -- %s is the player the macro casts on; %d their level.
 L["RETURN_BUFF_MENU_AIMED"] = "Нацелен на %s."
 L["RETURN_BUFF_MENU_AIMED_LEVEL"] = "Нацелен на %s (уровень %d)."
 L["RETURN_BUFF_MENU_NOBODY"] =
-	"На вас еще никто не наложил бафф, поэтому макрос применяется к вашей цели."
-L["RETURN_BUFF_SPELL"] = "Накладываемый бафф"
-L["RETURN_BUFF_SPELL_DESCRIPTION"] =
-	"Задаёт, какой из ваших баффов накладывает макрос."
+	"В последнее время никто не накладывал на вас бафф, поэтому макрос применяется к вашей цели."
 L["RETURN_BUFF_EXAMPLE"] =
 	"Последним вас баффнул %s, поэтому макрос наложит на него %s."
 L["RETURN_BUFF_EXAMPLE_LEVEL"] =
 	"Последним вас баффнул %s (уровень %d), поэтому макрос наложит на него %s."
 L["RETURN_BUFF_NONE"] =
 	"Этот персонаж пока не знает баффов, которые можно наложить на других игроков."
-L["RETURN_BUFF_MACROS_FULL"] =
-	"Общие макросы учетной записи заполнены (%d). Удалите один, чтобы освободить место для %s."
+-- %d is the account's macro limit; %s the macro's name.
+L["RETURN_BUFF_NO_MACRO_ROOM"] =
+	'Общие макросы учетной записи заполнены (%d). Удалите один, чтобы освободить место для "%s".'
 L["RETURN_BUFF_HELP"] =
 	"Пока никто не наложил на вас бафф, макрос применяется к вашей цели. Игра не дает аддонам менять макросы в бою, поэтому бафф, полученный посреди боя, перенацелит макрос после окончания боя."
 L["RETURN_BUFF_RANK_HELP"] =
 	"Макрос применяет наивысший ранг, доступный для уровня этого игрока. Если TFTB не увидел его уровень, применяется ваш наивысший ранг."
+-- The Return the Favor window: its section on the panel, its switch and settings, and its own lines.
+L["RETURN_FAVOR_WINDOW_HEADER"] = 'Окно "Ответная услуга"'
+L["RETURN_FAVOR_WINDOW_ENABLE"] = 'Показывать окно "Ответная услуга"'
+L["RETURN_FAVOR_WINDOW_ENABLE_DESCRIPTION"] =
+	"Показывает вашу цель и незнакомцев, которые недавно наложили на вас бафф, и баффы, которые вы можете им дать. Щелкните значок, чтобы применить его к ним; щелкните правой кнопкой, чтобы убрать незнакомца из списка."
+L["RETURN_FAVOR_RESET_POSITION"] = "Сбросить положение"
+L["RETURN_FAVOR_RESET_POSITION_DESCRIPTION"] =
+	"Возвращает окно туда, где оно появляется изначально."
+L["RETURN_FAVOR_SECONDS"] = "Сколько держать в списке"
+L["RETURN_FAVOR_SECONDS_DESCRIPTION"] =
+	"Задает, как долго незнакомец остается в списке после своего последнего баффа."
+L["RETURN_FAVOR_BUFFS"] = "Предлагаемые баффы"
+L["RETURN_FAVOR_BUFFS_DESCRIPTION"] =
+	"Задает, какие из ваших баффов предлагают макрос и окно. Каждый игрок получает только те, что подходят его классу и уровню. У каждого персонажа свой список."
+L["RETURN_FAVOR_GOOD_TO_GO"] =
+	'"Дежурство по баффам" из Good to Go показывает этих игроков, поэтому это окно скрыто.'
+-- The window's line that puts the "- Return Buff" macro on the cursor; "Return Buff" is the macro's name.
+L["RETURN_FAVOR_MACRO_ROW"] = 'Использовать макрос "Return Buff"'
+L["RETURN_FAVOR_OPTIONS"] = "Параметры"
+-- An icon's tooltip: CAST is its Click, %s who the cast lands on; TAKE_OFF is its Right-Click; CLICK is the gray hint beside CAST.
+L["RETURN_FAVOR_TOOLTIP_CAST"] = "Применить к игроку %s"
+L["RETURN_FAVOR_TOOLTIP_TAKE_OFF"] = "Убрать из списка"
+L["RETURN_FAVOR_CLICK"] = "Клик"
+-- The mini-map menu's switch for the window, under Return the Favor.
+L["RETURN_FAVOR_MENU_WINDOW"] = "Окно"
+-- The mini-map menu's last line under Return the Favor, and the title of the window it opens.
+L["GET_GOOD_TO_GO"] = "Установить Good to Go"
+L["GET_GOOD_TO_GO_ABOUT"] =
+	'"Ответная услуга" является облегченной версией "Дежурства по баффам" из Good to Go.'
+L["GET_GOOD_TO_GO_MORE"] =
+	"Хотите быть готовы к рейду с меньшей подготовкой? Good to Go пополняет ваши сумки, замечает недостающие баффы и поддерживает в актуальном состоянии макросы расходников и заклинаний."
+-- Sits right above the box holding Good to Go's CurseForge link.
+L["GET_GOOD_TO_GO_LINK"] = "Скачайте полную версию аддона на CurseForge."
+-- %s is the copy keys, Ctrl+C or Cmd+C.
+L["GET_GOOD_TO_GO_COPY"] = "Нажмите %s, чтобы скопировать ссылку."
 
 --------------------------------------------------------------------------------
 -- Options: Wave to Friends
@@ -422,7 +469,7 @@ L["MENU_PRINT"] = "Текстовые сообщения"
 L["MENU_SOUND"] = "Звуковые эффекты"
 
 -- %d is how many emotes the Emotes List has checked.
-L["MENU_CHECKED"] = "Отмечено: %d"
+L["MENU_CHECKED"] = "%d отмечено"
 L["MENU_CHOOSE_EMOTES"] = "Выбрать эмоции"
 L["MENU_RECENT"] = "Недавние баффы"
 L["MENU_RECENT_HELP"] =
@@ -436,6 +483,7 @@ L["MENU_IGNORED_PRINT"] = "%s теперь в списке игнорируем�
 L["MENU_UNIGNORED_PRINT"] = "%s больше не в списке игнорируемых баффов."
 
 -- Wave to Friends.
+L["MENU_WAVE_WHEN"] = "Когда приветствовать"
 L["MENU_WHO_WAVES"] = "Кого приветствовать"
 L["MENU_EDIT_CUSTOM"] = "Изменить свой список"
 

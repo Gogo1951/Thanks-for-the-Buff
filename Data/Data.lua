@@ -187,6 +187,40 @@ Data.BUFF_BACK_MACRO = "- Return Buff"
 Data.RETURN_BUFF_RANK_GAP = 10
 
 --[[
+    The Return the Favor window (Features/Return-Favor.lua): how long a
+    stranger stays listed after their last buff, in seconds, the choices
+    Good to Go's Buff Duty offers; at most RETURN_FAVOR_MAX of them at once,
+    the one who buffed you longest ago making room; and its icons' size, the
+    maintainer's 20 (Style Guide → WINDOWS).
+]]
+Data.RETURN_FAVOR_SECONDS_CHOICES = { 20, 40, 60 }
+Data.RETURN_FAVOR_MAX = 5
+Data.RETURN_FAVOR_ICON_SIZE = 20
+
+--[[
+    Which buffs suit whom, as Good to Go's Buff Duty judges it. A row of
+    ns.RETURN_BUFF_SPELLS marked noCasters (Blessing of Might) skips the
+    classes below that get nothing from melee attack power; one marked
+    manaOnly (Arcane Intellect, Wisdom, Divine Spirit) skips the classes with
+    no mana. A row marked situational starts unticked under Buffs to Offer,
+    and a row with covers is a party-wide version (Gift of the Wild): never
+    offered itself, it counts as already having the buff it covers. Rows
+    sharing an exclusive family (a Paladin's blessings) count as had while
+    the player wears another of YOURS from it, Greater versions included:
+    you can keep only one on them, as Good to Go's Buff Duty knows.
+]]
+Data.CASTER_CLASSES = {
+	MAGE = true,
+	PRIEST = true,
+	WARLOCK = true,
+}
+Data.NO_MANA_CLASSES = {
+	DEATHKNIGHT = true,
+	ROGUE = true,
+	WARRIOR = true,
+}
+
+--[[
     The Thank You macros' own icon, a texture file ID (inv_misc_ribbon_01): the
     Icon dropdown's Default. ns.THANK_YOU_MACRO_ICONS holds the rest.
 ]]

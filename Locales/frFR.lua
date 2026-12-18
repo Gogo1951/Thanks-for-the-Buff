@@ -23,6 +23,8 @@ L["CHAT_OPTIONS_IN_COMBAT"] = "Par précaution, l'interface des options ne peut 
 L["MESSAGE_BUFFED"] = "%s vous a amélioré avec %s !"
 -- %s is the Return the Favor macro's name.
 L["MESSAGE_BUFFED_RETURN"] = 'Appuyez sur votre macro "%s" pour lui renvoyer une amélioration.'
+-- Dispels & Cures print out: the player's name, then the spell they cleared your debuff with.
+L["MESSAGE_CURED"] = "%s vous a guéri avec %s !"
 
 -- Thank You Button
 L["MESSAGE_SELECT_PLAYER"] = "Ciblez d'abord un joueur."
@@ -95,8 +97,9 @@ L["GIVE_THANKS_ENABLE_DESCRIPTION"] =
 	"Active les remerciements pour les améliorations reçues de joueurs hors de votre groupe."
 L["GIVE_THANKS_DESCRIPTION"] = "Remerciez les joueurs hors de votre groupe quand ils vous améliorent en monde ouvert."
 -- Shown on the Emotes List and Ignored Buffs pages while Give Thanks is off.
-L["GIVE_THANKS_LIST_OFF"] =
-	"La fonction %s est désactivée, cette liste n'est donc pas utilisée. Activez %s pour l'utiliser."
+-- The first %s is the feature's name, shown in gold; the second is the page that holds its switch.
+L["GIVE_THANKS_LIST_PAUSED"] =
+	"La fonction %s est désactivée, cette liste n'est donc pas utilisée. Son interrupteur se trouve sur la page %s."
 
 -- Praise Limits
 L["PRAISE_HEADER"] = "Limites de remerciements"
@@ -119,6 +122,16 @@ L["PRAISE_DELAY_LENGTH_DESCRIPTION"] = "Définit le temps d'attente avant l'envo
 
 -- Emotes
 L["GIVE_THANKS_EMOTES_DESCRIPTION"] = "La fonction Remerciements envoie au hasard l'une de vos emotes cochées."
+
+-- Dispels & Cures
+L["DISPELS_HEADER"] = "Dissipations et guérisons"
+L["DISPELS_DESCRIPTION"] =
+	"Remerciez les joueurs hors de votre groupe quand ils vous retirent un effet néfaste, comme pour une amélioration."
+-- Follows DISPELS_DESCRIPTION on the one client where it only works out of combat.
+L["DISPELS_OUT_OF_COMBAT"] = "Fonctionne uniquement hors combat."
+L["DISPELS_ENABLE"] = "Activer Dissipations et guérisons"
+L["DISPELS_ENABLE_DESCRIPTION"] =
+	"Remercie un joueur hors de votre groupe qui dissipe ou guérit un effet néfaste sur vous."
 
 -- Give Thanks Whisper
 L["GIVE_THANKS_WHISPER_HEADER"] = "Chuchotement de remerciement"
@@ -166,8 +179,9 @@ L["GOOD_NEWS_TOKENS"] = "Balises : %s ce que vous lancez, %s qui l'a reçu"
 L["TAB_GOOD_NEWS_ABILITIES"] = "Techniques suivies"
 L["GOOD_NEWS_ABILITIES_DESCRIPTION"] =
 	"Bonnes nouvelles chuchote au sujet des techniques cochées ici quand vous les lancez sur un autre joueur."
-L["GOOD_NEWS_ABILITIES_OFF"] =
-	"La fonction %s est désactivée, rien n'est donc encore chuchoté. Activez %s pour l'envoyer."
+-- The first %s is the feature's name, shown in gold; the second is the page that holds its switch.
+L["GOOD_NEWS_ABILITIES_PAUSED"] =
+	"La fonction %s est désactivée, rien n'est donc encore chuchoté. Son interrupteur se trouve sur la page %s."
 -- The heading over the rows no class owns: scrolls, and abilities cast by a trinket's pet.
 L["GOOD_NEWS_ITEMS"] = "Objets"
 
@@ -264,23 +278,55 @@ L["RETURN_BUFF_ENABLE_DESCRIPTION"] =
 L["RETURN_BUFF_FEATURE_DESCRIPTION"] =
 	"Active la macro Rendre la pareille, qui lance votre amélioration sur le dernier joueur hors de votre groupe qui vous a amélioré."
 -- %s is the macro's name.
-L["RETURN_BUFF_MENU_DESCRIPTION"] =
-	"Une pression sur votre macro %s lance votre amélioration sur le dernier joueur hors de votre groupe qui vous a amélioré."
+L["RETURN_BUFF_MENU_SUMMARY"] =
+	'Une pression sur votre macro "%s" lance votre amélioration sur le dernier joueur hors de votre groupe qui vous a amélioré.'
 -- %s is the player the macro casts on; %d their level.
 L["RETURN_BUFF_MENU_AIMED"] = "Vise %s."
 L["RETURN_BUFF_MENU_AIMED_LEVEL"] = "Vise %s (niveau %d)."
-L["RETURN_BUFF_MENU_NOBODY"] = "Personne ne vous a encore amélioré, elle lance donc sur votre cible."
-L["RETURN_BUFF_SPELL"] = "Amélioration à lancer"
-L["RETURN_BUFF_SPELL_DESCRIPTION"] = "Définit laquelle de vos améliorations la macro lance."
+L["RETURN_BUFF_MENU_NOBODY"] = "Personne ne vous a amélioré dernièrement, elle lance donc sur votre cible."
 L["RETURN_BUFF_EXAMPLE"] = "%s vous a donné une amélioration en dernier, donc la macro lui lance %s."
 L["RETURN_BUFF_EXAMPLE_LEVEL"] = "%s (niveau %d) vous a amélioré en dernier, donc la macro lui lance %s."
 L["RETURN_BUFF_NONE"] = "Ce personnage ne connaît encore aucune amélioration à lancer sur d'autres joueurs."
-L["RETURN_BUFF_MACROS_FULL"] =
-	"Vos macros générales du compte sont pleines (%d). Supprimez-en une pour faire de la place à %s."
+-- %d is the account's macro limit; %s the macro's name.
+L["RETURN_BUFF_NO_MACRO_ROOM"] =
+	'Vos macros générales du compte sont pleines (%d). Supprimez-en une pour faire de la place à "%s".'
 L["RETURN_BUFF_HELP"] =
 	"Tant que personne ne vous a amélioré, la macro lance sur votre cible. Le jeu interdit aux add-ons de modifier les macros en combat. Une amélioration reçue en plein combat déplace donc la macro une fois le combat terminé."
 L["RETURN_BUFF_RANK_HELP"] =
 	"Elle lance le rang le plus élevé que le niveau de ce joueur permet. Si TFTB n'a pas pu voir son niveau, elle lance votre rang le plus élevé."
+-- The Return the Favor window: its section on the panel, its switch and settings, and its own lines.
+L["RETURN_FAVOR_WINDOW_HEADER"] = "Fenêtre Rendre la pareille"
+L["RETURN_FAVOR_WINDOW_ENABLE"] = "Afficher la fenêtre Rendre la pareille"
+L["RETURN_FAVOR_WINDOW_ENABLE_DESCRIPTION"] =
+	"Liste votre cible et les inconnus qui vous ont amélioré récemment, avec les améliorations que vous pouvez leur donner. Cliquez sur une icône pour la lancer sur eux ; faites un clic droit pour retirer un inconnu de la liste."
+L["RETURN_FAVOR_RESET_POSITION"] = "Réinitialiser la position"
+L["RETURN_FAVOR_RESET_POSITION_DESCRIPTION"] = "Replace la fenêtre là où elle apparaît au départ."
+L["RETURN_FAVOR_SECONDS"] = "Durée dans la liste"
+L["RETURN_FAVOR_SECONDS_DESCRIPTION"] =
+	"Définit combien de temps un inconnu reste dans la liste après sa dernière amélioration."
+L["RETURN_FAVOR_BUFFS"] = "Améliorations proposées"
+L["RETURN_FAVOR_BUFFS_DESCRIPTION"] =
+	"Définit lesquelles de vos améliorations la macro et la fenêtre proposent. Chaque joueur ne reçoit que celles adaptées à sa classe et à son niveau. Chaque personnage a sa propre liste."
+L["RETURN_FAVOR_GOOD_TO_GO"] =
+	"La Corvée d'améliorations de Good to Go liste ces joueurs, donc cette fenêtre reste masquée."
+-- The window's line that puts the "- Return Buff" macro on the cursor; "Return Buff" is the macro's name.
+L["RETURN_FAVOR_MACRO_ROW"] = 'Utiliser la macro "Return Buff"'
+L["RETURN_FAVOR_OPTIONS"] = "Options"
+-- An icon's tooltip: CAST is its Click, %s who the cast lands on; TAKE_OFF is its Right-Click; CLICK is the gray hint beside CAST.
+L["RETURN_FAVOR_TOOLTIP_CAST"] = "Lancer sur %s"
+L["RETURN_FAVOR_TOOLTIP_TAKE_OFF"] = "Retirer de la liste"
+L["RETURN_FAVOR_CLICK"] = "Clic"
+-- The mini-map menu's switch for the window, under Return the Favor.
+L["RETURN_FAVOR_MENU_WINDOW"] = "Fenêtre"
+-- The mini-map menu's last line under Return the Favor, and the title of the window it opens.
+L["GET_GOOD_TO_GO"] = "Obtenir Good to Go"
+L["GET_GOOD_TO_GO_ABOUT"] = "Rendre la pareille est une version allégée de la Corvée d'améliorations de Good to Go."
+L["GET_GOOD_TO_GO_MORE"] =
+	"Envie d'être prêt pour le raid avec moins de préparation ? Good to Go garde vos sacs approvisionnés, repère les améliorations manquantes et tient à jour vos macros de consommables et de sorts."
+-- Sits right above the box holding Good to Go's CurseForge link.
+L["GET_GOOD_TO_GO_LINK"] = "Obtenez l'add-on complet sur CurseForge."
+-- %s is the copy keys, Ctrl+C or Cmd+C.
+L["GET_GOOD_TO_GO_COPY"] = "Appuyez sur %s pour copier le lien."
 
 --------------------------------------------------------------------------------
 -- Options: Wave to Friends
@@ -407,6 +453,7 @@ L["MENU_IGNORED_PRINT"] = "%s ajoutée aux Améliorations ignorées."
 L["MENU_UNIGNORED_PRINT"] = "%s retirée des Améliorations ignorées."
 
 -- Wave to Friends.
+L["MENU_WAVE_WHEN"] = "Quand saluer"
 L["MENU_WHO_WAVES"] = "Qui saluer"
 L["MENU_EDIT_CUSTOM"] = "Modifier la liste personnalisée"
 

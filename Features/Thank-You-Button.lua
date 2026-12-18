@@ -123,6 +123,15 @@ function ns.FillThankYouWhisper(template, name)
 	return ns.TrimToBytes(body, ns.CHAT_MESSAGE_MAX_LENGTH)
 end
 
+-- A press that did nothing says why center screen; in combat it stays a chat print.
+local function Refuse(message)
+	if InCombatLockdown() then
+		ns:PrintMessage(message)
+	else
+		ns:NoticeMessage(message)
+	end
+end
+
 --[[
     Body of the /thankyou commands; the registration lives in Options/Options.lua,
     which passes the Data.THANK_YOU_BUTTONS entry that was invoked. A missing one
@@ -135,11 +144,11 @@ function ns.RunThankYou(button)
 	]]
 	local identitySecret = ns.IsUnitIdentitySecret("target")
 	if not UnitExists("target") or (not identitySecret and not UnitIsPlayer("target")) then
-		ns:PrintMessage(L["MESSAGE_SELECT_PLAYER"])
+		Refuse(L["MESSAGE_SELECT_PLAYER"])
 		return
 	end
 	if not identitySecret and UnitIsUnit("target", "player") then
-		ns:PrintMessage(L["MESSAGE_CANT_THANK_SELF"])
+		Refuse(L["MESSAGE_CANT_THANK_SELF"])
 		return
 	end
 

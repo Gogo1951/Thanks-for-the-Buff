@@ -34,60 +34,65 @@ ns.THANK_YOU_MACRO_ICONS = {
 	{ 132834 }, -- inv_egg_03
 }
 
--- [class token] = { { rank spell ids, lowest first }, -- Spell Name }
+-- [class token] = { { rank spell ids, lowest first, covers, situational, manaOnly, noCasters, exclusive }, -- Spell Name }
 ns.RETURN_BUFF_SPELLS = {
 	DRUID = {
 		{ 1126, 5232, 6756, 5234, 8907, 9884, 9885 }, -- Mark of the Wild
-		{ 21849, 21850 }, -- Gift of the Wild
-		{ 467, 782, 1075, 8914, 9756, 9910 }, -- Thorns
+		{ 21849, 21850, covers = 1126 }, -- Gift of the Wild
+		{ 467, 782, 1075, 8914, 9756, 9910, situational = true }, -- Thorns
 	},
 	MAGE = {
-		{ 1459, 1460, 1461, 10156, 10157 }, -- Arcane Intellect
-		{ 23028 }, -- Arcane Brilliance
+		{ 1459, 1460, 1461, 10156, 10157, manaOnly = true }, -- Arcane Intellect
+		{ 23028, covers = 1459 }, -- Arcane Brilliance
 	},
 	PALADIN = {
-		{ 19740, 19834, 19835, 19836, 19837, 19838, 25291 }, -- Blessing of Might
-		{ 19742, 19850, 19852, 19853, 19854, 25290 }, -- Blessing of Wisdom
-		{ 20217 }, -- Blessing of Kings
-		{ 1038 }, -- Blessing of Salvation
-		{ 19977, 19978, 19979 }, -- Blessing of Light
-		{ 20911, 20912, 20913, 20914 }, -- Blessing of Sanctuary
-		{ 25782, 25916 }, -- Greater Blessing of Might
-		{ 25894, 25918 }, -- Greater Blessing of Wisdom
-		{ 25898 }, -- Greater Blessing of Kings
-		{ 25895 }, -- Greater Blessing of Salvation
-		{ 25890 }, -- Greater Blessing of Light
-		{ 25899 }, -- Greater Blessing of Sanctuary
+		{ 19740, 19834, 19835, 19836, 19837, 19838, 25291, noCasters = true, exclusive = "BLESSING" }, -- Blessing of Might
+		{ 19742, 19850, 19852, 19853, 19854, 25290, manaOnly = true, exclusive = "BLESSING" }, -- Blessing of Wisdom
+		{ 20217, exclusive = "BLESSING" }, -- Blessing of Kings
+		{ 1038, situational = true, exclusive = "BLESSING" }, -- Blessing of Salvation
+		{ 19977, 19978, 19979, situational = true, exclusive = "BLESSING" }, -- Blessing of Light
+		{ 20911, 20912, 20913, 20914, situational = true, exclusive = "BLESSING" }, -- Blessing of Sanctuary
+		{ 25782, 25916, covers = 19740 }, -- Greater Blessing of Might
+		{ 25894, 25918, covers = 19742 }, -- Greater Blessing of Wisdom
+		{ 25898, covers = 20217 }, -- Greater Blessing of Kings
+		{ 25895, covers = 1038 }, -- Greater Blessing of Salvation
+		{ 25890, covers = 19977 }, -- Greater Blessing of Light
+		{ 25899, covers = 20911 }, -- Greater Blessing of Sanctuary
 	},
 	PRIEST = {
 		{ 1243, 1244, 1245, 2791, 10937, 10938 }, -- Power Word: Fortitude
-		{ 21562, 21564 }, -- Prayer of Fortitude
-		{ 14752, 14818, 14819, 27841 }, -- Divine Spirit
-		{ 27681 }, -- Prayer of Spirit
-		{ 976, 10957, 10958 }, -- Shadow Protection
-		{ 27683 }, -- Prayer of Shadow Protection
+		{ 21562, 21564, covers = 1243 }, -- Prayer of Fortitude
+		{ 14752, 14818, 14819, 27841, manaOnly = true }, -- Divine Spirit
+		{ 27681, covers = 14752 }, -- Prayer of Spirit
+		{ 976, 10957, 10958, situational = true }, -- Shadow Protection
+		{ 27683, covers = 976 }, -- Prayer of Shadow Protection
 	},
 	SHAMAN = {
-		{ 974 }, -- Earth Shield
-		{ 131 }, -- Water Breathing
-		{ 546 }, -- Water Walking
+		{ 974, situational = true }, -- Earth Shield
+		{ 131, situational = true }, -- Water Breathing
+		{ 546, situational = true }, -- Water Walking
 	},
 	WARLOCK = {
-		{ 5697 }, -- Unending Breath
-		{ 132 }, -- Detect Lesser Invisibility
+		{ 5697, situational = true }, -- Unending Breath
+		{ 132, situational = true }, -- Detect Lesser Invisibility
 	},
 }
+
+-- [spell id] = { debuff types it removes }, -- Spell Name
+ns.CURE_SPELLS = {}
 
 --[[
 How We Got the Data
 
 Last Validated
-	2026-12-03, wago.tools, Classic Era 1.15.9.70576
+	2026-12-18, wago.tools, Classic Era 1.15.9.71313
 
 Notes
 	- Spell IDs that feature code needs by name rather than from a list: the sample spells the options panels use for their preview messages.
 	- THANK_YOU_MACRO_ICONS are the icons a Thank You Button macro can wear (Options/Options-Thank-You-Button.lua): bold, distinct item art nobody keeps on a bar, so a Thank You macro stands out. Each is a texture file ID present under the same ID on Classic Era, TBC Anniversary and WoW Forever. The client gives an icon no name, so the Icon dropdown shows each one as its picture alone, in this order. The second field is the button that starts on it, so buttons 2 through 5 each start on their own icon.
 	- RETURN_BUFF_SPELLS are the everyday buffs each class can cast back with Return Buff (Features/Buff-Back.lua), beside that class's Good News buffs. One row is one buff: its rank IDs, lowest learn level first, named after the first. The macro casts by name, and on clients with ranks picks the rank the last buffer's level can take (ns.GetBuffBackRank). Only IDs this client's SpellName holds are listed, and a class with none has no entry.
+	- After the IDs come Good to Go's Buff Duty marks, read in Features/Buff-Back.lua: covers marks a party-wide version (Gift of the Wild), never offered on its own, that counts as wearing the buff whose first ID it names; situational starts a buff unticked under Buffs to Offer (Thorns, Water Walking); manaOnly skips the classes with no mana (Arcane Intellect, Blessing of Wisdom, Divine Spirit), and noCasters skips the casters, who get nothing from melee attack power (Blessing of Might), both class lists in Data/Data.lua; exclusive names a family of which you keep only one of your own on a player (a Paladin's blessings, their Greater versions with them).
+	- CURE_SPELLS is empty here: Dispels & Cures matches cure casts only on WoW Forever (ns.DISPELS_FROM_CASTS in Features/Core.lua).
 	- Earth Shield's 974 is the only Earth Shield this client's tables give a learn level outside Season of Discovery's rune IDs (408514, 408519), which belong in Data/Discovery/ and are left out here.
 
 SQL (CMaNGOS)
@@ -97,12 +102,14 @@ Wowhead
 	None.
 
 wago.tools
-	https://wago.tools/db2/ManifestInterfaceData?build=1.15.9.70576
-	https://wago.tools/db2/SpellName?build=1.15.9.70576
-	https://wago.tools/db2/Spell?build=1.15.9.70576
-	https://wago.tools/db2/SpellLevels?build=1.15.9.70576
-	https://wago.tools/db2/SkillLineAbility?build=1.15.9.70576
-	https://wago.tools/db2/SkillLine?build=1.15.9.70576
+	https://wago.tools/db2/ManifestInterfaceData?build=1.15.9.71313
+	https://wago.tools/db2/SpellName?build=1.15.9.71313
+	https://wago.tools/db2/Spell?build=1.15.9.71313
+	https://wago.tools/db2/SpellLevels?build=1.15.9.71313
+	https://wago.tools/db2/SkillLineAbility?build=1.15.9.71313
+	https://wago.tools/db2/SkillLine?build=1.15.9.71313
+	https://wago.tools/db2/SpellCastingRequirements?build=1.15.9.71313
+	https://wago.tools/db2/SpellEquippedItems?build=1.15.9.71313
 
 QuestieDB
 	None.

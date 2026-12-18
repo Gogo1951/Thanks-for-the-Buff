@@ -55,8 +55,8 @@
 ### Per-character Ignored Buffs and Buff Back on a shared profile
 
 - **Departs from:** SAVED VARIABLES → The Two Models, "an add-on uses Per-Character if and only if it stores something that genuinely differs from character to character".
-- **Instead:** Every setting rides the one shared profile, and only each character's own Ignored Buffs list and Buff Back buff and target are kept per character.
-- **Why:** A player who wants different settings switches profiles, while a buff worth ignoring belongs to the character who keeps receiving it, and each class has its own buffs to cast back.
+- **Instead:** Every setting rides the one shared profile, and only each character's own Ignored Buffs list, Buff Back buff and target, and Return the Favor window's Buffs to Offer are kept per character.
+- **Why:** A player who wants different settings switches profiles, while a buff worth ignoring belongs to the character who keeps receiving it, and each class has its own buffs to cast back and offer.
 
 ### Optional macros start off
 

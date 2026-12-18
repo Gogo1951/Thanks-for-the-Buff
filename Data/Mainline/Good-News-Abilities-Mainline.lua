@@ -372,7 +372,7 @@ ns.GOOD_NEWS_ABILITIES = {
 How We Got the Data
 
 Last Validated
-	2026-12-03, wago.tools, Retail 12.1.7.71263
+	2026-12-18, wago.tools, Retail 12.1.7.71535
 
 Notes
 	- The spells and items you cast on another player that Good News can whisper them about (Features/Good-News.lua). One entry is one checkbox on the Tracked Abilities panel. Hand-picked, not queried: each is a buff, cooldown or rescue cast on one other player, where knowing who gave it is worth a whisper.
@@ -387,7 +387,7 @@ Notes
 	- Tricks of the Trade watches its cast (57934): the 57933 aura older clients put on the ally isn't in this client's SpellName.
 	- The stat scrolls run from the first rank to IX, each scroll with the spell it casts. Item 1181 is Scroll of Versatility on this client, so that group reads Scroll of Versatility.
 	- Battle Squawk is cast by the Battle Chicken, not by you, so it reaches Good News through your pet's cast events. It carries no item on purpose: item 10725 would label the checkbox as a second Gnomish Battle Chicken.
-	- Not tracked: Unholy Frenzy, Fear Ward and the Greater Drums, which this client's SpellName doesn't hold; Vigilance, which it holds but no class talent tree or skill line offers; Goblin Jumper Cables and the Gnomish Army Knife, which need the combat log (RESURRECT); and the bloodlust casts beyond Bloodlust and Heroism (Time Warp, Fury of the Aspects, Primal Rage), left out as on older clients.
+	- Not tracked: Unholy Frenzy, Fear Ward and the Greater Drums, which this client's SpellName doesn't hold; Vigilance, which it holds but no class talent tree or skill line offers; Goblin Jumper Cables and the Gnomish Army Knife, which need the combat log (RESURRECT); and the bloodlust casts beyond Bloodlust and Heroism (Time Warp, Fury of the Aspects, Primal Rage), left out as on older clients; Beacon of Light's 53652, the heal it passes on, never cast; and Blessing of Sacrifice's 200327, a passive that cuts the damage the paladin takes back, never cast on anyone.
 	- Every row starts ticked. A player's own choice is saved in goodNews.watched under each ID the row watches (a trigger's aura when it names one, else its spell), and is never overwritten.
 
 SQL (CMaNGOS)
@@ -397,13 +397,14 @@ Wowhead
 	None.
 
 wago.tools
-	https://wago.tools/db2/SpellName?build=12.1.7.71263
-	https://wago.tools/db2/SpellMisc?build=12.1.7.71263
-	https://wago.tools/db2/SkillLineAbility?build=12.1.7.71263
-	https://wago.tools/db2/SkillLine?build=12.1.7.71263
-	https://wago.tools/db2/TraitDefinition?build=12.1.7.71263
-	https://wago.tools/db2/SpecializationSpells?build=12.1.7.71263
-	https://wago.tools/db2/ItemSparse?build=12.1.7.71263
+	https://wago.tools/db2/SpellName?build=12.1.7.71535
+	https://wago.tools/db2/Spell?build=12.1.7.71535
+	https://wago.tools/db2/SpellMisc?build=12.1.7.71535
+	https://wago.tools/db2/SkillLineAbility?build=12.1.7.71535
+	https://wago.tools/db2/SkillLine?build=12.1.7.71535
+	https://wago.tools/db2/TraitDefinition?build=12.1.7.71535
+	https://wago.tools/db2/SpecializationSpells?build=12.1.7.71535
+	https://wago.tools/db2/ItemSparse?build=12.1.7.71535
 
 QuestieDB
 	None.
