@@ -6,7 +6,7 @@ Auto thank players who buff you with an emote or whisper, buff them back with on
 
 ### Give Thanks
 
-<img width="800" src="https://github.com/user-attachments/assets/6a2964d0-371f-4499-8fcd-ad4be47fd0d0" />
+<img width="800" alt="README-Infographic-Give-Thanks" src="https://github.com/user-attachments/assets/b4d53eec-4aa2-4fbb-b000-b157464345c1" />
 
 * **Every Buff Gets a Thank-You** // Strangers who buff you in passing get a friendly emote or whisper, automatically, so no kindness goes unnoticed.
 * **Your Emotes, Your Style** // Pick from every emote in the game, from a polite bow to a big cheer, and a random one goes out each time.
@@ -22,7 +22,7 @@ Sample Messages
 
 ### Drive-By Buffs
 
-<img width="800" alt="README-Infographic-Return-Buff" src="https://github.com/user-attachments/assets/e8e8fddf-fd9d-4a5d-a817-9ab93dda1481" />
+<img width="800" alt="README-Infographic-Drive-By-Buffs" src="https://github.com/user-attachments/assets/40691abd-b178-43e4-babf-935f0d9f3126" />
 
 * **One Click, Right Back** // A stranger buffs you, and a small window lists them with the buffs they're missing. One click casts yours on them, no targeting needed.
 * **Your Target Too** // Target any friendly player who's missing one of your buffs, and they're on the list too.
@@ -36,7 +36,7 @@ Sample Messages
 
 ### Wave to Friends
 
-<img width="800" alt="README-Infographic-Wave-to-Friends" src="https://github.com/user-attachments/assets/991761d6-51b3-41cb-9d00-e7355ad17dc1" />
+<img width="800" alt="README-Infographic-Wave-to-Friends" src="https://github.com/user-attachments/assets/c7943314-14c8-4036-895a-a403c9cc0bfb" />
 
 * **Say Hi Without Stopping** // Mouse over a friend or guildmate out in the world and they get a wave, no typing required.
 * **You Pick Who Counts** // Your friends list, your Battle.net friends' characters, your own guild, and any other guilds you name.
@@ -45,7 +45,7 @@ Sample Messages
 
 ### Good News
 
-<img width="800" alt="README-Infographic-Good-News" src="https://github.com/user-attachments/assets/26213df0-9506-4e4d-88dc-2e7eff2f9c84" />
+<img width="800" alt="README-Infographic-Good-News" src="https://github.com/user-attachments/assets/af2ecece-b3cd-4c5b-959f-aee102923eee" />
 
 * ⚠️ This feature does not work in Forever or Retail.
 * **No Big Buff Goes to Waste** // Cast Power Infusion, Innervate, or Blessing of Protection on someone, and they get a whisper saying so, with the time left on short buffs.
@@ -55,7 +55,7 @@ Sample Messages
 
 ### Thank You Button
 
-<img width="800" src="https://github.com/user-attachments/assets/ea37860b-ac27-4045-9171-d483384d12f5" />
+<img width="800" alt="README-Infographic-Thank-You-Button" src="https://github.com/user-attachments/assets/65167e99-b9cc-4b59-abe1-62db30f6b39c" />
 
 * **Thank Anyone** // A healer in your group, a mage who handed you water? Target them, and one click emotes and whispers your thanks.
 * **Five Buttons, Your Way** // Each has its own emote, whisper, and icon. Thank a fly-by buffer, ask a mage for water, or heckle a guildie.
