@@ -208,7 +208,7 @@ end
     Called from Core's one UNIT_SPELLCAST_SUCCEEDED handler.
 ]]
 function ns.OnGoodNewsCastSucceeded(_, castGUID)
-	if not ns.IsPlain(castGUID) or not castGUID then
+	if not ns.IsFeatureOn("goodNews") or not ns.IsPlain(castGUID) or not castGUID then
 		return
 	end
 	local cast = pending[castGUID]
@@ -225,7 +225,7 @@ end
     claimed by a later revive of the same player. Never called on WoW Forever.
 ]]
 function ns.ClaimGoodNewsResurrect(destGUID, spellID)
-	if not destGUID then
+	if not ns.IsFeatureOn("goodNews") or not destGUID then
 		return
 	end
 	Sweep()

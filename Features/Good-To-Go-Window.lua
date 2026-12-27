@@ -6,8 +6,8 @@ local Kit = ns.MenuKit
 
 --[[
     The Get Good to Go window, "Get Good to Go // TFTB", opened from the last
-    line of Return the Favor's block in the mini-map menu. Top to bottom: what
-    Return the Favor is to Good to Go, what else Good to Go does, where to get
+    line of Drive-By Buffs' block in the mini-map menu. Top to bottom: what
+    Drive-By Buffs is to Good to Go, what else Good to Go does, where to get
     it, its CurseForge link selected in a box that can't be changed, how to
     copy it, and Close.
     Drawn on the menu plate by Menu-Kit's window calls and numbers (Style
@@ -45,7 +45,7 @@ local function SavePosition(frame)
 	ns.db.profile.goodToGoWindow.point = { (frame:GetLeft() + frame:GetRight()) / 2, frame:GetTop() }
 end
 
--- Reset Position, on the Return the Favor panel, which resets this window with its own.
+-- Reset Position, on the Drive-By Buffs panel, which resets this window with its own.
 function ns.ResetGoodToGoWindowPosition()
 	ns.db.profile.goodToGoWindow.point = false
 	if window then

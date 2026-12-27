@@ -27,6 +27,7 @@ ns.Version = GetVersion()
     be re-applied here.
 ]]
 function ns:ApplyProfile()
+	ns.ApplyFeatureEvents()
 	if ns.ReconcileMacros then
 		ns.ReconcileMacros()
 	end
@@ -192,7 +193,8 @@ ns.DISPELS_AVAILABLE = ns.DISPELS_FROM_COMBAT_LOG or ns.DISPELS_FROM_CASTS
     registers the frame from it, and Diagnostics reads it -- so the registered
     set, the tap the event log relies on, and the event-registration probe can
     never drift from one another. To use a new event, add it here and attach its
-    handler with ns.SetEventHandler; never register a frame anywhere else.
+    handler with ns.SetEventHandler; never register a frame anywhere else. An
+    event only some features need gets an EVENT_NEEDS entry too, below.
 ]]
 ns.EVENT_NAMES = {
 	"PLAYER_LOGIN",
@@ -203,17 +205,19 @@ ns.EVENT_NAMES = {
 	--[[
 	    Combat ending: Buff Back's macro edit held back by combat goes through,
 	    Give Thanks sends the praise it held back (Praise, and on WoW Forever
-	    and Retail the buffs Buff-Tracking couldn't read), and the Return the
-	    Favor window redraws. One handler, below.
+	    and Retail the buffs Buff-Tracking couldn't read), and the Drive-By
+	    Buffs window redraws. One handler, below.
 	]]
 	"PLAYER_REGEN_ENABLED",
 	--[[
 	    Your target changing, or a buff landing on or leaving them: Return
-	    Buff's macro and the Return the Favor window follow your target. One
+	    Buff's macro and the Drive-By Buffs window follow your target. One
 	    handler each, below.
 	]]
 	"PLAYER_TARGET_CHANGED",
 	"UNIT_AURA",
+	-- The Drive-By Buffs window's icons show each buff's cooldown.
+	"SPELL_UPDATE_COOLDOWN",
 }
 
 --[[
@@ -223,7 +227,7 @@ ns.EVENT_NAMES = {
 
     Good News, which both leave out, needs your own casts and your pet's:
     SENT names who you cast at and SUCCEEDED confirms the cast went off.
-    SUCCEEDED is heard on every flavor: Return the Favor marks a buff given
+    SUCCEEDED is heard on every flavor: Drive-By Buffs marks a buff given
     when your cast from its window goes off.
 ]]
 local AURAS_ON_YOU = ns.FLAVOR == "Camelot" or ns.FLAVOR == "Mainline"
@@ -233,28 +237,76 @@ if not AURAS_ON_YOU then
 end
 table.insert(ns.EVENT_NAMES, "UNIT_SPELLCAST_SUCCEEDED")
 
---[[
-    Unit events the add-on only ever needs for these units register with
-    RegisterUnitEvent, so the client never wakes the dispatcher for every
-    nameplate and raid member. Every other event registers unfiltered.
-    UNIT_AURA is your target's on every flavor, and yours too on WoW Forever
-    and Retail.
-]]
-ns.EVENT_UNITS = {
-	UNIT_AURA = AURAS_ON_YOU and { "player", "target" } or { "target" },
-	UNIT_SPELLCAST_SENT = { "player", "pet" },
-	UNIT_SPELLCAST_SUCCEEDED = { "player", "pet" },
-}
+--------------------------------------------------------------------------------
+-- Feature Switches
+--------------------------------------------------------------------------------
 
 --[[
-    Dispels & Cures on WoW Forever, which has no Good News: a nearby player's
-    cure cast, matched to a debuff dropping off you. Their casts reach add-ons
-    only through whatever unit token shows them (target, mouseover, a
-    nameplate), so this one registers for every unit.
+    A feature switched off runs nothing: the events only it needs are
+    unregistered, and shared handlers skip its part. A feature is named by its
+    table in the profile: strangers (Give Thanks), buffBack (Drive-By Buffs,
+    its macro and its window), goodNews, wave.
 ]]
-if ns.DISPELS_FROM_CASTS then
-	ns.EVENT_UNITS.UNIT_SPELLCAST_SUCCEEDED = nil
+function ns.IsFeatureOn(key)
+	local settings = ns.db and ns.db.profile[key]
+	return settings and settings.enabled and true or false
 end
+local IsFeatureOn = ns.IsFeatureOn
+
+-- Buffs strangers put on you are watched only while a feature acts on them.
+function ns.IsDetectingBuffs()
+	return IsFeatureOn("strangers") or IsFeatureOn("buffBack")
+end
+
+--[[
+    The events a feature needs, each answering with nothing while no feature
+    that is on needs it, true to register it for everyone, or the units to
+    register it for, so the client never wakes the dispatcher for every
+    nameplate and raid member. An event with no entry here is always
+    registered: the login sequence, and combat ending, which a macro deleted
+    by switching Drive-By Buffs off in combat waits for.
+]]
+local EVENT_NEEDS = {
+	UPDATE_MOUSEOVER_UNIT = function()
+		return IsFeatureOn("wave")
+	end,
+	PLAYER_TARGET_CHANGED = function()
+		return IsFeatureOn("buffBack")
+	end,
+	SPELL_UPDATE_COOLDOWN = function()
+		return IsFeatureOn("buffBack")
+	end,
+	-- Good News hears a Jumper Cables revive here.
+	COMBAT_LOG_EVENT_UNFILTERED = function()
+		return ns.IsDetectingBuffs() or IsFeatureOn("goodNews")
+	end,
+	UNIT_SPELLCAST_SENT = function()
+		return IsFeatureOn("goodNews") and { "player", "pet" }
+	end,
+	--[[
+	    Dispels & Cures on WoW Forever matches a nearby player's cure cast to a
+	    debuff dropping off you. Their casts reach add-ons only through whatever
+	    unit token shows them (target, mouseover, a nameplate), so it needs
+	    every unit.
+	]]
+	UNIT_SPELLCAST_SUCCEEDED = function()
+		if ns.DISPELS_FROM_CASTS and IsFeatureOn("strangers") then
+			return true
+		end
+		return (IsFeatureOn("goodNews") or IsFeatureOn("buffBack")) and { "player", "pet" }
+	end,
+	-- Your target's buffs for Drive-By Buffs on every flavor, and yours on WoW Forever and Retail.
+	UNIT_AURA = function()
+		local units = {}
+		if AURAS_ON_YOU and ns.IsDetectingBuffs() then
+			units[#units + 1] = "player"
+		end
+		if IsFeatureOn("buffBack") then
+			units[#units + 1] = "target"
+		end
+		return units[1] and units
+	end,
+}
 
 --[[
     Every event routes through this one dispatcher, which is what lets the
@@ -279,12 +331,42 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
 end)
 
 for _, event in ipairs(ns.EVENT_NAMES) do
-	local units = ns.EVENT_UNITS[event]
-	if units then
-		eventFrame:RegisterUnitEvent(event, unpack(units))
-	else
+	if not EVENT_NEEDS[event] then
 		eventFrame:RegisterEvent(event)
 	end
+end
+
+local wasDetectingBuffs = false
+
+--[[
+    Brings the registered events in line with the feature switches. Runs at
+    login, on every profile change and whenever a feature is switched.
+]]
+function ns.ApplyFeatureEvents()
+	for _, event in ipairs(ns.EVENT_NAMES) do
+		local needs = EVENT_NEEDS[event]
+		if needs then
+			local units = needs()
+			eventFrame:UnregisterEvent(event)
+			if type(units) == "table" then
+				eventFrame:RegisterUnitEvent(event, unpack(units))
+			elseif units then
+				eventFrame:RegisterEvent(event)
+			end
+		end
+	end
+	-- Buffs that landed while nothing was watching are not news.
+	local detecting = ns.IsDetectingBuffs()
+	if detecting and not wasDetectingBuffs then
+		ns.RestartBuffDetection()
+	end
+	wasDetectingBuffs = detecting
+end
+
+-- Every feature switch writes through here (ns.FEATURES' apply), so its events follow at once.
+function ns.SetFeatureOn(key, value)
+	ns.db.profile[key].enabled = value and true or false
+	ns.ApplyFeatureEvents()
 end
 
 --------------------------------------------------------------------------------
@@ -299,6 +381,7 @@ end
 ]]
 local function OnPlayerLogin()
 	InitializeDatabase()
+	ns.ApplyFeatureEvents()
 
 	if ns.RegisterOptionsPanels then
 		ns.RegisterOptionsPanels()
@@ -354,12 +437,12 @@ local function OnPlayerRegenEnabled()
 	end
 end
 
--- Your target changing, or their buffs: Return Buff's macro and the Return the Favor window catch up.
+-- Your target changing, or their buffs: the Drive-By Buffs macro and window catch up. Heard only while Drive-By Buffs is on.
 local function OnTargetChanged()
 	if ns.OnBuffBackTargetChanged then
 		ns.OnBuffBackTargetChanged()
 	end
-	if ns.db and ns.RequestReturnFavorRefresh then
+	if ns.IsReturnFavorWindowOn and ns.IsReturnFavorWindowOn() then
 		ns.RequestReturnFavorRefresh()
 	end
 end
@@ -378,8 +461,8 @@ end
 
 --[[
     A cast going off, in one handler: Good News' whisper, Dispels & Cures'
-    cure on WoW Forever, and Return the Favor's buff marked given. Each
-    checks whose cast it was.
+    cure on WoW Forever, and Drive-By Buffs' buff marked given. Each
+    checks whose cast it was, and that its feature is on.
 ]]
 local function OnUnitSpellcastSucceeded(unit, castGUID, spellID)
 	if ns.OnGoodNewsCastSucceeded then

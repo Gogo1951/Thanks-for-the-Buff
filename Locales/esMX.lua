@@ -19,9 +19,9 @@ L["CHAT_LOADED"] =
 	"Versión %s. La configuración (incluida la opción para desactivar este mensaje) está en Opciones > Accesorios > Thanks for the Buff (TFTB). ¿Te gusta este accesorio? Cuéntaselo a un amigo, márcalo como favorito en CurseForge o presiona Star en GitHub. (="
 L["CHAT_OPTIONS_IN_COMBAT"] = "Por seguridad, la interfaz de opciones no se puede abrir durante el combate."
 
--- Buff print out
+-- Buff print out: the player's name, then the buff they cast on you.
 L["MESSAGE_BUFFED"] = "¡%s te benefició con %s!"
--- %s is the Return the Favor macro's name.
+-- %s is the Drive-By Buffs macro's name.
 L["MESSAGE_BUFFED_RETURN"] = 'Presiona tu macro "%s" para devolverle el beneficio.'
 -- Dispels & Cures print out: the player's name, then the spell they cleared your debuff with.
 L["MESSAGE_CURED"] = "¡%s te curó con %s!"
@@ -100,21 +100,21 @@ L["GIVE_THANKS_DESCRIPTION"] = "Agradece a los jugadores de fuera de tu grupo cu
 L["GIVE_THANKS_LIST_PAUSED"] =
 	"La función %s está desactivada, así que esta lista no se usa. Su interruptor está en la página %s."
 
--- Praise Limits
-L["PRAISE_HEADER"] = "Límites de elogios"
+-- Thanks Limits
+L["PRAISE_HEADER"] = "Límites de agradecimiento"
 L["PRAISE_DESCRIPTION"] =
 	"Estas opciones retienen tanto la emoción como el susurro, para que una oleada de beneficios nunca se convierta en spam."
 -- The dropdown values carry the unit, so these labels do not repeat it.
-L["GIVE_THANKS_OVERALL_COOLDOWN"] = "Reutilización de elogios"
+L["GIVE_THANKS_OVERALL_COOLDOWN"] = "Reutilización de agradecimientos"
 L["GIVE_THANKS_OVERALL_COOLDOWN_DESCRIPTION"] =
-	"Establece el tiempo de espera entre una ronda de elogios y la siguiente, sin importar quién te haya dado el beneficio. Ponlo en cero para elogiar todos los beneficios."
-L["GIVE_THANKS_SOURCE_COOLDOWN"] = "Reutilización de elogios al mismo jugador"
+	"Establece el tiempo de espera entre una ronda de agradecimientos y la siguiente, sin importar quién te haya dado el beneficio. Ponlo en Desactivado para agradecer todos los beneficios."
+L["GIVE_THANKS_SOURCE_COOLDOWN"] = "Reutilización para el mismo jugador"
 L["GIVE_THANKS_SOURCE_COOLDOWN_DESCRIPTION"] =
-	"Establece el tiempo de espera entre elogios dirigidos al mismo jugador. Ponlo en cero para elogiar todos los beneficios."
+	"Establece el tiempo de espera entre agradecimientos dirigidos al mismo jugador. Ponlo en Desactivado para agradecer todos los beneficios."
 L["GIVE_THANKS_MIN_DURATION"] = "Duración mínima del beneficio"
 L["GIVE_THANKS_MIN_DURATION_DESCRIPTION"] =
-	"Ignora los beneficios que duran menos que este valor. Ponlo en cero para reaccionar a todos los beneficios."
-L["PRAISE_DELAY_ENABLE"] = "Habilitar retraso del elogio"
+	"Ignora los beneficios que duran menos que este valor. Ponlo en Desactivado para reaccionar a todos los beneficios."
+L["PRAISE_DELAY_ENABLE"] = "Habilitar retraso del agradecimiento"
 L["PRAISE_DELAY_DESCRIPTION"] =
 	"Espera un momento antes del susurro y la emoción, para que tu agradecimiento no llegue en el mismo instante que el beneficio. Las notificaciones no se ven afectadas."
 L["PRAISE_DELAY_LENGTH_DESCRIPTION"] = "Establece cuánto se espera antes de enviar el susurro y la emoción."
@@ -128,7 +128,7 @@ L["DISPELS_DESCRIPTION"] =
 	"Agradece a los jugadores de fuera de tu grupo cuando te quitan un perjuicio, igual que con un beneficio."
 -- Follows DISPELS_DESCRIPTION on the one client where it only works out of combat.
 L["DISPELS_OUT_OF_COMBAT"] = "Solo funciona fuera de combate."
-L["DISPELS_ENABLE"] = "Activar Disipaciones y curas"
+L["DISPELS_ENABLE"] = "Habilitar Disipaciones y curas"
 L["DISPELS_ENABLE_DESCRIPTION"] = "Agradece a un jugador de fuera de tu grupo que te disipa o cura un perjuicio."
 
 -- Give Thanks Whisper
@@ -203,7 +203,7 @@ L["EMOTE_GROUP_VOICE"] = "Voz"
 L["EMOTE_GROUP_VOICE_DESCRIPTION"] = "Reproduce una frase hablada."
 L["EMOTE_GROUP_POSE"] = "Postura"
 L["EMOTE_GROUP_POSE_DESCRIPTION"] = "Se mantiene hasta que te mueves."
-L["EMOTES_RESET_DESCRIPTION"] = "Regresa la lista a las emociones de agradecimiento predeterminadas."
+L["EMOTES_RESET_DESCRIPTION"] = "Regresa la lista a las emociones predeterminadas."
 L["EMOTES_RESET_CONFIRM"] = "¿Restablecer la lista de emociones a los valores predeterminados?"
 
 --------------------------------------------------------------------------------
@@ -256,21 +256,23 @@ L["BUTTON_MACRO_ENABLE"] = 'Habilitar macro "%s"'
 L["BUTTON_MACRO_ENABLE_DESCRIPTION"] = "Crea una macro llamada %s y la elimina al desactivar esta opción."
 L["BUTTON_PICKUP"] = "Tomar macro"
 L["BUTTON_PICKUP_DESCRIPTION"] = "Pone la macro %s en tu cursor para que puedas soltarla en una barra de acción."
+-- TRANSLATORS: keep {name} exactly as written; it is the token players type into the whisper.
 L["BUTTON_WHISPER_DESCRIPTION"] =
 	"Establece lo que este botón le susurra a tu objetivo. {name} se sustituye por su nombre. Déjalo vacío para no enviar ningún susurro."
+-- TRANSLATORS: %s is the token {name}, drawn in blue.
 L["BUTTON_TOKENS"] = "Comodines: %s a quien das las gracias"
 
 --------------------------------------------------------------------------------
--- Options: Return the Favor
+-- Options: Drive-By Buffs
 --------------------------------------------------------------------------------
 
-L["TAB_RETURN_BUFF"] = "Devolver el favor"
+L["TAB_RETURN_BUFF"] = "Beneficios al paso"
+-- %s is the macro's name.
 L["RETURN_BUFF_DESCRIPTION"] =
-	"Devuelve el favor. Cada vez que un jugador fuera de tu grupo te da un beneficio, la macro %s lo apunta, así que una pulsación le lanza tu beneficio de vuelta."
-L["RETURN_BUFF_ENABLE_DESCRIPTION"] =
-	"Crea una macro llamada %s que lanza tu beneficio al último jugador fuera de tu grupo que te lo dio, y la borra de nuevo al desactivar esto."
+	"Da beneficios a otros jugadores al pasar. Cada vez que un jugador fuera de tu grupo te da un beneficio, la macro %s lo apunta, así que una pulsación le lanza tu beneficio de vuelta."
+L["RETURN_BUFF_ENABLE"] = "Habilitar Beneficios al paso"
 L["RETURN_BUFF_FEATURE_DESCRIPTION"] =
-	"Activa la macro de Devolver el favor, que lanza tu beneficio al último jugador fuera de tu grupo que te dio uno."
+	"Activa la macro y la ventana de Beneficios al paso. La macro lanza tu beneficio al último jugador fuera de tu grupo que te dio uno; la ventana muestra a los jugadores que lo hicieron. Al desactivar esto, se borra la macro y se cierra la ventana."
 -- %s is the macro's name.
 L["RETURN_BUFF_MENU_SUMMARY"] =
 	'Una pulsación de tu macro "%s" lanza tu beneficio sobre el último jugador de fuera de tu grupo que te dio uno.'
@@ -278,6 +280,7 @@ L["RETURN_BUFF_MENU_SUMMARY"] =
 L["RETURN_BUFF_MENU_AIMED"] = "Apunta a %s."
 L["RETURN_BUFF_MENU_AIMED_LEVEL"] = "Apunta a %s (nivel %d)."
 L["RETURN_BUFF_MENU_NOBODY"] = "Nadie te ha dado un beneficio últimamente, así que lanza sobre tu objetivo."
+-- The first %s is the player who buffed you, %d their level; the last %s is the buff the macro casts on them.
 L["RETURN_BUFF_EXAMPLE"] = "%s fue el último en darte un beneficio, así que la macro le lanza %s."
 L["RETURN_BUFF_EXAMPLE_LEVEL"] = "%s (nivel %d) fue el último en darte un beneficio, así que la macro le lanza %s."
 L["RETURN_BUFF_NONE"] = "Este personaje aún no conoce ningún beneficio que pueda lanzar a otros jugadores."
@@ -285,17 +288,17 @@ L["RETURN_BUFF_NONE"] = "Este personaje aún no conoce ningún beneficio que pue
 L["RETURN_BUFF_NO_MACRO_ROOM"] =
 	'Tus macros generales de la cuenta están llenas (%d). Borra una para hacer espacio para "%s".'
 L["RETURN_BUFF_HELP"] =
-	"Hasta que alguien te dé un beneficio, la macro lanza sobre tu objetivo. El juego no deja que los addons cambien macros en combate, así que un beneficio recibido en plena pelea mueve la macro al terminar el combate."
+	"Hasta que alguien te dé un beneficio, la macro lanza sobre tu objetivo. El juego no deja que los accesorios cambien macros en combate, así que un beneficio recibido en plena pelea mueve la macro al terminar el combate."
 L["RETURN_BUFF_RANK_HELP"] =
 	"Lanza el rango más alto que admite el nivel de ese jugador. Si TFTB no pudo ver su nivel, lanza tu rango más alto."
--- The Return the Favor window: its section on the panel, its switch and settings, and its own lines.
-L["RETURN_FAVOR_WINDOW_HEADER"] = "Ventana de Devolver el favor"
-L["RETURN_FAVOR_WINDOW_ENABLE"] = "Mostrar ventana de Devolver el favor"
+-- The Drive-By Buffs window: its section on the panel, its switch and settings, and its own lines.
+L["RETURN_FAVOR_WINDOW_HEADER"] = "Ventana de Beneficios al paso"
+L["RETURN_FAVOR_WINDOW_ENABLE"] = "Mostrar ventana de Beneficios al paso"
 L["RETURN_FAVOR_WINDOW_ENABLE_DESCRIPTION"] =
 	"Muestra tu objetivo y los desconocidos que te dieron un beneficio hace poco, con los beneficios que puedes darles. Haz clic en un ícono para lanzarlo sobre ellos; haz clic derecho para quitar a un desconocido de la lista."
 L["RETURN_FAVOR_RESET_POSITION"] = "Restablecer posición"
 L["RETURN_FAVOR_RESET_POSITION_DESCRIPTION"] =
-	"Devuelve las ventanas Devolver el favor y Conseguir Good to Go a donde aparecen al principio."
+	"Devuelve las ventanas Beneficios al paso y Conseguir Good to Go a donde aparecen al principio."
 L["RETURN_FAVOR_SECONDS"] = "Tiempo en la lista"
 L["RETURN_FAVOR_SECONDS_DESCRIPTION"] =
 	"Establece cuánto tiempo sigue un desconocido en la lista tras su último beneficio."
@@ -304,22 +307,27 @@ L["RETURN_FAVOR_BUFFS_DESCRIPTION"] =
 	"Establece qué beneficios tuyos ofrecen la macro y la ventana. Cada jugador recibe solo los que convienen a su clase y nivel. Cada personaje tiene su propia lista."
 L["RETURN_FAVOR_GOOD_TO_GO"] =
 	"El Turno de beneficios de Good to Go está mostrando a estos jugadores, así que esta ventana permanece oculta."
--- The window's line that puts the "- Return Buff" macro on the cursor; "Return Buff" is the macro's name.
-L["RETURN_FAVOR_MACRO_ROW"] = 'Usar macro "Return Buff"'
+L["RETURN_FAVOR_CLOSED"] =
+	"Cerraste la ventana. Vuelve la próxima vez que te conectes, o cuando desactives y actives esta opción."
+-- The window's and the mini-map menu's row that puts the macro on the cursor for an action bar, and its switch.
+L["RETURN_FAVOR_MACRO_ROW"] = 'Poner "Beneficios al paso" en tus barras'
+L["RETURN_FAVOR_MACRO_REMINDER"] = "Mostrar recordatorio de macro"
+L["RETURN_FAVOR_MACRO_REMINDER_DESCRIPTION"] =
+	"Muestra en la ventana y en el menú del minimapa una línea para poner la macro en tus barras de acción, hasta que esté en una."
 L["RETURN_FAVOR_OPTIONS"] = "Opciones"
 -- An icon's tooltip: CAST is its Click, %s who the cast lands on; TAKE_OFF is its Right-Click; CLICK is the gray hint beside CAST.
 L["RETURN_FAVOR_TOOLTIP_CAST"] = "Lanzar sobre %s"
 L["RETURN_FAVOR_TOOLTIP_TAKE_OFF"] = "Quitar de la lista"
 L["RETURN_FAVOR_CLICK"] = "Clic"
--- The mini-map menu's switch for the window, under Return the Favor.
+-- The mini-map menu's switch for the window, under Drive-By Buffs.
 L["RETURN_FAVOR_MENU_WINDOW"] = "Ventana"
--- The mini-map menu's last line under Return the Favor, and the title of the window it opens.
+-- The mini-map menu's last line under Drive-By Buffs, and the title of the window it opens.
 L["GET_GOOD_TO_GO"] = "Conseguir Good to Go"
-L["GET_GOOD_TO_GO_ABOUT"] = "Devolver el favor es una versión ligera del Turno de beneficios de Good to Go."
+L["GET_GOOD_TO_GO_ABOUT"] = "Beneficios al paso es una versión ligera del Turno de beneficios de Good to Go."
 L["GET_GOOD_TO_GO_MORE"] =
 	"¿Quieres estar listo para la banda con menos preparación? Good to Go mantiene tus bolsas surtidas, detecta los beneficios que faltan y mantiene al día tus macros de consumibles y hechizos."
 -- Sits right above the box holding Good to Go's CurseForge link.
-L["GET_GOOD_TO_GO_LINK"] = "Consigue el add-on completo en CurseForge."
+L["GET_GOOD_TO_GO_LINK"] = "Consigue el accesorio completo en CurseForge."
 -- %s is the copy keys, Ctrl+C or Cmd+C.
 L["GET_GOOD_TO_GO_COPY"] = "Presiona %s para copiar el enlace."
 
@@ -395,6 +403,10 @@ L["WHISPER_RANDOM"] = "Se elige uno al azar; una casilla vacía se omite."
 -- Every Reset row's button, a whisper box's included.
 L["OPTIONS_RESET"] = "Restablecer"
 L["WHISPER_MESSAGE_RESET_DESCRIPTION"] = "Restablece el mensaje de susurro al texto predeterminado."
+-- Give Thanks' Reset, over its three message boxes.
+L["WHISPER_MESSAGES_RESET_DESCRIPTION"] = "Regresa el primer mensaje al texto predeterminado y vacía los otros dos."
+L["WHISPER_MESSAGES_RESET_CONFIRM"] =
+	"¿Restablecer los tres mensajes? El primero regresa al texto predeterminado y los otros dos se vacían."
 
 -- The whisper composer around every editable whisper's box, on Give Thanks and Good News.
 L["SEND_MESSAGES_IN"] = "Enviar mensajes en"
@@ -415,6 +427,8 @@ L["WHISPER_TEST_DESCRIPTION"] = "Te susurra el ejemplo para que lo veas tal como
 -- The words every feature's state and every switch show.
 L["MENU_ON"] = "Activado"
 L["MENU_OFF"] = "Desactivado"
+-- The Drive-By Buffs Window row while its close button has the window hidden.
+L["MENU_CLOSED"] = "Cerrada"
 L["MENU_TOGGLE"] = "Alternar"
 
 -- %d is how many more buffs the list leaves out.
@@ -427,13 +441,15 @@ L["MENU_CLICK_RIGHT"] = "Clic derecho"
 L["MENU_OPTIONS"] = "Opciones de TFTB"
 
 -- Give Thanks: the switches, named without their Enable.
-L["MENU_PRAISE_DELAY"] = "Retraso del elogio"
+L["MENU_PRAISE_DELAY"] = "Retraso del agradecimiento"
 L["MENU_WHISPER"] = "Susurro de agradecimiento"
 L["MENU_PRINT"] = "Avisos de texto"
 L["MENU_SOUND"] = "Efectos de sonido"
+-- The heading over the Dispels & Cures switch: what else Give Thanks gives thanks for.
+L["MENU_ALSO_THANKS"] = "También agradece"
 
 -- %d is how many emotes the Emotes List has checked.
-L["MENU_CHECKED"] = "%d marcados"
+L["MENU_CHECKED"] = "%d marcadas"
 L["MENU_CHOOSE_EMOTES"] = "Elegir emociones"
 L["MENU_RECENT"] = "Beneficios recientes"
 L["MENU_RECENT_HELP"] = "Haz clic para ignorar este beneficio en este personaje."

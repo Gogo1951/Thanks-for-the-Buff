@@ -82,10 +82,12 @@ end
       passes the chat ceiling (in bytes, so Cyrillic, Korean and Chinese get
       there sooner), a red line says the default will go instead. There is no
       live count: the panel only redraws on save, so one would lag the typing.
-    - Reset, on its own row under the box, gray while the first box holds the
-      default.
-    - The Example line and Send Test to Me, built by the same code that sends,
-      from the first box.
+    - Reset, on its own row under the boxes, gray while the first box holds the
+      default and any extra ones are empty. With extra boxes it puts all of
+      them back, so it asks first.
+    - The Example, one line per filled box, and Send Test to Me, which picks a
+      filled box at random as a real whisper does, both built by the same code
+      that sends.
 
     `spec` says what the composer edits:
     - settings(): the profile table holding `whisperMessage`.
@@ -159,10 +161,6 @@ end
 -- The Send Messages In choices, locale → name, and their order.
 ns.GetMessageLanguageChoices = LanguageChoices
 
-local function Trim(value)
-	return (value or ""):match("^%s*(.-)%s*$")
-end
-
 -- One message row: caption, marker, box, sign-off. Totals the row.
 local function MessageRow(order, hidden, spec, field, caption)
 	return Kit.Row(order, hidden, {
@@ -177,7 +175,7 @@ local function MessageRow(order, hidden, spec, field, caption)
 				return spec.settings()[field]
 			end,
 			set = function(_, value)
-				spec.settings()[field] = Trim(value)
+				spec.settings()[field] = ns.TrimText(value)
 				ns.RefreshSettings()
 			end,
 		},
@@ -203,8 +201,19 @@ function ns.DefineWhisperComposer(args, spec, order)
 	for _, field in ipairs(spec.extraFields or {}) do
 		fields[#fields + 1] = field
 	end
+	-- What the filled boxes hold, in order.
+	local function FilledTexts()
+		local texts = {}
+		for _, field in ipairs(fields) do
+			local text = spec.settings()[field] or ""
+			if text ~= "" then
+				texts[#texts + 1] = text
+			end
+		end
+		return texts
+	end
 	local function messageHidden()
-		return hidden() or (spec.settings().whisperMessage or "") == ""
+		return hidden() or #FilledTexts() == 0
 	end
 
 	-- Send Messages In
@@ -255,23 +264,39 @@ function ns.DefineWhisperComposer(args, spec, order)
 		return not tooLong()
 	end, Kit.WarningLine(L["WHISPER_TOO_LONG"], tooLong))
 
-	-- Reset, on its own row under the box.
+	-- Reset, on its own row under the boxes: the first back to its default, any extra ones emptied.
+	local several = #fields > 1
 	args.whisperMessageReset = Kit.ResetRow(
 		order + 0.27,
 		hidden,
 		" ",
-		L["WHISPER_MESSAGE_RESET_DESCRIPTION"],
+		several and L["WHISPER_MESSAGES_RESET_DESCRIPTION"] or L["WHISPER_MESSAGE_RESET_DESCRIPTION"],
 		function()
-			return spec.settings().whisperMessage == spec.default()
+			local settings = spec.settings()
+			for index = 2, #fields do
+				if (settings[fields[index]] or "") ~= "" then
+					return false
+				end
+			end
+			return settings.whisperMessage == spec.default()
 		end,
 		function()
-			spec.settings().whisperMessage = spec.default()
-		end
+			local settings = spec.settings()
+			settings.whisperMessage = spec.default()
+			for index = 2, #fields do
+				settings[fields[index]] = ""
+			end
+		end,
+		several and L["WHISPER_MESSAGES_RESET_CONFIRM"] or nil
 	)
 
-	-- The Example: the whisper as the recipient gets it, "[You] whispers: ...". Then Send Test to Me.
+	-- The Example: each filled box's whisper as the recipient gets it, "[You] whispers: ...". Then Send Test to Me.
 	args.whisperExample = Kit.Example(order + 0.31, messageHidden, function()
-		return ns.SampleWhisper(ns.MarkerAsTexture(spec.build(spec.settings().whisperMessage) or ""))
+		local lines = FilledTexts()
+		for index, text in ipairs(lines) do
+			lines[index] = ns.SampleWhisper(ns.MarkerAsTexture(spec.build(text) or ""))
+		end
+		return lines
 	end)
 	args.whisperTestSpacer = Kit.Spacer(order + 0.35, messageHidden)
 	args.whisperTest = {
@@ -282,7 +307,10 @@ function ns.DefineWhisperComposer(args, spec, order)
 		order = order + 0.36,
 		hidden = messageHidden,
 		func = function()
-			spec.test(spec.settings().whisperMessage)
+			local texts = FilledTexts()
+			if #texts > 0 then
+				spec.test(texts[math.random(#texts)])
+			end
 		end,
 	}
 end
@@ -295,7 +323,9 @@ end
     Every feature's on/off switch, in menu order. The root panel's Features
     section, each feature panel's Enable switch and the mini-map menu all build
     from this one list (Options-Kit.md → Features), so every copy shares its
-    caption, tooltip and setter, and flipping any one repaints the rest.
+    caption, tooltip and setter, and flipping any one repaints the rest. Each
+    apply goes through ns.SetFeatureOn, so a feature switched off stops
+    listening for the events only it needs (Core's EVENT_NEEDS).
 ]]
 ns.FEATURES = {
 	{
@@ -305,22 +335,24 @@ ns.FEATURES = {
 		caption = "GIVE_THANKS_ENABLE",
 		desc = "GIVE_THANKS_ENABLE_DESCRIPTION",
 		block = true,
+		apply = function(value)
+			ns.SetFeatureOn("strangers", value)
+		end,
 	},
 	--[[
-	    Return the Favor (Buff Back): switching it makes or deletes its macro,
-	    as the panel's own switch does. The menu shows its block only to a
+	    Drive-By Buffs (Buff Back): the one switch for its macro and its
+	    window, so off is off for both. The menu shows its block only to a
 	    character with a buff to cast.
 	]]
 	{
 		store = "profile",
 		setting = "buffBack.enabled",
 		name = "TAB_RETURN_BUFF",
-		caption = "TAB_RETURN_BUFF",
+		caption = "RETURN_BUFF_ENABLE",
 		desc = "RETURN_BUFF_FEATURE_DESCRIPTION",
 		block = true,
 		apply = function(value)
-			ns.db.profile.buffBack.enabled = value
-			ns.ReconcileBuffBack()
+			ns.SetReturnFavorOn(value)
 		end,
 		gate = function()
 			return #select(2, ns.GetBuffBackChoices()) > 0
@@ -333,9 +365,12 @@ ns.FEATURES = {
 		caption = "WAVE_ENABLE",
 		desc = "WAVE_ENABLE_DESCRIPTION",
 		block = true,
+		apply = function(value)
+			ns.SetFeatureOn("wave", value)
+		end,
 	},
 }
--- Good News adds itself after Return the Favor (Options-Good-News.lua), except on WoW Forever, which doesn't load it.
+-- Good News adds itself after Drive-By Buffs (Options-Good-News.lua), except on WoW Forever, which doesn't load it.
 
 --------------------------------------------------------------------------------
 -- Emote Picker

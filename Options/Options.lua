@@ -24,7 +24,7 @@ function ns.RegisterOptionsPanels()
 	Kit.PrepareTree("IgnoredBuffs", function()
 		return ns.db.keys.char
 	end)
-	-- Return the Favor works with Give Thanks on or off, so it has its own line.
+	-- Drive-By Buffs works with Give Thanks on or off, so it has its own line.
 	Kit.RegisterPanel("ReturnBuff", ns.BuildReturnBuffOptions, L["TAB_RETURN_BUFF"])
 
 	-- Good News isn't loaded on WoW Forever or Retail, so its panels aren't there to register.

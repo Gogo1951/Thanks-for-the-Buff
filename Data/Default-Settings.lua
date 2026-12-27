@@ -125,23 +125,27 @@ ns.DATABASE_DEFAULTS = {
 			emotes = GetDefaultEmoteSettings(true),
 		},
 		--[[
-		    Buff Back: a macro casting one of your own buffs on the last player
-		    outside your group who buffed you. The buff picked and its target are
+		    Drive-By Buffs' switch (Buff Back), for its macro and its window
+		    alike. The macro casts one of your own buffs on the last player
+		    outside your group who buffed you; the buff picked and its target are
 		    per character, in `char` below.
 		]]
 		buffBack = {
 			enabled = false,
 		},
 		--[[
-		    The Return the Favor window: the strangers who just buffed you, with
-		    the buffs you can give them back. `seconds` is one of
-		    Data.RETURN_FAVOR_SECONDS_CHOICES; `point` is the window's top-right
-		    corner, false until it's dragged. Which buffs it offers is per
-		    character, in `char` below.
+		    The Drive-By Buffs window: the strangers who just buffed you, with
+		    the buffs you can give them back. `windowEnabled` counts only while
+		    buffBack.enabled, above, is on. `seconds` is one of
+		    Data.RETURN_FAVOR_SECONDS_CHOICES; `macroReminder` shows the row
+		    that puts the macro on the player's bars until it's on one; `point`
+		    is the window's top-right corner, false until it's dragged. Which
+		    buffs it offers is per character, in `char` below.
 		]]
 		returnFavor = {
 			windowEnabled = true,
 			seconds = 40,
+			macroReminder = true,
 			point = false,
 		},
 		-- The Get Good to Go window: `point` is its top-center, false until it's dragged.

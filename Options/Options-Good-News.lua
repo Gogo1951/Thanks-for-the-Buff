@@ -12,7 +12,7 @@ local GetColor = ns.GetColor
     Tracked Abilities (Options-Good-News-Abilities.lua).
 ]]
 
--- Good News's switch, between Return the Favor and Wave to Friends. WoW Forever doesn't load this file, so it has none.
+-- Good News's switch, between Drive-By Buffs and Wave to Friends. WoW Forever doesn't load this file, so it has none.
 table.insert(ns.FEATURES, 3, {
 	store = "profile",
 	setting = "goodNews.enabled",
@@ -20,6 +20,9 @@ table.insert(ns.FEATURES, 3, {
 	caption = "GOOD_NEWS_ENABLE",
 	desc = "GOOD_NEWS_ENABLE_DESCRIPTION",
 	block = true,
+	apply = function(value)
+		ns.SetFeatureOn("goodNews", value)
+	end,
 })
 
 --------------------------------------------------------------------------------

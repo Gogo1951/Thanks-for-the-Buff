@@ -50,16 +50,12 @@ end
 -- Names
 --------------------------------------------------------------------------------
 
-local function Trim(text)
-	return (text or ""):match("^%s*(.-)%s*$")
-end
-
 --[[
     Realms compare with their spaces, hyphens and apostrophes dropped: the
     client hands out "AzjolNerub" where a player types "Azjol-Nerub".
 ]]
 local function NormalizeRealm(realm)
-	return (realm or ""):gsub("[%s%-']", ""):lower()
+	return ns.LowerAscii((realm or ""):gsub("[ \t\r\n%-']", ""))
 end
 
 --[[
@@ -78,18 +74,18 @@ local REALM_FREE = ns.FLAVOR == "Camelot"
     entry.
 ]]
 function ns.NormalizeWaveName(text)
-	text = Trim(text)
+	text = ns.TrimText(text)
 	if text == "" then
 		return nil
 	end
 	if REALM_FREE then
-		return Trim((text:gsub("[%s%-]+", " "))):lower()
+		return ns.LowerAscii(ns.TrimText((text:gsub("[ \t\r\n%-]+", " "))))
 	end
 	local name, realm = text:match("^([^%-]+)%-(.+)$")
 	if not name then
-		return text:lower()
+		return ns.LowerAscii(text)
 	end
-	name = Trim(name):lower()
+	name = ns.LowerAscii(ns.TrimText(name))
 	realm = NormalizeRealm(realm)
 	if realm == "" then
 		return name
@@ -99,11 +95,11 @@ end
 
 -- Guild names keep their inner spaces; only case and runs of spaces are folded.
 function ns.NormalizeGuildName(text)
-	text = Trim(text):gsub("%s+", " ")
+	text = ns.CollapseSpaces(ns.TrimText(text))
 	if text == "" then
 		return nil
 	end
-	return text:lower()
+	return ns.LowerAscii(text)
 end
 
 --[[
@@ -143,15 +139,15 @@ local function UnitKeys(unit)
 		if surname and surname ~= "" and not name:find(" ", 1, true) then
 			full = name .. " " .. surname
 		end
-		full = Trim((full:gsub("%s+", " "))):lower()
+		full = ns.LowerAscii(ns.TrimText(ns.CollapseSpaces(full)))
 		-- The first name alone, so an entry typed without the surname still matches.
-		return full:match("^(%S+)"), full
+		return full:match("^([^ ]+)"), full
 	end
 	local name, second = ReadName(UnitName, unit)
 	if not name then
 		return nil
 	end
-	local bare = name:lower()
+	local bare = ns.LowerAscii(name)
 	local realm = second
 	if not realm or realm == "" then
 		realm = GetNormalizedRealmName and GetNormalizedRealmName()

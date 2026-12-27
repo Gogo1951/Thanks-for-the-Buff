@@ -376,7 +376,7 @@ Last Validated
 
 Notes
 	- The spells and items you cast on another player that Good News can whisper them about (Features/Good-News.lua). One entry is one checkbox on the Tracked Abilities panel. Hand-picked, not queried: each is a buff, cooldown or rescue cast on one other player, where knowing who gave it is worth a whisper.
-	- Retail's TOC leaves Good News out, as WoW Forever's does, so on this client the class AURA rows feed only Return Buff's list (Features/Buff-Back.lua) and Diagnostics. The rows are kept whole so Good News can load here later without new data.
+	- Retail's TOC leaves Good News out, as WoW Forever's does, so on this client the class AURA rows feed only Drive-By Buffs' list (Features/Buff-Back.lua) and Diagnostics. The rows are kept whole so Good News can load here later without new data.
 	- The name after each entry is for people; the panel takes names, icons and tooltips from the game. StyLua spreads long entries over several lines, so find one by the name on its closing brace.
 	- class is the class heading on the Tracked Abilities panel. Without one the row sits in the Items list.
 	- labelItem is an item whose game name labels a group named after one of its own items (the stat scrolls), so the label is the game's own in every locale.

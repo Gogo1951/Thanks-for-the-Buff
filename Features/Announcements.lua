@@ -88,7 +88,7 @@ local function TrimSentBody(body)
 	local trimmed = true
 	while trimmed do
 		trimmed = false
-		body = body:gsub("%s+$", "")
+		body = body:gsub("[ \t\r\n]+$", "")
 		for _, mark in ipairs(CLOSING_MARKS) do
 			if body:sub(-#mark) == mark then
 				body = body:sub(1, -#mark - 1)
@@ -256,7 +256,7 @@ end
     The Give Thanks whisper: the player's own message with "{spell}" swapped for
     the buff's link and "{name}" for the buffer's short name, signed off like
     every sent message. Unlike the print, the other player sees it, and the
-    Praise Delay can hold it back.
+    Thanks Delay can hold it back.
 
     FillThanksWhisper builds it as typed, however long, so the options panel
     can tell when it runs past the chat ceiling. BuildThanksWhisper is what gets sent:
@@ -321,7 +321,7 @@ function ns:BuildStrangerMessage(class, sourceName, link)
 end
 
 --[[
-    While Return the Favor's macro is aimed at this player, the print says how
+    While Drive-By Buffs' macro is aimed at this player, the print says how
     to buff them back. In combat the macro can't be re-aimed until combat ends,
     so the sentence waits for a buff that lands out of combat. It also waits
     for a buff this character can cast: on a shared profile a Warrior still

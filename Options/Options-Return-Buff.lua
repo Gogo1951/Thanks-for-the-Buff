@@ -4,16 +4,18 @@ local L = ns.L
 local Kit = ns.OptionsKit
 
 --[[
-    "Return the Favor", a panel of its own: an account-wide macro, "- Return
-    Buff", that casts one of your buffs back on the last player outside your
+    "Drive-By Buffs", a panel of its own: an account-wide macro, "- Drive-By
+    Buffs", that casts one of your buffs back on the last player outside your
     group who buffed you (Features/Buff-Back.lua). It follows strangers' buffs
     whether or not Give Thanks is on, so it sits beside Give Thanks, not under
-    it, and no status line says it waits on Give Thanks.
+    it, and no status line says it waits on Give Thanks. Its one switch, the
+    root panel's too, runs the macro and the window alike: off, neither does
+    anything and every setting under it is hidden.
 ]]
 
 -- The switch's tooltip: what it does, then how the macro picks its target and, on clients with spell ranks (Wrath and earlier), its rank.
-local function EnableDescription(macro)
-	local text = L["RETURN_BUFF_ENABLE_DESCRIPTION"]:format(macro) .. "\n\n" .. L["RETURN_BUFF_HELP"]
+local function EnableDescription()
+	local text = L["RETURN_BUFF_FEATURE_DESCRIPTION"] .. "\n\n" .. L["RETURN_BUFF_HELP"]
 	if (ns.EXPANSION or 1) <= 3 then
 		text = text .. "\n\n" .. L["RETURN_BUFF_RANK_HELP"]
 	end
@@ -24,30 +26,32 @@ end
 local SAMPLE_TARGET = ns.SAMPLE_NAMES.PRIEST
 
 --[[
-    The Return the Favor window's settings, under the macro's: its switch with
+    The Drive-By Buffs window's settings, under the macro's: its switch with
     Reset Position beside it (the Get Good to Go window's too), How Long to
-    List, then Buffs to Offer, one box per buff this character knows (kept per
+    List, Show Macro Reminder (the mini-map menu's row too, so it stays while
+    the window is off), then Buffs to Offer, one box per buff this character knows (kept per
     character), which the macro picks from too. A silver line says so while
-    Good to Go's Buff Duty is listing these strangers instead.
+    Good to Go's Buff Duty is listing these strangers instead, or while the
+    window's close button has it hidden. All of it hides while Drive-By Buffs
+    is off (`off`).
 ]]
-local function AddWindowOptions(args, knowsNone)
+local function AddWindowOptions(args, off, knowsNone)
 	local function settings()
 		return ns.db.profile.returnFavor
 	end
 	local function windowOff()
-		return not settings().windowEnabled
-	end
-	-- Buffs to Offer serves the macro and the window, so it hides only while both are off.
-	local function bothOff()
-		return windowOff() and not ns.db.profile.buffBack.enabled
+		return off() or not settings().windowEnabled
 	end
 
-	Kit.Section(args, "window", 10, L["RETURN_FAVOR_WINDOW_HEADER"])
+	Kit.Section(args, "window", 10, L["RETURN_FAVOR_WINDOW_HEADER"], nil, off)
 	args.windowGoodToGo = Kit.StatusLine(function()
-		if settings().windowEnabled and ns.IsGoodToGoListingFavors() then
+		if windowOff() then
+			return nil
+		end
+		if ns.IsGoodToGoListingFavors() then
 			return L["RETURN_FAVOR_GOOD_TO_GO"]
 		end
-		return nil
+		return ns.IsReturnFavorWindowClosed() and L["RETURN_FAVOR_CLOSED"] or nil
 	end, 11)
 	local reset = {
 		type = "execute",
@@ -70,10 +74,11 @@ local function AddWindowOptions(args, knowsNone)
 		end,
 		set = function(_, value)
 			settings().windowEnabled = value
-			ns.RequestReturnFavorRefresh()
+			ns.ReopenReturnFavorWindow()
 			ns.RefreshSettings()
 		end,
 	}, { control = reset })
+	args.window.hidden = off
 	-- ToggleRow blanks a control's caption; a button keeps its own.
 	reset.name = L["RETURN_FAVOR_RESET_POSITION"]
 
@@ -95,12 +100,26 @@ local function AddWindowOptions(args, knowsNone)
 			ns.RefreshSettings()
 		end,
 	})
+	args.macroReminder = Kit.ToggleRow(14, {
+		type = "toggle",
+		name = L["RETURN_FAVOR_MACRO_REMINDER"],
+		desc = L["RETURN_FAVOR_MACRO_REMINDER_DESCRIPTION"],
+		get = function()
+			return settings().macroReminder
+		end,
+		set = function(_, value)
+			settings().macroReminder = value
+			ns.RequestReturnFavorRefresh()
+			ns.RefreshSettings()
+		end,
+	})
+	args.macroReminder.hidden = off
 
-	Kit.Section(args, "buffs", 20, L["RETURN_FAVOR_BUFFS"], L["RETURN_FAVOR_BUFFS_DESCRIPTION"], bothOff)
+	Kit.Section(args, "buffs", 20, L["RETURN_FAVOR_BUFFS"], L["RETURN_FAVOR_BUFFS_DESCRIPTION"], off)
 	args.buffsNone = Kit.WarningLine(L["RETURN_BUFF_NONE"], function()
-		return not bothOff() and knowsNone()
+		return not off() and knowsNone()
 	end, 21)
-	local buffs = { type = "group", name = "", inline = true, order = 22, hidden = bothOff, args = {} }
+	local buffs = { type = "group", name = "", inline = true, order = 22, hidden = off, args = {} }
 	local values, sorting = ns.GetBuffBackChoices()
 	for index, spellId in ipairs(sorting) do
 		buffs.args["buff" .. spellId] = {
@@ -122,11 +141,8 @@ local function AddWindowOptions(args, knowsNone)
 end
 
 function ns.BuildReturnBuffOptions()
-	local function settings()
-		return ns.db.profile.buffBack
-	end
 	local function off()
-		return not settings().enabled
+		return not ns.IsFeatureOn("buffBack")
 	end
 	-- The buff the macro casts now, picked for the last buffer from Buffs to Offer.
 	local function pickedSpell()
@@ -136,6 +152,8 @@ function ns.BuildReturnBuffOptions()
 		return #select(2, ns.GetBuffBackChoices()) == 0
 	end
 	local macro = Kit.Color("TITLE", Data.BUFF_BACK_MACRO)
+	local enable = Kit.FeatureSwitch("buffBack.enabled")
+	enable.desc = EnableDescription()
 
 	local options = {
 		name = L["TAB_RETURN_BUFF"],
@@ -143,19 +161,7 @@ function ns.BuildReturnBuffOptions()
 		args = {
 			descIntro = Kit.Desc(L["RETURN_BUFF_DESCRIPTION"]:format(macro), 1),
 			space0 = Kit.Spacer(2),
-			enable = ns.MacroToggleRow(3, {
-				type = "toggle",
-				name = string.format(L["BUTTON_MACRO_ENABLE"], Data.BUFF_BACK_MACRO),
-				desc = EnableDescription(macro),
-				get = function()
-					return settings().enabled
-				end,
-				set = function(_, value)
-					settings().enabled = value
-					ns.ReconcileBuffBack()
-					ns.RefreshSettings()
-				end,
-			}, Data.BUFF_BACK_MACRO),
+			enable = ns.MacroToggleRow(3, enable, Data.BUFF_BACK_MACRO),
 			-- With nothing this character can cast, the switch can't make a macro; say why.
 			none = Kit.WarningLine(L["RETURN_BUFF_NONE"], function()
 				return not off() and knowsNone()
@@ -189,6 +195,6 @@ function ns.BuildReturnBuffOptions()
 		},
 	}
 
-	AddWindowOptions(options.args, knowsNone)
+	AddWindowOptions(options.args, off, knowsNone)
 	return options
 end

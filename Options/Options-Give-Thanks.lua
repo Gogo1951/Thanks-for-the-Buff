@@ -7,7 +7,7 @@ local GetColor = ns.GetColor
 
 --[[
     "Give Thanks" panel -- a helpful buff on you from a player outside
-    your group. Sections in order: the Praise Limits, the Emotes List count with
+    your group. Sections in order: the Thanks Limits, the Emotes List count with
     its Choose Emotes button, Dispels & Cures (where the client has it), the
     thank-you whisper, the Notifications only you get. The emote checklist is a child panel of its own, Emotes List
     (Options-Emotes-List.lua), since it is by far the longest.
@@ -19,7 +19,7 @@ local GetColor = ns.GetColor
 
 --[[
     A timer dropdown over one slice of the standard list of times (Data.lua),
-    labeled in Seconds, Minutes and Hours by ns.FormatDuration.
+    labeled in Seconds, Minutes and Hours by ns.FormatDuration, with 0 as Off.
 
     `get` shows ns.NextStepUp of what is stored rather than the stored value
     itself. AceConfig renders a select whose value is missing from `values` as
@@ -34,8 +34,13 @@ local function DefineTimerSelect(settings, key, desc, choices)
 		values = function()
 			local values = {}
 			for _, seconds in ipairs(choices) do
-				values[seconds] = seconds == Data.ONCE_PER_SESSION and L["ONCE_PER_SESSION"]
-					or ns.FormatDuration(seconds)
+				if seconds == 0 then
+					values[seconds] = L["MENU_OFF"]
+				elseif seconds == Data.ONCE_PER_SESSION then
+					values[seconds] = L["ONCE_PER_SESSION"]
+				else
+					values[seconds] = ns.FormatDuration(seconds)
+				end
 			end
 			return values
 		end,
@@ -120,7 +125,7 @@ local function Switch(setting, name, desc)
 end
 
 --[[
-    Praise Delay's length. Its labels come from the client's own duration
+    Thanks Delay's length. Its labels come from the client's own duration
     strings (ns.FormatDuration), so "2 seconds" reads correctly in every
     language without TFTB shipping a string per length.
     Data.PRAISE_DELAY_CHOICES doubles as the display order.
@@ -169,7 +174,7 @@ function ns.BuildGiveThanksOptions()
 		return ns.db.profile.strangers
 	end
 
-	-- A Praise Limits row: caption and a timer dropdown over its own list.
+	-- A Thanks Limits row: caption and a timer dropdown over its own list.
 	local function LimitRow(order, captionKey, key, choices)
 		local desc = L[captionKey .. "_DESCRIPTION"]
 		return Kit.LabelRow(order, nil, L[captionKey], DefineTimerSelect(settings, key, desc, choices))
@@ -212,7 +217,7 @@ function ns.BuildGiveThanksOptions()
 			),
 			space6 = Kit.Spacer(16),
 			--[[
-			    Praise Delay closes the section, its length beside it while it is on.
+			    Thanks Delay closes the section, its length beside it while it is on.
 			    The delay holds back the whisper and the emote only: the print and the
 			    sound are your own heads-up and stay instant.
 			]]

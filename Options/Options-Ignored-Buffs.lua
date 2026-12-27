@@ -33,7 +33,7 @@ end
 
 -- A typed spell ID or a shift-clicked spell link; nil for anything else.
 local function ParseSpellId(text)
-	text = (text or ""):match("^%s*(.-)%s*$")
+	text = ns.TrimText(text)
 	local fromLink = text:match("|Hspell:(%d+)")
 	return tonumber(fromLink or text)
 end
@@ -127,7 +127,7 @@ local function BuildScopeArgs(scopeKey)
 				return ""
 			end,
 			set = function(_, value)
-				if (value or ""):match("^%s*(.-)%s*$") == "" then
+				if ns.TrimText(value) == "" then
 					return
 				end
 				if not Add(ParseSpellId(value)) then

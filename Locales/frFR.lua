@@ -19,9 +19,9 @@ L["CHAT_LOADED"] =
 	"Version %s. Les paramètres (y compris l'option pour désactiver ce message) se trouvent dans Options > AddOns > Thanks for the Buff (TFTB). Vous aimez cet add-on ? Parlez-en à un ami, ajoutez-le à vos favoris sur CurseForge ou donnez-lui une Star sur GitHub. (="
 L["CHAT_OPTIONS_IN_COMBAT"] = "Par précaution, l'interface des options ne peut pas être ouverte pendant le combat."
 
--- Buff print out
+-- Buff print out: the player's name, then the buff they cast on you.
 L["MESSAGE_BUFFED"] = "%s vous a amélioré avec %s !"
--- %s is the Return the Favor macro's name.
+-- %s is the Drive-By Buffs macro's name.
 L["MESSAGE_BUFFED_RETURN"] = 'Appuyez sur votre macro "%s" pour lui renvoyer une amélioration.'
 -- Dispels & Cures print out: the player's name, then the spell they cleared your debuff with.
 L["MESSAGE_CURED"] = "%s vous a guéri avec %s !"
@@ -101,20 +101,20 @@ L["GIVE_THANKS_DESCRIPTION"] = "Remerciez les joueurs hors de votre groupe quand
 L["GIVE_THANKS_LIST_PAUSED"] =
 	"La fonction %s est désactivée, cette liste n'est donc pas utilisée. Son interrupteur se trouve sur la page %s."
 
--- Praise Limits
+-- Thanks Limits
 L["PRAISE_HEADER"] = "Limites de remerciements"
 L["PRAISE_DESCRIPTION"] =
 	"Ces réglages retiennent à la fois l'emote et le chuchotement, pour qu'une vague d'améliorations ne tourne jamais au spam."
 -- The dropdown values carry the unit, so these labels do not repeat it.
 L["GIVE_THANKS_OVERALL_COOLDOWN"] = "Délai entre deux remerciements"
 L["GIVE_THANKS_OVERALL_COOLDOWN_DESCRIPTION"] =
-	"Définit le délai entre une série de remerciements et la suivante, quel que soit le joueur qui vous a amélioré. Réglez sur zéro pour remercier chaque amélioration."
-L["GIVE_THANKS_SOURCE_COOLDOWN"] = "Délai de remerciement pour un même joueur"
+	"Définit le délai entre une série de remerciements et la suivante, quel que soit le joueur qui vous a amélioré. Réglez sur Désactivé pour remercier chaque amélioration."
+L["GIVE_THANKS_SOURCE_COOLDOWN"] = "Délai pour un même joueur"
 L["GIVE_THANKS_SOURCE_COOLDOWN_DESCRIPTION"] =
-	"Définit le délai entre deux remerciements adressés au même joueur. Réglez sur zéro pour remercier chaque amélioration."
+	"Définit le délai entre deux remerciements adressés au même joueur. Réglez sur Désactivé pour remercier chaque amélioration."
 L["GIVE_THANKS_MIN_DURATION"] = "Durée minimale de l'amélioration"
 L["GIVE_THANKS_MIN_DURATION_DESCRIPTION"] =
-	"Ignore les améliorations plus courtes que cette durée. Réglez sur zéro pour réagir à chaque amélioration."
+	"Ignore les améliorations plus courtes que cette durée. Réglez sur Désactivé pour réagir à chaque amélioration."
 L["PRAISE_DELAY_ENABLE"] = "Activer le délai de remerciement"
 L["PRAISE_DELAY_DESCRIPTION"] =
 	"Attend un instant avant le chuchotement et l'emote, afin que vos remerciements n'arrivent pas au même moment que l'amélioration. Les notifications ne sont pas affectées."
@@ -207,7 +207,7 @@ L["EMOTE_GROUP_VOICE"] = "Voix"
 L["EMOTE_GROUP_VOICE_DESCRIPTION"] = "Joue une réplique vocale."
 L["EMOTE_GROUP_POSE"] = "Posture"
 L["EMOTE_GROUP_POSE_DESCRIPTION"] = "Dure jusqu'à ce que vous bougiez."
-L["EMOTES_RESET_DESCRIPTION"] = "Remet la liste sur les emotes de remerciement par défaut."
+L["EMOTES_RESET_DESCRIPTION"] = "Remet la liste sur les emotes par défaut."
 L["EMOTES_RESET_CONFIRM"] = "Réinitialiser la liste des emotes aux valeurs par défaut ?"
 
 --------------------------------------------------------------------------------
@@ -262,21 +262,23 @@ L["BUTTON_MACRO_ENABLE_DESCRIPTION"] = "Crée une macro nommée %s et la supprim
 L["BUTTON_PICKUP"] = "Prendre la macro"
 L["BUTTON_PICKUP_DESCRIPTION"] =
 	"Place la macro %s sur votre curseur pour que vous puissiez la déposer sur une barre d'action."
+-- TRANSLATORS: keep {name} exactly as written; it is the token players type into the whisper.
 L["BUTTON_WHISPER_DESCRIPTION"] =
 	"Définit ce que ce bouton chuchote à votre cible. {name} devient son nom. Laissez vide pour n'envoyer aucun chuchotement."
+-- TRANSLATORS: %s is the token {name}, drawn in blue.
 L["BUTTON_TOKENS"] = "Balises : %s la personne que vous remerciez"
 
 --------------------------------------------------------------------------------
--- Options: Return the Favor
+-- Options: Drive-By Buffs
 --------------------------------------------------------------------------------
 
-L["TAB_RETURN_BUFF"] = "Rendre la pareille"
+L["TAB_RETURN_BUFF"] = "Améliorations au passage"
+-- %s is the macro's name.
 L["RETURN_BUFF_DESCRIPTION"] =
-	"Rendez la pareille. Chaque fois qu'un joueur hors de votre groupe vous améliore, la macro %s le cible, et une seule pression lui renvoie votre amélioration."
-L["RETURN_BUFF_ENABLE_DESCRIPTION"] =
-	"Crée une macro nommée %s qui lance votre amélioration sur le dernier joueur hors de votre groupe qui vous a amélioré, et la supprime quand vous désactivez cette option."
+	"Améliorez les joueurs au passage. Chaque fois qu'un joueur hors de votre groupe vous améliore, la macro %s le cible, et une seule pression lui renvoie votre amélioration."
+L["RETURN_BUFF_ENABLE"] = "Activer Améliorations au passage"
 L["RETURN_BUFF_FEATURE_DESCRIPTION"] =
-	"Active la macro Rendre la pareille, qui lance votre amélioration sur le dernier joueur hors de votre groupe qui vous a amélioré."
+	"Active la macro et la fenêtre Améliorations au passage. La macro lance votre amélioration sur le dernier joueur hors de votre groupe qui vous a amélioré ; la fenêtre liste les joueurs qui l'ont fait. Désactiver cette option supprime la macro et ferme la fenêtre."
 -- %s is the macro's name.
 L["RETURN_BUFF_MENU_SUMMARY"] =
 	'Une pression sur votre macro "%s" lance votre amélioration sur le dernier joueur hors de votre groupe qui vous a amélioré.'
@@ -284,6 +286,7 @@ L["RETURN_BUFF_MENU_SUMMARY"] =
 L["RETURN_BUFF_MENU_AIMED"] = "Vise %s."
 L["RETURN_BUFF_MENU_AIMED_LEVEL"] = "Vise %s (niveau %d)."
 L["RETURN_BUFF_MENU_NOBODY"] = "Personne ne vous a amélioré dernièrement, elle lance donc sur votre cible."
+-- The first %s is the player who buffed you, %d their level; the last %s is the buff the macro casts on them.
 L["RETURN_BUFF_EXAMPLE"] = "%s vous a donné une amélioration en dernier, donc la macro lui lance %s."
 L["RETURN_BUFF_EXAMPLE_LEVEL"] = "%s (niveau %d) vous a amélioré en dernier, donc la macro lui lance %s."
 L["RETURN_BUFF_NONE"] = "Ce personnage ne connaît encore aucune amélioration à lancer sur d'autres joueurs."
@@ -294,14 +297,14 @@ L["RETURN_BUFF_HELP"] =
 	"Tant que personne ne vous a amélioré, la macro lance sur votre cible. Le jeu interdit aux add-ons de modifier les macros en combat. Une amélioration reçue en plein combat déplace donc la macro une fois le combat terminé."
 L["RETURN_BUFF_RANK_HELP"] =
 	"Elle lance le rang le plus élevé que le niveau de ce joueur permet. Si TFTB n'a pas pu voir son niveau, elle lance votre rang le plus élevé."
--- The Return the Favor window: its section on the panel, its switch and settings, and its own lines.
-L["RETURN_FAVOR_WINDOW_HEADER"] = "Fenêtre Rendre la pareille"
-L["RETURN_FAVOR_WINDOW_ENABLE"] = "Afficher la fenêtre Rendre la pareille"
+-- The Drive-By Buffs window: its section on the panel, its switch and settings, and its own lines.
+L["RETURN_FAVOR_WINDOW_HEADER"] = "Fenêtre Améliorations au passage"
+L["RETURN_FAVOR_WINDOW_ENABLE"] = "Afficher la fenêtre Améliorations au passage"
 L["RETURN_FAVOR_WINDOW_ENABLE_DESCRIPTION"] =
 	"Liste votre cible et les inconnus qui vous ont amélioré récemment, avec les améliorations que vous pouvez leur donner. Cliquez sur une icône pour la lancer sur eux ; faites un clic droit pour retirer un inconnu de la liste."
 L["RETURN_FAVOR_RESET_POSITION"] = "Réinitialiser la position"
 L["RETURN_FAVOR_RESET_POSITION_DESCRIPTION"] =
-	"Replace les fenêtres Rendre la pareille et Obtenir Good to Go là où elles apparaissent au départ."
+	"Replace les fenêtres Améliorations au passage et Obtenir Good to Go là où elles apparaissent au départ."
 L["RETURN_FAVOR_SECONDS"] = "Durée dans la liste"
 L["RETURN_FAVOR_SECONDS_DESCRIPTION"] =
 	"Définit combien de temps un inconnu reste dans la liste après sa dernière amélioration."
@@ -310,18 +313,24 @@ L["RETURN_FAVOR_BUFFS_DESCRIPTION"] =
 	"Définit lesquelles de vos améliorations la macro et la fenêtre proposent. Chaque joueur ne reçoit que celles adaptées à sa classe et à son niveau. Chaque personnage a sa propre liste."
 L["RETURN_FAVOR_GOOD_TO_GO"] =
 	"La Corvée d'améliorations de Good to Go liste ces joueurs, donc cette fenêtre reste masquée."
--- The window's line that puts the "- Return Buff" macro on the cursor; "Return Buff" is the macro's name.
-L["RETURN_FAVOR_MACRO_ROW"] = 'Utiliser la macro "Return Buff"'
+L["RETURN_FAVOR_CLOSED"] =
+	"Vous avez fermé la fenêtre. Elle revient à votre prochaine connexion, ou quand vous désactivez puis réactivez cette option."
+-- The window's and the mini-map menu's row that puts the macro on the cursor for an action bar, and its switch.
+L["RETURN_FAVOR_MACRO_ROW"] = 'Placer "Améliorations au passage" sur vos barres'
+L["RETURN_FAVOR_MACRO_REMINDER"] = "Afficher le rappel de macro"
+L["RETURN_FAVOR_MACRO_REMINDER_DESCRIPTION"] =
+	"Affiche dans la fenêtre et le menu de la minicarte une ligne pour placer la macro sur vos barres d'action, jusqu'à ce qu'elle y soit."
 L["RETURN_FAVOR_OPTIONS"] = "Options"
 -- An icon's tooltip: CAST is its Click, %s who the cast lands on; TAKE_OFF is its Right-Click; CLICK is the gray hint beside CAST.
 L["RETURN_FAVOR_TOOLTIP_CAST"] = "Lancer sur %s"
 L["RETURN_FAVOR_TOOLTIP_TAKE_OFF"] = "Retirer de la liste"
 L["RETURN_FAVOR_CLICK"] = "Clic"
--- The mini-map menu's switch for the window, under Return the Favor.
+-- The mini-map menu's switch for the window, under Drive-By Buffs.
 L["RETURN_FAVOR_MENU_WINDOW"] = "Fenêtre"
--- The mini-map menu's last line under Return the Favor, and the title of the window it opens.
+-- The mini-map menu's last line under Drive-By Buffs, and the title of the window it opens.
 L["GET_GOOD_TO_GO"] = "Obtenir Good to Go"
-L["GET_GOOD_TO_GO_ABOUT"] = "Rendre la pareille est une version allégée de la Corvée d'améliorations de Good to Go."
+L["GET_GOOD_TO_GO_ABOUT"] =
+	"Améliorations au passage est une version allégée de la Corvée d'améliorations de Good to Go."
 L["GET_GOOD_TO_GO_MORE"] =
 	"Envie d'être prêt pour le raid avec moins de préparation ? Good to Go garde vos sacs approvisionnés, repère les améliorations manquantes et tient à jour vos macros de consommables et de sorts."
 -- Sits right above the box holding Good to Go's CurseForge link.
@@ -402,6 +411,10 @@ L["WHISPER_RANDOM"] = "L'un d'eux est choisi au hasard ; une case vide est ignor
 -- Every Reset row's button, a whisper box's included.
 L["OPTIONS_RESET"] = "Réinitialiser"
 L["WHISPER_MESSAGE_RESET_DESCRIPTION"] = "Rétablit le texte par défaut du message chuchoté."
+-- Give Thanks' Reset, over its three message boxes.
+L["WHISPER_MESSAGES_RESET_DESCRIPTION"] = "Rétablit le texte par défaut du premier message et vide les deux autres."
+L["WHISPER_MESSAGES_RESET_CONFIRM"] =
+	"Réinitialiser les trois messages ? Le premier reprend le texte par défaut et les deux autres sont vidés."
 
 -- The whisper composer around every editable whisper's box, on Give Thanks and Good News.
 L["SEND_MESSAGES_IN"] = "Envoyer les messages en"
@@ -423,6 +436,8 @@ L["WHISPER_TEST_DESCRIPTION"] =
 -- The words every feature's state and every switch show.
 L["MENU_ON"] = "Activé"
 L["MENU_OFF"] = "Désactivé"
+-- The Drive-By Buffs Window row while its close button has the window hidden.
+L["MENU_CLOSED"] = "Fermée"
 L["MENU_TOGGLE"] = "Basculer"
 
 -- %d is how many more buffs the list leaves out.
@@ -439,9 +454,11 @@ L["MENU_PRAISE_DELAY"] = "Délai de remerciement"
 L["MENU_WHISPER"] = "Chuchotement de remerciement"
 L["MENU_PRINT"] = "Messages texte"
 L["MENU_SOUND"] = "Effets sonores"
+-- The heading over the Dispels & Cures switch: what else Give Thanks gives thanks for.
+L["MENU_ALSO_THANKS"] = "Remercie aussi pour"
 
 -- %d is how many emotes the Emotes List has checked.
-L["MENU_CHECKED"] = "%d cochés"
+L["MENU_CHECKED"] = "%d cochées"
 L["MENU_CHOOSE_EMOTES"] = "Choisir les emotes"
 L["MENU_RECENT"] = "Améliorations récentes"
 L["MENU_RECENT_HELP"] = "Cliquez pour ignorer cette amélioration sur ce personnage."

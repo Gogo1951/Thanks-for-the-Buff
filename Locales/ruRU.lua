@@ -20,9 +20,9 @@ L["CHAT_LOADED"] =
 L["CHAT_OPTIONS_IN_COMBAT"] =
 	"В целях безопасности окно настроек нельзя открыть во время боя."
 
--- Buff print out
+-- Buff print out: the player's name, then the buff they cast on you.
 L["MESSAGE_BUFFED"] = "%s накладывает на вас %s!"
--- %s is the Return the Favor macro's name.
+-- %s is the Drive-By Buffs macro's name.
 L["MESSAGE_BUFFED_RETURN"] = 'Нажмите макрос "%s", чтобы наложить бафф в ответ.'
 -- Dispels & Cures print out: the player's name, then the spell they cleared your debuff with.
 L["MESSAGE_CURED"] = "%s снимает с вас дебафф заклинанием %s!"
@@ -106,20 +106,20 @@ L["GIVE_THANKS_DESCRIPTION"] =
 L["GIVE_THANKS_LIST_PAUSED"] =
 	'Функция "%s" выключена, поэтому этот список не используется. Ее переключатель находится на странице "%s".'
 
--- Praise Limits
+-- Thanks Limits
 L["PRAISE_HEADER"] = "Ограничения благодарностей"
 L["PRAISE_DESCRIPTION"] =
 	"Эти настройки сдерживают и эмоцию, и шепот, чтобы волна баффов никогда не превратилась в спам."
 -- The dropdown values carry the unit, so these labels do not repeat it.
 L["GIVE_THANKS_OVERALL_COOLDOWN"] = "Задержка между благодарностями"
 L["GIVE_THANKS_OVERALL_COOLDOWN_DESCRIPTION"] =
-	"Задает задержку между одним раундом благодарностей и следующим, кто бы ни наложил на вас бафф. Установите ноль, чтобы благодарить за каждый бафф."
-L["GIVE_THANKS_SOURCE_COOLDOWN"] = "Задержка благодарности тому же игроку"
+	'Задает задержку между одним раундом благодарностей и следующим, кто бы ни наложил на вас бафф. Выберите "Выкл.", чтобы благодарить за каждый бафф.'
+L["GIVE_THANKS_SOURCE_COOLDOWN"] = "Задержка для того же игрока"
 L["GIVE_THANKS_SOURCE_COOLDOWN_DESCRIPTION"] =
-	"Задает задержку между благодарностями одному и тому же игроку. Установите ноль, чтобы благодарить за каждый бафф."
+	'Задает задержку между благодарностями одному и тому же игроку. Выберите "Выкл.", чтобы благодарить за каждый бафф.'
 L["GIVE_THANKS_MIN_DURATION"] = "Минимальная длительность баффа"
 L["GIVE_THANKS_MIN_DURATION_DESCRIPTION"] =
-	"Игнорирует баффы короче этого значения. Установите ноль, чтобы реагировать на каждый бафф."
+	'Игнорирует баффы короче этого значения. Выберите "Выкл.", чтобы реагировать на каждый бафф.'
 L["PRAISE_DELAY_ENABLE"] = "Включить задержку благодарности"
 L["PRAISE_DELAY_DESCRIPTION"] =
 	"Ненадолго откладывает шепот и эмоцию, чтобы благодарность не пришла в тот же миг, что и бафф. На уведомления это не влияет."
@@ -133,7 +133,7 @@ L["GIVE_THANKS_EMOTES_DESCRIPTION"] =
 -- Dispels & Cures
 L["DISPELS_HEADER"] = "Рассеивание и исцеление"
 L["DISPELS_DESCRIPTION"] =
-	"Благодарит игроков вне вашей группы, когда они снимают с вас дебафф, так же как за бафф."
+	"Благодарите игроков вне вашей группы, когда они снимают с вас дебафф, так же как за бафф."
 -- Follows DISPELS_DESCRIPTION on the one client where it only works out of combat.
 L["DISPELS_OUT_OF_COMBAT"] = "Работает только вне боя."
 L["DISPELS_ENABLE"] = "Включить рассеивание и исцеление"
@@ -160,7 +160,7 @@ L["NOTIFICATIONS_SOUND_ENABLE"] = "Включить звуковые эффек�
 L["NOTIFICATIONS_SOUND_DESCRIPTION"] =
 	"Воспроизводит звук при получении баффа. Слышите его только вы."
 L["OPTIONS_SOUND_PREVIEW_DESCRIPTION"] =
-	"Проиграть этот звук сейчас, включён звук или нет."
+	"Проиграть этот звук сейчас, включен звук или нет."
 
 --------------------------------------------------------------------------------
 -- Options: Good News
@@ -218,8 +218,7 @@ L["EMOTE_GROUP_VOICE"] = "Голос"
 L["EMOTE_GROUP_VOICE_DESCRIPTION"] = "Проигрывает голосовую реплику."
 L["EMOTE_GROUP_POSE"] = "Поза"
 L["EMOTE_GROUP_POSE_DESCRIPTION"] = "Держится, пока вы не двинетесь."
-L["EMOTES_RESET_DESCRIPTION"] =
-	"Возвращает в списке благодарственные эмоции по умолчанию."
+L["EMOTES_RESET_DESCRIPTION"] = "Возвращает в списке эмоции по умолчанию."
 L["EMOTES_RESET_CONFIRM"] = "Сбросить список эмоций к значениям по умолчанию?"
 
 --------------------------------------------------------------------------------
@@ -274,22 +273,24 @@ L["BUTTON_MACRO_ENABLE_DESCRIPTION"] =
 	"Создает макрос с именем %s и снова удаляет его, когда вы отключаете этот параметр."
 L["BUTTON_PICKUP"] = "Взять макрос"
 L["BUTTON_PICKUP_DESCRIPTION"] =
-	"Берёт макрос %s на курсор, чтобы вы могли положить его на панель команд."
+	"Берет макрос %s на курсор, чтобы вы могли положить его на панель команд."
+-- TRANSLATORS: keep {name} exactly as written; it is the token players type into the whisper.
 L["BUTTON_WHISPER_DESCRIPTION"] =
-	"Задает, что эта кнопка шепчет вашей цели. {name} заменяется её именем. Оставьте поле пустым, чтобы ничего не шептать."
+	"Задает, что эта кнопка шепчет вашей цели. {name} заменяется ее именем. Оставьте поле пустым, чтобы ничего не шептать."
+-- TRANSLATORS: %s is the token {name}, drawn in blue.
 L["BUTTON_TOKENS"] = "Подстановки: %s кого вы благодарите"
 
 --------------------------------------------------------------------------------
--- Options: Return the Favor
+-- Options: Drive-By Buffs
 --------------------------------------------------------------------------------
 
-L["TAB_RETURN_BUFF"] = "Ответная услуга"
+L["TAB_RETURN_BUFF"] = "Баффы мимоходом"
+-- %s is the macro's name.
 L["RETURN_BUFF_DESCRIPTION"] =
-	"Отплатите добром. Каждый раз, когда игрок не из вашей группы накладывает на вас бафф, макрос %s нацеливается на него, и одно нажатие возвращает ему ваш бафф."
-L["RETURN_BUFF_ENABLE_DESCRIPTION"] =
-	"Создает макрос %s, который накладывает ваш бафф на последнего игрока не из вашей группы, наложившего бафф на вас, и удаляет его, когда вы выключаете эту настройку."
+	"Накладывайте баффы на игроков мимоходом. Каждый раз, когда игрок не из вашей группы накладывает на вас бафф, макрос %s нацеливается на него, и одно нажатие возвращает ему ваш бафф."
+L["RETURN_BUFF_ENABLE"] = 'Включить "Баффы мимоходом"'
 L["RETURN_BUFF_FEATURE_DESCRIPTION"] =
-	"Включает макрос для ответной услуги, который накладывает ваш бафф на последнего игрока не из вашей группы, наложившего бафф на вас."
+	'Включает макрос и окно "Баффы мимоходом". Макрос накладывает ваш бафф на последнего игрока не из вашей группы, наложившего бафф на вас, а окно показывает таких игроков. При выключении этой настройки макрос удаляется, а окно закрывается.'
 -- %s is the macro's name.
 L["RETURN_BUFF_MENU_SUMMARY"] =
 	'Одно нажатие макроса "%s" накладывает ваш бафф на последнего игрока не из вашей группы, наложившего бафф на вас.'
@@ -298,6 +299,7 @@ L["RETURN_BUFF_MENU_AIMED"] = "Нацелен на %s."
 L["RETURN_BUFF_MENU_AIMED_LEVEL"] = "Нацелен на %s (уровень %d)."
 L["RETURN_BUFF_MENU_NOBODY"] =
 	"В последнее время никто не накладывал на вас бафф, поэтому макрос применяется к вашей цели."
+-- The first %s is the player who buffed you, %d their level; the last %s is the buff the macro casts on them.
 L["RETURN_BUFF_EXAMPLE"] =
 	"Последним вас баффнул %s, поэтому макрос наложит на него %s."
 L["RETURN_BUFF_EXAMPLE_LEVEL"] =
@@ -311,14 +313,14 @@ L["RETURN_BUFF_HELP"] =
 	"Пока никто не наложил на вас бафф, макрос применяется к вашей цели. Игра не дает аддонам менять макросы в бою, поэтому бафф, полученный посреди боя, перенацелит макрос после окончания боя."
 L["RETURN_BUFF_RANK_HELP"] =
 	"Макрос применяет наивысший ранг, доступный для уровня этого игрока. Если TFTB не увидел его уровень, применяется ваш наивысший ранг."
--- The Return the Favor window: its section on the panel, its switch and settings, and its own lines.
-L["RETURN_FAVOR_WINDOW_HEADER"] = 'Окно "Ответная услуга"'
-L["RETURN_FAVOR_WINDOW_ENABLE"] = 'Показывать окно "Ответная услуга"'
+-- The Drive-By Buffs window: its section on the panel, its switch and settings, and its own lines.
+L["RETURN_FAVOR_WINDOW_HEADER"] = 'Окно "Баффы мимоходом"'
+L["RETURN_FAVOR_WINDOW_ENABLE"] = 'Показывать окно "Баффы мимоходом"'
 L["RETURN_FAVOR_WINDOW_ENABLE_DESCRIPTION"] =
 	"Показывает вашу цель и незнакомцев, которые недавно наложили на вас бафф, и баффы, которые вы можете им дать. Щелкните значок, чтобы применить его к ним; щелкните правой кнопкой, чтобы убрать незнакомца из списка."
 L["RETURN_FAVOR_RESET_POSITION"] = "Сбросить положение"
 L["RETURN_FAVOR_RESET_POSITION_DESCRIPTION"] =
-	'Возвращает окна "Ответная услуга" и "Установить Good to Go" туда, где они появляются изначально.'
+	'Возвращает окна "Баффы мимоходом" и "Установить Good to Go" туда, где они появляются изначально.'
 L["RETURN_FAVOR_SECONDS"] = "Сколько держать в списке"
 L["RETURN_FAVOR_SECONDS_DESCRIPTION"] =
 	"Задает, как долго незнакомец остается в списке после своего последнего баффа."
@@ -327,19 +329,24 @@ L["RETURN_FAVOR_BUFFS_DESCRIPTION"] =
 	"Задает, какие из ваших баффов предлагают макрос и окно. Каждый игрок получает только те, что подходят его классу и уровню. У каждого персонажа свой список."
 L["RETURN_FAVOR_GOOD_TO_GO"] =
 	'"Дежурство по баффам" из Good to Go показывает этих игроков, поэтому это окно скрыто.'
--- The window's line that puts the "- Return Buff" macro on the cursor; "Return Buff" is the macro's name.
-L["RETURN_FAVOR_MACRO_ROW"] = 'Использовать макрос "Return Buff"'
-L["RETURN_FAVOR_OPTIONS"] = "Параметры"
+L["RETURN_FAVOR_CLOSED"] =
+	"Вы закрыли окно. Оно вернется при следующем входе в игру или когда вы выключите и снова включите этот параметр."
+-- The window's and the mini-map menu's row that puts the macro on the cursor for an action bar, and its switch.
+L["RETURN_FAVOR_MACRO_ROW"] = 'Разместить "Баффы мимоходом" на панелях'
+L["RETURN_FAVOR_MACRO_REMINDER"] = "Показывать напоминание о макросе"
+L["RETURN_FAVOR_MACRO_REMINDER_DESCRIPTION"] =
+	"Показывает в окне и в меню у миникарты строку, которая помогает разместить макрос на панелях команд, пока его там нет."
+L["RETURN_FAVOR_OPTIONS"] = "Настройки"
 -- An icon's tooltip: CAST is its Click, %s who the cast lands on; TAKE_OFF is its Right-Click; CLICK is the gray hint beside CAST.
 L["RETURN_FAVOR_TOOLTIP_CAST"] = "Применить к игроку %s"
 L["RETURN_FAVOR_TOOLTIP_TAKE_OFF"] = "Убрать из списка"
 L["RETURN_FAVOR_CLICK"] = "Клик"
--- The mini-map menu's switch for the window, under Return the Favor.
+-- The mini-map menu's switch for the window, under Drive-By Buffs.
 L["RETURN_FAVOR_MENU_WINDOW"] = "Окно"
--- The mini-map menu's last line under Return the Favor, and the title of the window it opens.
+-- The mini-map menu's last line under Drive-By Buffs, and the title of the window it opens.
 L["GET_GOOD_TO_GO"] = "Установить Good to Go"
 L["GET_GOOD_TO_GO_ABOUT"] =
-	'"Ответная услуга" является облегченной версией "Дежурства по баффам" из Good to Go.'
+	'Функция "Баффы мимоходом" является облегченной версией "Дежурства по баффам" из Good to Go.'
 L["GET_GOOD_TO_GO_MORE"] =
 	"Хотите быть готовы к рейду с меньшей подготовкой? Good to Go пополняет ваши сумки, замечает недостающие баффы и поддерживает в актуальном состоянии макросы расходников и заклинаний."
 -- Sits right above the box holding Good to Go's CurseForge link.
@@ -429,6 +436,11 @@ L["WHISPER_RANDOM"] =
 -- Every Reset row's button, a whisper box's included.
 L["OPTIONS_RESET"] = "Сбросить"
 L["WHISPER_MESSAGE_RESET_DESCRIPTION"] = "Возвращает текст шепота к стандартному."
+-- Give Thanks' Reset, over its three message boxes.
+L["WHISPER_MESSAGES_RESET_DESCRIPTION"] =
+	"Возвращает первый текст к стандартному и очищает два других."
+L["WHISPER_MESSAGES_RESET_CONFIRM"] =
+	"Сбросить все три текста? Первый вернется к стандартному, а два других будут очищены."
 
 -- The whisper composer around every editable whisper's box, on Give Thanks and Good News.
 L["SEND_MESSAGES_IN"] = "Язык сообщений"
@@ -451,10 +463,12 @@ L["WHISPER_TEST_DESCRIPTION"] =
 -- The words every feature's state and every switch show.
 L["MENU_ON"] = "Вкл."
 L["MENU_OFF"] = "Выкл."
+-- The Drive-By Buffs Window row while its close button has the window hidden.
+L["MENU_CLOSED"] = "Закрыто"
 L["MENU_TOGGLE"] = "Переключить"
 
 -- %d is how many more buffs the list leaves out.
-L["MENU_MORE"] = "Ещё %d"
+L["MENU_MORE"] = "Еще %d"
 
 -- The button click that does what a menu row does, gray at the row's right.
 L["MENU_CLICK_RIGHT"] = "Правый клик"
@@ -467,6 +481,8 @@ L["MENU_PRAISE_DELAY"] = "Задержка благодарности"
 L["MENU_WHISPER"] = "Шепот благодарности"
 L["MENU_PRINT"] = "Текстовые сообщения"
 L["MENU_SOUND"] = "Звуковые эффекты"
+-- The heading over the Dispels & Cures switch: what else Give Thanks gives thanks for.
+L["MENU_ALSO_THANKS"] = "Также благодарит за"
 
 -- %d is how many emotes the Emotes List has checked.
 L["MENU_CHECKED"] = "%d отмечено"

@@ -6,9 +6,10 @@ local Kit = ns.OptionsKit
 local GetColor = ns.GetColor
 
 --[[
-    The whisper, emote and icon rows: a caption-sized label and the control
-    taking the rest of the row, so a full sentence stays readable while it is
-    being edited. Reset sits on its own row under the box.
+    The whisper row: a caption-sized label and the box taking the rest of the
+    row, so a full sentence stays readable while it is being edited. Reset sits
+    on its own row under the box. The emote and icon dropdowns are plain label
+    rows, in the columns every other dropdown uses.
 ]]
 local CAPTION_WIDTH = 0.9
 local CONTROL_WIDTH = Kit.ROW_WIDTH - CAPTION_WIDTH
@@ -194,7 +195,7 @@ local function AddButtonSection(args, button, index)
 	-- The icon row closes the section, under the emote row or grid.
 	args["space_d" .. index] = Kit.Spacer(base + 11, sectionHidden)
 	local choices, choiceOrder = IconChoices()
-	args["iconSelect" .. index] = CaptionRow(base + 12, sectionHidden, L["BUTTON_ICON"], {
+	args["iconSelect" .. index] = Kit.LabelRow(base + 12, sectionHidden, L["BUTTON_ICON"], {
 		type = "select",
 		desc = L["BUTTON_ICON_DESCRIPTION"],
 		values = choices,
@@ -217,7 +218,7 @@ local function AddButtonSection(args, button, index)
 	]]
 	if button.singleEmote then
 		local values, sorting = ns.GetEmoteSelectChoices()
-		args["emoteSelect" .. index] = CaptionRow(base + 9, sectionHidden, L["BUTTON_EMOTE"], {
+		args["emoteSelect" .. index] = Kit.LabelRow(base + 9, sectionHidden, L["BUTTON_EMOTE"], {
 			type = "select",
 			desc = L["BUTTON_EMOTE_DESCRIPTION"],
 			values = values,

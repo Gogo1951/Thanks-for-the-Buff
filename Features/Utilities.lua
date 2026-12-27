@@ -17,6 +17,27 @@ function ns.GetColor(key)
 end
 
 --------------------------------------------------------------------------------
+-- Text
+--------------------------------------------------------------------------------
+
+--[[
+    Names and messages are UTF-8 and Lua works on bytes, so these touch only
+    plain ASCII bytes: %s and string.lower can damage an accented, Korean or
+    Chinese letter on some computers.
+]]
+function ns.TrimText(text)
+	return ((text or ""):match("^[ \t\r\n]*(.-)[ \t\r\n]*$"))
+end
+
+function ns.CollapseSpaces(text)
+	return ((text or ""):gsub("[ \t\r\n]+", " "))
+end
+
+function ns.LowerAscii(text)
+	return ((text or ""):gsub("[A-Z]", string.lower))
+end
+
+--------------------------------------------------------------------------------
 -- Client Emote Catalog
 --------------------------------------------------------------------------------
 
@@ -90,7 +111,7 @@ local function BuildEmoteCatalog()
 
 	-- Case-insensitive, so a locale that capitalizes some commands still reads A to Z.
 	table.sort(emoteCatalog, function(a, b)
-		return a.command:lower() < b.command:lower()
+		return ns.LowerAscii(a.command) < ns.LowerAscii(b.command)
 	end)
 end
 

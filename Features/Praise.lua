@@ -2,7 +2,7 @@ local _, ns = ...
 local Data = ns.Data
 
 --[[
-    Reacting to a stranger's buff: the praise cooldowns, the emote target, and
+    Reacting to a stranger's buff: the thanks cooldowns, the emote target, and
     the print, sound, whisper and emote the Give Thanks panel offers.
     Buff-Tracking classifies the event and calls ns.HandleStrangersBuff.
 ]]
@@ -54,8 +54,8 @@ end
     self-only prints (which fire on every buff) they must not repeat: a player who
     rebuffs you several times is thanked at most once per window, which also keeps
     us clear of Blizzard's whisper spam squelch. Keyed by GUID under a "whisper:"
-    namespace so it never collides with the praise cooldowns on the same
-    GUID, and it sits underneath the user-set praise cooldowns as a floor they
+    namespace so it never collides with the thanks cooldowns on the same
+    GUID, and it sits underneath the user-set thanks cooldowns as a floor they
     cannot lower. Checks and stamps in one call, and only stamps when a whisper is
     actually cleared to send, so the window is measured from the last whisper we sent.
 ]]
@@ -220,13 +220,13 @@ end
 --[[
     Send the praise: the thank-you whisper, the emote, or both. Every gate -- the
     toggles, the cooldowns, the whisper throttle, the combat check -- is settled
-    by the caller before the timer is armed, so the Praise Delay holds back
+    by the caller before the timer is armed, so the Thanks Delay holds back
     delivery only; a burst of buffs can't slip past a cooldown by landing inside
     the delay window.
 
     Two things are deliberately decided late instead, when the emote actually
     fires. The emote blockers (ns.GetEmoteBlocker: combat, a cast in progress,
-    a fishing pole in hand), because the Praise Delay is long enough to start a
+    a fishing pole in hand), because the Thanks Delay is long enough to start a
     fight or a cast. And the emote target: ResolveEmoteTarget hands
     back a live unit token, and "target", "focus", and "mouseover" all name
     whoever you are pointing at in that instant -- resolve it early and a delayed
@@ -237,6 +237,10 @@ end
 ]]
 local function DeliverPraise(db, guid, name, link, whisperAllowed, emoteAllowed)
 	local function Praise()
+		-- Switched off during the Thanks Delay: nothing goes out.
+		if not db.enabled then
+			return
+		end
 		if whisperAllowed then
 			ns:WhisperThanks(name, link, PickWhisper(db))
 		end
@@ -255,12 +259,12 @@ end
 
 --[[
     The praise itself, once a buff has cleared every check that doesn't wait:
-    the two praise cooldowns, the whisper throttle and the emote blockers, then
+    the two thanks cooldowns, the whisper throttle and the emote blockers, then
     the delivery.
 ]]
 local function TryPraise(db, sourceGUID, sourceName, link)
 	--[[
-        Two praise cooldowns, both user settings: the overall one keeps a
+        Two thanks cooldowns, both user settings: the overall one keeps a
         mass-buff moment from turning into a chain of thank-yous, the per-source
         one keeps a single player from being praised over and over. Neither is
         spent unless praise is cleared to go out, so a buff that arrives while you
@@ -290,9 +294,11 @@ local function TryPraise(db, sourceGUID, sourceName, link)
 end
 
 local function HandleStrangersBuff(sourceGUID, sourceName, spellID)
-	-- Return Buff aims at whoever this was, at their level, whether or not Give Thanks is on; the Return the Favor window lists them.
-	ns.SetBuffBackTarget(sourceName, sourceGUID)
-	ns.NoteFavor(sourceGUID, sourceName)
+	-- Drive-By Buffs, on its own switch: its macro aims at whoever this was, at their level, and its window lists them.
+	if ns.IsFeatureOn("buffBack") then
+		ns.SetBuffBackTarget(sourceName, sourceGUID)
+		ns.NoteFavor(sourceGUID, sourceName)
+	end
 
 	local db = ns.db.profile.strangers
 	if not db.enabled then
@@ -362,7 +368,7 @@ ns.HandleStrangersBuff = HandleStrangersBuff
     spellID. The same reaction as a buff -- print, sound, then the praise under
     the same cooldowns, delay and combat hold -- with the cure's link as
     {spell}. A cure leaves no buff behind, so the minimum buff duration,
-    Ignored Buffs and Return the Favor's target don't apply.
+    Ignored Buffs and Drive-By Buffs' target don't apply.
 ]]
 function ns.HandleStrangersCure(sourceGUID, sourceName, spellID)
 	local db = ns.db.profile.strangers
