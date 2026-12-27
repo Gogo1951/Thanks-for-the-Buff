@@ -19,9 +19,9 @@ L["CHAT_LOADED"] =
 	"버전 %s. 설정(이 메시지를 끄는 옵션 포함)은 설정 > 애드온 > Thanks for the Buff (TFTB)에 있습니다. 이 애드온이 마음에 드시나요? 친구에게 알려 주시거나, CurseForge에서 즐겨찾기에 추가하거나, GitHub에서 Star를 눌러 주세요. (="
 L["CHAT_OPTIONS_IN_COMBAT"] = "안전을 위해 전투 중에는 설정 인터페이스를 열 수 없습니다."
 
--- Buff print out
+-- Buff print out: the player's name, then the buff they cast on you.
 L["MESSAGE_BUFFED"] = "%s님이 당신에게 %s 버프를 주었습니다!"
--- %s is the Return the Favor macro's name.
+-- %s is the Drive-By Buffs macro's name.
 L["MESSAGE_BUFFED_RETURN"] = '"%s" 매크로를 누르면 버프를 되돌려 줄 수 있습니다.'
 -- Dispels & Cures print out: the player's name, then the spell they cleared your debuff with.
 L["MESSAGE_CURED"] = "%s님이 %s 주문으로 당신을 치료했습니다!"
@@ -102,20 +102,20 @@ L["GIVE_THANKS_DESCRIPTION"] = "야외에서 파티 외부의 플레이어가 �
 L["GIVE_THANKS_LIST_PAUSED"] =
 	"%s 기능이 꺼져 있어 이 목록은 사용되지 않습니다. 켜고 끄는 설정은 %s 페이지에 있습니다."
 
--- Praise Limits
+-- Thanks Limits
 L["PRAISE_HEADER"] = "감사 표시 제한"
 L["PRAISE_DESCRIPTION"] =
 	"감정 표현과 귓속말을 모두 제한하여, 버프가 한꺼번에 몰려와도 도배가 되지 않게 합니다."
 -- The dropdown values carry the unit, so these labels do not repeat it.
 L["GIVE_THANKS_OVERALL_COOLDOWN"] = "감사 표시 대기시간"
 L["GIVE_THANKS_OVERALL_COOLDOWN_DESCRIPTION"] =
-	"누가 버프를 주었든, 한 차례 감사 표시와 다음 감사 표시 사이의 대기시간을 설정합니다. 0으로 설정하면 모든 버프에 감사를 표합니다."
-L["GIVE_THANKS_SOURCE_COOLDOWN"] = "같은 플레이어 감사 표시 대기시간"
+	"누가 버프를 주었든, 한 차례 감사 표시와 다음 감사 표시 사이의 대기시간을 설정합니다. 꺼짐으로 설정하면 모든 버프에 감사를 표합니다."
+L["GIVE_THANKS_SOURCE_COOLDOWN"] = "같은 플레이어 대기시간"
 L["GIVE_THANKS_SOURCE_COOLDOWN_DESCRIPTION"] =
-	"같은 플레이어에게 감사를 표하는 사이의 대기시간을 설정합니다. 0으로 설정하면 모든 버프에 감사를 표합니다."
+	"같은 플레이어에게 감사를 표하는 사이의 대기시간을 설정합니다. 꺼짐으로 설정하면 모든 버프에 감사를 표합니다."
 L["GIVE_THANKS_MIN_DURATION"] = "최소 버프 지속시간"
 L["GIVE_THANKS_MIN_DURATION_DESCRIPTION"] =
-	"이보다 짧은 버프는 무시합니다. 0으로 설정하면 모든 버프에 반응합니다."
+	"이보다 짧은 버프는 무시합니다. 꺼짐으로 설정하면 모든 버프에 반응합니다."
 L["PRAISE_DELAY_ENABLE"] = "감사 표시 지연 활성화"
 L["PRAISE_DELAY_DESCRIPTION"] =
 	"귓속말과 감정 표현을 보내기 전에 잠시 기다려, 버프와 같은 순간에 감사가 전달되지 않도록 합니다. 알림은 영향을 받지 않습니다."
@@ -211,7 +211,7 @@ L["EMOTE_GROUP_VOICE"] = "음성"
 L["EMOTE_GROUP_VOICE_DESCRIPTION"] = "음성 대사를 재생합니다."
 L["EMOTE_GROUP_POSE"] = "자세"
 L["EMOTE_GROUP_POSE_DESCRIPTION"] = "움직일 때까지 유지됩니다."
-L["EMOTES_RESET_DESCRIPTION"] = "목록을 기본 감사 감정 표현으로 되돌립니다."
+L["EMOTES_RESET_DESCRIPTION"] = "목록을 기본 감정 표현으로 되돌립니다."
 L["EMOTES_RESET_CONFIRM"] = "감정 표현 목록을 기본값으로 초기화할까요?"
 
 --------------------------------------------------------------------------------
@@ -266,21 +266,23 @@ L["BUTTON_MACRO_ENABLE_DESCRIPTION"] =
 	"%s(이)라는 이름의 매크로를 만들고, 이 설정을 끄면 다시 삭제합니다."
 L["BUTTON_PICKUP"] = "매크로 집기"
 L["BUTTON_PICKUP_DESCRIPTION"] = "%s 매크로를 커서에 올려 행동 단축바에 놓을 수 있게 합니다."
+-- TRANSLATORS: keep {name} exactly as written; it is the token players type into the whisper.
 L["BUTTON_WHISPER_DESCRIPTION"] =
 	"이 버튼이 대상에게 보낼 귓속말을 설정합니다. {name}은 대상의 이름으로 바뀝니다. 비워 두면 귓속말을 보내지 않습니다."
+-- TRANSLATORS: %s is the token {name}, drawn in blue.
 L["BUTTON_TOKENS"] = "토큰: %s 감사할 대상"
 
 --------------------------------------------------------------------------------
--- Options: Return the Favor
+-- Options: Drive-By Buffs
 --------------------------------------------------------------------------------
 
-L["TAB_RETURN_BUFF"] = "은혜 갚기"
+L["TAB_RETURN_BUFF"] = "지나가며 버프 주기"
+-- %s is the macro's name.
 L["RETURN_BUFF_DESCRIPTION"] =
-	"받은 호의를 돌려주세요. 파티 밖의 플레이어가 버프를 걸어 줄 때마다 %s 매크로가 그 플레이어를 대상으로 삼으므로, 한 번 누르면 내 버프를 돌려줄 수 있습니다."
-L["RETURN_BUFF_ENABLE_DESCRIPTION"] =
-	"나에게 마지막으로 버프를 걸어 준 파티 밖 플레이어에게 내 버프를 시전하는 %s 매크로를 만들고, 이 옵션을 끄면 다시 삭제합니다."
+	"지나가며 다른 플레이어에게 버프를 걸어 주세요. 파티 밖의 플레이어가 버프를 걸어 줄 때마다 %s 매크로가 그 플레이어를 대상으로 삼으므로, 한 번 누르면 내 버프를 돌려줄 수 있습니다."
+L["RETURN_BUFF_ENABLE"] = "지나가며 버프 주기 활성화"
 L["RETURN_BUFF_FEATURE_DESCRIPTION"] =
-	"나에게 마지막으로 버프를 걸어 준 파티 밖 플레이어에게 내 버프를 시전하는 은혜 갚기 매크로를 켭니다."
+	"지나가며 버프 주기 매크로와 창을 켭니다. 매크로는 나에게 마지막으로 버프를 걸어 준 파티 밖 플레이어에게 내 버프를 시전하고, 창은 버프를 걸어 준 플레이어를 보여 줍니다. 이 옵션을 끄면 매크로가 삭제되고 창이 닫힙니다."
 -- %s is the macro's name.
 L["RETURN_BUFF_MENU_SUMMARY"] =
 	'"%s" 매크로를 한 번 누르면 나에게 마지막으로 버프를 걸어 준 파티 밖 플레이어에게 내 버프를 시전합니다.'
@@ -289,6 +291,7 @@ L["RETURN_BUFF_MENU_AIMED"] = "%s님을 대상으로 합니다."
 L["RETURN_BUFF_MENU_AIMED_LEVEL"] = "%s님(%d레벨)을 대상으로 합니다."
 L["RETURN_BUFF_MENU_NOBODY"] =
 	"최근에 버프를 걸어 준 플레이어가 없어 현재 대상에게 시전합니다."
+-- The first %s is the player who buffed you, %d their level; the last %s is the buff the macro casts on them.
 L["RETURN_BUFF_EXAMPLE"] =
 	"마지막으로 %s님이 버프를 줬으므로 매크로가 그 플레이어에게 %s을(를) 겁니다."
 L["RETURN_BUFF_EXAMPLE_LEVEL"] =
@@ -301,14 +304,14 @@ L["RETURN_BUFF_HELP"] =
 	"누군가 버프를 걸어 주기 전까지 매크로는 현재 대상에게 시전합니다. 게임이 전투 중 애드온의 매크로 변경을 막기 때문에, 전투 중에 받은 버프는 전투가 끝난 뒤 매크로에 반영됩니다."
 L["RETURN_BUFF_RANK_HELP"] =
 	"그 플레이어의 레벨이 받을 수 있는 가장 높은 등급을 시전합니다. TFTB가 레벨을 확인하지 못했다면 내 최고 등급을 시전합니다."
--- The Return the Favor window: its section on the panel, its switch and settings, and its own lines.
-L["RETURN_FAVOR_WINDOW_HEADER"] = "은혜 갚기 창"
-L["RETURN_FAVOR_WINDOW_ENABLE"] = "은혜 갚기 창 표시"
+-- The Drive-By Buffs window: its section on the panel, its switch and settings, and its own lines.
+L["RETURN_FAVOR_WINDOW_HEADER"] = "지나가며 버프 주기 창"
+L["RETURN_FAVOR_WINDOW_ENABLE"] = "지나가며 버프 주기 창 표시"
 L["RETURN_FAVOR_WINDOW_ENABLE_DESCRIPTION"] =
 	"내 대상과 최근에 나에게 버프를 걸어 준 낯선 사람, 그리고 내가 줄 수 있는 버프를 보여 줍니다. 아이콘을 클릭하면 그 사람에게 시전하고, 오른쪽 클릭하면 낯선 사람을 목록에서 제거합니다."
 L["RETURN_FAVOR_RESET_POSITION"] = "위치 초기화"
 L["RETURN_FAVOR_RESET_POSITION_DESCRIPTION"] =
-	"은혜 갚기 창과 Good to Go 받기 창을 처음 나타나는 위치로 되돌립니다."
+	"지나가며 버프 주기 창과 Good to Go 받기 창을 처음 나타나는 위치로 되돌립니다."
 L["RETURN_FAVOR_SECONDS"] = "목록 유지 시간"
 L["RETURN_FAVOR_SECONDS_DESCRIPTION"] =
 	"낯선 사람이 마지막 버프 후 목록에 남아 있는 시간을 설정합니다."
@@ -317,18 +320,24 @@ L["RETURN_FAVOR_BUFFS_DESCRIPTION"] =
 	"매크로와 창에서 제공할 내 버프를 설정합니다. 각 플레이어는 직업과 레벨에 맞는 버프만 받습니다. 캐릭터마다 목록을 따로 가집니다."
 L["RETURN_FAVOR_GOOD_TO_GO"] =
 	"Good to Go의 버프 당번이 이 플레이어들을 표시하고 있어 이 창은 숨겨집니다."
--- The window's line that puts the "- Return Buff" macro on the cursor; "Return Buff" is the macro's name.
-L["RETURN_FAVOR_MACRO_ROW"] = '"Return Buff" 매크로 사용'
+L["RETURN_FAVOR_CLOSED"] =
+	"창을 닫았습니다. 다음에 접속하거나 이 설정을 껐다 켜면 다시 나타납니다."
+-- The window's and the mini-map menu's row that puts the macro on the cursor for an action bar, and its switch.
+L["RETURN_FAVOR_MACRO_ROW"] = '"지나가며 버프 주기"를 단축바에 배치'
+L["RETURN_FAVOR_MACRO_REMINDER"] = "매크로 알림 표시"
+L["RETURN_FAVOR_MACRO_REMINDER_DESCRIPTION"] =
+	"매크로가 행동 단축바에 놓일 때까지, 창과 미니맵 메뉴에 매크로를 행동 단축바에 배치하는 줄을 표시합니다."
 L["RETURN_FAVOR_OPTIONS"] = "설정"
 -- An icon's tooltip: CAST is its Click, %s who the cast lands on; TAKE_OFF is its Right-Click; CLICK is the gray hint beside CAST.
 L["RETURN_FAVOR_TOOLTIP_CAST"] = "%s에게 시전"
 L["RETURN_FAVOR_TOOLTIP_TAKE_OFF"] = "목록에서 제거"
 L["RETURN_FAVOR_CLICK"] = "클릭"
--- The mini-map menu's switch for the window, under Return the Favor.
+-- The mini-map menu's switch for the window, under Drive-By Buffs.
 L["RETURN_FAVOR_MENU_WINDOW"] = "창"
--- The mini-map menu's last line under Return the Favor, and the title of the window it opens.
+-- The mini-map menu's last line under Drive-By Buffs, and the title of the window it opens.
 L["GET_GOOD_TO_GO"] = "Good to Go 받기"
-L["GET_GOOD_TO_GO_ABOUT"] = "은혜 갚기는 Good to Go의 버프 당번을 가볍게 만든 버전입니다."
+L["GET_GOOD_TO_GO_ABOUT"] =
+	"지나가며 버프 주기는 Good to Go의 버프 당번을 가볍게 만든 버전입니다."
 L["GET_GOOD_TO_GO_MORE"] =
 	"준비는 덜 하고 공격대는 바로 가고 싶으신가요? Good to Go는 가방을 채워 두고, 빠진 버프를 찾아내고, 소모품과 주문 매크로를 최신 상태로 유지합니다."
 -- Sits right above the box holding Good to Go's CurseForge link.
@@ -409,6 +418,11 @@ L["WHISPER_RANDOM"] = "하나가 무작위로 선택되며, 빈 칸은 건너뜁
 -- Every Reset row's button, a whisper box's included.
 L["OPTIONS_RESET"] = "초기화"
 L["WHISPER_MESSAGE_RESET_DESCRIPTION"] = "귓속말 메시지를 기본 문구로 되돌립니다."
+-- Give Thanks' Reset, over its three message boxes.
+L["WHISPER_MESSAGES_RESET_DESCRIPTION"] =
+	"첫 번째 메시지를 기본 문구로 되돌리고 나머지 두 개를 비웁니다."
+L["WHISPER_MESSAGES_RESET_CONFIRM"] =
+	"메시지 세 개를 모두 초기화할까요? 첫 번째는 기본 문구로 돌아가고 나머지 두 개는 비워집니다."
 
 -- The whisper composer around every editable whisper's box, on Give Thanks and Good News.
 L["SEND_MESSAGES_IN"] = "메시지 언어"
@@ -430,6 +444,8 @@ L["WHISPER_TEST_DESCRIPTION"] =
 -- The words every feature's state and every switch show.
 L["MENU_ON"] = "켜짐"
 L["MENU_OFF"] = "꺼짐"
+-- The Drive-By Buffs Window row while its close button has the window hidden.
+L["MENU_CLOSED"] = "닫힘"
 L["MENU_TOGGLE"] = "전환"
 
 -- %d is how many more buffs the list leaves out.
@@ -439,13 +455,15 @@ L["MENU_MORE"] = "외 %d개"
 L["MENU_CLICK_RIGHT"] = "우클릭"
 
 -- The menu's Options row.
-L["MENU_OPTIONS"] = "TFTB 옵션"
+L["MENU_OPTIONS"] = "TFTB 설정"
 
 -- Give Thanks: the switches, named without their Enable.
 L["MENU_PRAISE_DELAY"] = "감사 표시 지연"
 L["MENU_WHISPER"] = "감사하기 귓속말"
 L["MENU_PRINT"] = "텍스트 알림"
 L["MENU_SOUND"] = "효과음"
+-- The heading over the Dispels & Cures switch: what else Give Thanks gives thanks for.
+L["MENU_ALSO_THANKS"] = "그 외 감사 대상"
 
 -- %d is how many emotes the Emotes List has checked.
 L["MENU_CHECKED"] = "%d개 선택됨"

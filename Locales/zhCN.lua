@@ -19,9 +19,9 @@ L["CHAT_LOADED"] =
 	"版本 %s。设置（包括关闭此消息的选项）位于 选项 > 插件 > Thanks for the Buff (TFTB)。喜欢这个插件吗？告诉你的朋友，在 CurseForge 上收藏它，或在 GitHub 上点个 Star。(="
 L["CHAT_OPTIONS_IN_COMBAT"] = "出于安全考虑，战斗中无法打开选项界面。"
 
--- Buff print out
+-- Buff print out: the player's name, then the buff they cast on you.
 L["MESSAGE_BUFFED"] = "%s 给你施放了 %s！"
--- %s is the Return the Favor macro's name.
+-- %s is the Drive-By Buffs macro's name.
 L["MESSAGE_BUFFED_RETURN"] = '按下你的 "%s" 宏即可回赠增益。'
 -- Dispels & Cures print out: the player's name, then the spell they cleared your debuff with.
 L["MESSAGE_CURED"] = "%s 用 %s 为你驱散了减益！"
@@ -99,19 +99,19 @@ L["GIVE_THANKS_DESCRIPTION"] = "在开放世界中，感谢队伍外的玩家为
 -- The first %s is the feature's name, shown in gold; the second is the page that holds its switch.
 L["GIVE_THANKS_LIST_PAUSED"] = '%s已关闭，因此不会使用此列表。它的开关在"%s"页面。'
 
--- Praise Limits
+-- Thanks Limits
 L["PRAISE_HEADER"] = "感谢限制"
 L["PRAISE_DESCRIPTION"] = "这些设置会同时限制表情和密语，即使增益接踵而至也不会刷屏。"
 -- The dropdown values carry the unit, so these labels do not repeat it.
 L["GIVE_THANKS_OVERALL_COOLDOWN"] = "感谢冷却时间"
 L["GIVE_THANKS_OVERALL_COOLDOWN_DESCRIPTION"] =
-	"设置两轮感谢之间的间隔，无论增益来自谁。设为零则对每个增益都表示感谢。"
-L["GIVE_THANKS_SOURCE_COOLDOWN"] = "同一玩家感谢冷却时间"
+	'设置两轮感谢之间的间隔，无论增益来自谁。设为"关闭"则对每个增益都表示感谢。'
+L["GIVE_THANKS_SOURCE_COOLDOWN"] = "同一玩家冷却时间"
 L["GIVE_THANKS_SOURCE_COOLDOWN_DESCRIPTION"] =
-	"设置对同一名玩家两次感谢之间的间隔。设为零则对每个增益都表示感谢。"
+	'设置对同一名玩家两次感谢之间的间隔。设为"关闭"则对每个增益都表示感谢。'
 L["GIVE_THANKS_MIN_DURATION"] = "最短增益持续时间"
 L["GIVE_THANKS_MIN_DURATION_DESCRIPTION"] =
-	"忽略持续时间短于此值的增益。设为零则对每个增益都作出反应。"
+	'忽略持续时间短于此值的增益。设为"关闭"则对每个增益都作出反应。'
 L["PRAISE_DELAY_ENABLE"] = "启用感谢延迟"
 L["PRAISE_DELAY_DESCRIPTION"] =
 	"在发送密语和表情前稍作等待，避免你的感谢与增益在同一瞬间出现。通知不受影响。"
@@ -199,7 +199,7 @@ L["EMOTE_GROUP_VOICE"] = "语音"
 L["EMOTE_GROUP_VOICE_DESCRIPTION"] = "播放一句语音。"
 L["EMOTE_GROUP_POSE"] = "姿态"
 L["EMOTE_GROUP_POSE_DESCRIPTION"] = "持续到你移动为止。"
-L["EMOTES_RESET_DESCRIPTION"] = "将列表恢复为默认的感谢表情。"
+L["EMOTES_RESET_DESCRIPTION"] = "将列表恢复为默认表情。"
 L["EMOTES_RESET_CONFIRM"] = "将表情列表重置为默认值？"
 
 --------------------------------------------------------------------------------
@@ -250,21 +250,23 @@ L["BUTTON_MACRO_ENABLE"] = '启用宏 "%s"'
 L["BUTTON_MACRO_ENABLE_DESCRIPTION"] = "创建一个名为 %s 的宏，关闭此项时会将其删除。"
 L["BUTTON_PICKUP"] = "拾取宏"
 L["BUTTON_PICKUP_DESCRIPTION"] = "将宏 %s 放到鼠标指针上，方便你拖到动作条上。"
+-- TRANSLATORS: keep {name} exactly as written; it is the token players type into the whisper.
 L["BUTTON_WHISPER_DESCRIPTION"] =
 	"设置此按钮向你的目标发送的密语。{name} 会替换为对方的名字。留空则不发送密语。"
+-- TRANSLATORS: %s is the token {name}, drawn in blue.
 L["BUTTON_TOKENS"] = "占位符：%s 你要感谢的人"
 
 --------------------------------------------------------------------------------
--- Options: Return the Favor
+-- Options: Drive-By Buffs
 --------------------------------------------------------------------------------
 
-L["TAB_RETURN_BUFF"] = "回报好意"
+L["TAB_RETURN_BUFF"] = "顺手增益"
+-- %s is the macro's name.
 L["RETURN_BUFF_DESCRIPTION"] =
-	"投桃报李。每当队伍外的玩家为你施加增益时，%s 宏就会以其为目标，按一下即可把你的增益回赠给对方。"
-L["RETURN_BUFF_ENABLE_DESCRIPTION"] =
-	"创建名为 %s 的宏，对最后一个为你施加增益的队伍外玩家施放你的增益；关闭此选项时会再次删除它。"
+	"路过时顺手为其他玩家施加增益。每当队伍外的玩家为你施加增益时，%s 宏就会以其为目标，按一下即可把你的增益回赠给对方。"
+L["RETURN_BUFF_ENABLE"] = "启用顺手增益"
 L["RETURN_BUFF_FEATURE_DESCRIPTION"] =
-	"开启回报好意宏，对最后一个为你施加增益的队伍外玩家施放你的增益。"
+	"开启顺手增益宏和窗口。宏会对最后一个为你施加增益的队伍外玩家施放你的增益，窗口会列出为你施加增益的玩家。关闭此选项时会删除宏并关闭窗口。"
 -- %s is the macro's name.
 L["RETURN_BUFF_MENU_SUMMARY"] =
 	'按一下你的"%s"宏，即可对最后一个为你施加增益的队伍外玩家施放你的增益。'
@@ -272,6 +274,7 @@ L["RETURN_BUFF_MENU_SUMMARY"] =
 L["RETURN_BUFF_MENU_AIMED"] = "已瞄准 %s。"
 L["RETURN_BUFF_MENU_AIMED_LEVEL"] = "已瞄准 %s（%d级）。"
 L["RETURN_BUFF_MENU_NOBODY"] = "最近没有人为你施加增益，所以会对你的当前目标施放。"
+-- The first %s is the player who buffed you, %d their level; the last %s is the buff the macro casts on them.
 L["RETURN_BUFF_EXAMPLE"] = "最后为你施加增益的是%s，所以宏会对其施放%s。"
 L["RETURN_BUFF_EXAMPLE_LEVEL"] = "最后为你施加增益的是%s（%d级），所以宏会对其施放%s。"
 L["RETURN_BUFF_NONE"] = "这个角色还不会可以对其他玩家施放的增益。"
@@ -281,32 +284,37 @@ L["RETURN_BUFF_HELP"] =
 	"在有人为你施加增益之前，宏会对你的当前目标施放。游戏不允许插件在战斗中修改宏，因此战斗中获得的增益会在战斗结束后才更新宏。"
 L["RETURN_BUFF_RANK_HELP"] =
 	"宏会施放该玩家等级可接受的最高等级。如果 TFTB 无法看到其等级，则施放你的最高等级。"
--- The Return the Favor window: its section on the panel, its switch and settings, and its own lines.
-L["RETURN_FAVOR_WINDOW_HEADER"] = "回报好意窗口"
-L["RETURN_FAVOR_WINDOW_ENABLE"] = "显示回报好意窗口"
+-- The Drive-By Buffs window: its section on the panel, its switch and settings, and its own lines.
+L["RETURN_FAVOR_WINDOW_HEADER"] = "顺手增益窗口"
+L["RETURN_FAVOR_WINDOW_ENABLE"] = "显示顺手增益窗口"
 L["RETURN_FAVOR_WINDOW_ENABLE_DESCRIPTION"] =
 	"列出你的目标和最近为你施加增益的陌生人，以及你可以给他们的增益。点击图标即可对其施放；右键点击可将陌生人从列表中移除。"
 L["RETURN_FAVOR_RESET_POSITION"] = "重置位置"
 L["RETURN_FAVOR_RESET_POSITION_DESCRIPTION"] =
-	"将“回报好意”和“获取 Good to Go”窗口放回它们最初出现的位置。"
+	'将"顺手增益"和"获取 Good to Go"窗口放回它们最初出现的位置。'
 L["RETURN_FAVOR_SECONDS"] = "列表保留时间"
 L["RETURN_FAVOR_SECONDS_DESCRIPTION"] = "设置陌生人在最后一次为你施加增益后留在列表中的时长。"
 L["RETURN_FAVOR_BUFFS"] = "提供的增益"
 L["RETURN_FAVOR_BUFFS_DESCRIPTION"] =
 	"设置宏和窗口提供你的哪些增益。每位玩家只会得到适合其职业和等级的增益。每个角色都有自己的列表。"
 L["RETURN_FAVOR_GOOD_TO_GO"] = "Good to Go 的增益值班正在列出这些玩家，因此此窗口保持隐藏。"
--- The window's line that puts the "- Return Buff" macro on the cursor; "Return Buff" is the macro's name.
-L["RETURN_FAVOR_MACRO_ROW"] = '使用"Return Buff"宏'
+L["RETURN_FAVOR_CLOSED"] =
+	"你关闭了此窗口。下次登录时，或将此选项关闭再开启后，它会重新出现。"
+-- The window's and the mini-map menu's row that puts the macro on the cursor for an action bar, and its switch.
+L["RETURN_FAVOR_MACRO_ROW"] = '将"顺手增益"放到你的动作条上'
+L["RETURN_FAVOR_MACRO_REMINDER"] = "显示宏提醒"
+L["RETURN_FAVOR_MACRO_REMINDER_DESCRIPTION"] =
+	"在窗口和小地图菜单中显示一行，用于将宏放到你的动作条上，直到宏已在动作条上。"
 L["RETURN_FAVOR_OPTIONS"] = "选项"
 -- An icon's tooltip: CAST is its Click, %s who the cast lands on; TAKE_OFF is its Right-Click; CLICK is the gray hint beside CAST.
 L["RETURN_FAVOR_TOOLTIP_CAST"] = "对 %s 施放"
 L["RETURN_FAVOR_TOOLTIP_TAKE_OFF"] = "从列表中移除"
 L["RETURN_FAVOR_CLICK"] = "点击"
--- The mini-map menu's switch for the window, under Return the Favor.
+-- The mini-map menu's switch for the window, under Drive-By Buffs.
 L["RETURN_FAVOR_MENU_WINDOW"] = "窗口"
--- The mini-map menu's last line under Return the Favor, and the title of the window it opens.
+-- The mini-map menu's last line under Drive-By Buffs, and the title of the window it opens.
 L["GET_GOOD_TO_GO"] = "获取 Good to Go"
-L["GET_GOOD_TO_GO_ABOUT"] = "回报好意是 Good to Go 中增益值班的轻量版。"
+L["GET_GOOD_TO_GO_ABOUT"] = "顺手增益是 Good to Go 中增益值班的轻量版。"
 L["GET_GOOD_TO_GO_MORE"] =
 	"想少花时间准备就能进团？Good to Go 会让你的背包保持充足，发现缺失的增益，并让你的消耗品和法术宏保持最新。"
 -- Sits right above the box holding Good to Go's CurseForge link.
@@ -380,6 +388,10 @@ L["WHISPER_RANDOM"] = "随机选用其中一条；空白框会被跳过。"
 -- Every Reset row's button, a whisper box's included.
 L["OPTIONS_RESET"] = "重置"
 L["WHISPER_MESSAGE_RESET_DESCRIPTION"] = "将密语消息恢复为默认文本。"
+-- Give Thanks' Reset, over its three message boxes.
+L["WHISPER_MESSAGES_RESET_DESCRIPTION"] = "将第一条消息恢复为默认文本，并清空另外两条。"
+L["WHISPER_MESSAGES_RESET_CONFIRM"] =
+	"重置全部三条消息？第一条将恢复为默认文本，另外两条将被清空。"
 
 -- The whisper composer around every editable whisper's box, on Give Thanks and Good News.
 L["SEND_MESSAGES_IN"] = "消息语言"
@@ -400,10 +412,12 @@ L["WHISPER_TEST_DESCRIPTION"] = "把示例密语发给你自己，让你看到�
 -- The words every feature's state and every switch show.
 L["MENU_ON"] = "开启"
 L["MENU_OFF"] = "关闭"
+-- The Drive-By Buffs Window row while its close button has the window hidden.
+L["MENU_CLOSED"] = "窗口已关"
 L["MENU_TOGGLE"] = "切换"
 
 -- %d is how many more buffs the list leaves out.
-L["MENU_MORE"] = "还有 %d 件"
+L["MENU_MORE"] = "还有 %d 个"
 
 -- The button click that does what a menu row does, gray at the row's right.
 L["MENU_CLICK_RIGHT"] = "右键点击"
@@ -416,6 +430,8 @@ L["MENU_PRAISE_DELAY"] = "感谢延迟"
 L["MENU_WHISPER"] = "致谢密语"
 L["MENU_PRINT"] = "文字提示"
 L["MENU_SOUND"] = "音效"
+-- The heading over the Dispels & Cures switch: what else Give Thanks gives thanks for.
+L["MENU_ALSO_THANKS"] = "同时感谢"
 
 -- %d is how many emotes the Emotes List has checked.
 L["MENU_CHECKED"] = "已勾选 %d 个"

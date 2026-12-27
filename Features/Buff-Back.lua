@@ -2,9 +2,9 @@ local _, ns = ...
 local Data = ns.Data
 
 --[[
-    Return Buff: an account-wide macro, "- Return Buff", that casts one of your
-    own buffs on the player outside your group who just buffed you, or on your
-    own target when nobody has lately (Live). It sits in
+    The Drive-By Buffs macro: an account-wide macro, "- Drive-By Buffs", that
+    casts one of your own buffs on the player outside your group who just buffed
+    you, or on your own target when nobody has lately (Live). It sits in
     the account's macros, like the Thank You macros, so it never takes one of a
     character's own slots; whichever character logs in rewrites it with its own
     buff and target (ns.ReconcileMacros runs at login). Praise names
@@ -21,7 +21,7 @@ local Data = ns.Data
     casts by name: your highest rank, or, on clients with ranks, the rank the
     level of whoever it aims at can take: the last buffer while they're live,
     otherwise your target (ns.GetBuffBackRank). The options panel is
-    Return the Favor, a panel of its own beside Give Thanks
+    Drive-By Buffs, a panel of its own beside Give Thanks
     (Options/Options-Return-Buff.lua).
 ]]
 
@@ -61,7 +61,7 @@ local function AddIds(set, ids)
 end
 
 --[[
-    The buffs this character can cast with Return Buff: spell ID → "|T icon|t
+    The buffs this character can cast with the macro: spell ID → "|T icon|t
     Name", and their order by name. Read fresh each time: a character learns
     spells as it levels. ns.RETURN_BUFF_SPELLS holds the everyday buffs
     (Mark of the Wild, Fortitude); the class's Good News buffs add the rest
@@ -264,7 +264,7 @@ function ns.PickBuffFor(class, level, unit)
 end
 
 --[[
-    The macro aims at the last buffer only for the Return the Favor window's
+    The macro aims at the last buffer only for the Drive-By Buffs window's
     keep time (20 to 60 seconds) after their buff, this session; after that,
     or after a reload, it casts on your own target and never changes it.
 ]]
@@ -345,7 +345,7 @@ end
 ]]
 local HAS_RANK_GAP = (ns.EXPANSION or 1) <= 3
 
--- The same pick for a player at `level` (false or nil when unknown): the Return the Favor window's icons ask it per stranger.
+-- The same pick for a player at `level` (false or nil when unknown): the Drive-By Buffs window's icons ask it per stranger.
 function ns.GetBuffRankForLevel(spellId, level)
 	local name = C_Spell.GetSpellName(spellId)
 	if not (name and HAS_RANK_GAP and level and C_Spell.GetSpellLevelLearned) then
@@ -409,7 +409,7 @@ end
 
 --[[
     Just after a stranger buffs you, targets them by name and casts, as the
-    Return the Favor window's icons and Good to Go's Buff Duty do: clearing
+    Drive-By Buffs window's icons and Good to Go's Buff Duty do: clearing
     first means a miss leaves nothing targeted, so [help] stops the cast
     instead of landing on whoever you had targeted. A [target=Name] condition
     would be shorter, but the game resolves a name there only for a party or
@@ -456,6 +456,32 @@ function ns.GetBuffBackExpectedMacro()
 end
 
 --[[
+    MIGRATION (remove after 2027-01-31): the macro was named "- Return Buff".
+    The account's copy is renamed where it is, so it stays on players' bars; a
+    spare one beside a macro already under the new name goes, as does a
+    character's own copy. Returns the renamed macro's index, or nil.
+]]
+local OLD_MACRO = "- Return Buff"
+
+local function RenameOldMacro()
+	local index = GetMacroIndexByName(OLD_MACRO)
+	if index > Data.MAX_GLOBAL_MACROS then
+		DeleteMacro(index)
+		index = GetMacroIndexByName(OLD_MACRO)
+	end
+	if index == 0 or index > Data.MAX_GLOBAL_MACROS then
+		return nil
+	end
+	local renamed = GetMacroIndexByName(Data.BUFF_BACK_MACRO)
+	if renamed > 0 and renamed <= Data.MAX_GLOBAL_MACROS then
+		DeleteMacro(index)
+		return nil
+	end
+	-- nil keeps the icon and body; the list is sorted by name, so the macro's index can move.
+	return EditMacro(index, Data.BUFF_BACK_MACRO, nil, nil)
+end
+
+--[[
     Bring the macro in line with the settings: create it while switched on and
     a buff is ticked, aim it at the last buffer, and delete it when switched
     off. In combat it waits for PLAYER_REGEN_ENABLED.
@@ -471,7 +497,8 @@ function ns.ReconcileBuffBack()
 	end
 	pending = false
 
-	local index = GetMacroIndexByName(Data.BUFF_BACK_MACRO)
+	-- MIGRATION (remove after 2027-01-31): RenameOldMacro, leaving the lookup by name.
+	local index = RenameOldMacro() or GetMacroIndexByName(Data.BUFF_BACK_MACRO)
 	-- A per-character macro with this name is deleted, so only the account-wide one remains.
 	if index > Data.MAX_GLOBAL_MACROS then
 		DeleteMacro(index)
@@ -505,9 +532,8 @@ function ns.ReconcileBuffBack()
 end
 
 --[[
-    The level of the player with this GUID, while the game shows TFTB a unit
-    for them: a group member, your target, focus or mouseover, or a nameplate.
-    Nil when none does, or when the game keeps it secret (WoW Forever, in combat).
+    A unit token for the player with this GUID: you, a group member, your
+    target, focus or mouseover, or a nameplate. Nil when none shows them.
 ]]
 function UnitOf(guid)
 	if not guid or not ns.IsPlain(guid) then
@@ -526,6 +552,7 @@ function UnitOf(guid)
 	return unit
 end
 
+-- That player's level, or nil when no unit shows them or the game keeps it secret (WoW Forever, in combat).
 local function LevelOf(guid)
 	local unit = UnitOf(guid)
 	local level = unit and UnitLevel(unit)
@@ -566,7 +593,7 @@ function ns.SetBuffBackTarget(name, guid)
 	buffedAt = GetTime()
 	-- Once their keep time runs out the macro goes back to a plain cast on your target.
 	C_Timer.After(ns.db.profile.returnFavor.seconds + 1, function()
-		if not Live() then
+		if ns.IsFeatureOn("buffBack") and not Live() then
 			ns.ReconcileBuffBack()
 		end
 	end)
@@ -589,8 +616,13 @@ function ns.SetBuffBackTarget(name, guid)
 	end
 end
 
+-- Drive-By Buffs switched off: whoever buffed you last is forgotten, so the macro doesn't start out aimed at them.
+function ns.ForgetBuffBackTarget()
+	buffedAt = nil
+end
+
 --[[
-    True while Return Buff is on with a buff ticked under Buffs to Offer but its macro is missing
+    True while Drive-By Buffs is on with a buff ticked under Buffs to Offer but its macro is missing
     because the account's macro slots are full, so the panel can say so
     instead of leaving Pick Up Macro gray with no reason.
 ]]
@@ -602,7 +634,7 @@ function ns.IsBuffBackBlockedByMacroCap()
 	return #ns.GetReturnFavorBuffs() > 0 and GetNumMacros() >= Data.MAX_GLOBAL_MACROS
 end
 
--- The player Return Buff aims at, or nil while nobody has buffed this character lately.
+-- The player the macro aims at, or nil while nobody has buffed this character lately.
 function ns.GetBuffBackTarget()
 	return Live() and ns.db.char.buffBackTarget or nil
 end

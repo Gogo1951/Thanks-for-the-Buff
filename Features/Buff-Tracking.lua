@@ -5,8 +5,8 @@ local HandleStrangersBuff = ns.HandleStrangersBuff
 
 --[[
     The buff-reaction engine's event side. Watches the combat log (UNIT_AURA on
-    Forever) for a helpful buff landing on you from a friendly player outside
-    your group, and hands it to Features/Praise.lua. Its event handlers attach
+    WoW Forever and Retail) for a helpful buff landing on you from a friendly
+    player outside your group, and hands it to Features/Praise.lua. Its event handlers attach
     through Core's dispatcher (ns.SetEventHandler), and the events themselves
     are declared in Core's ns.EVENT_NAMES.
 ]]
@@ -117,7 +117,7 @@ local function NormalizeName(name)
 	end
 	local base, realm = name:match("^(.-)%-(.+)$")
 	if base then
-		return base .. "-" .. realm:gsub("%s", "")
+		return base .. "-" .. realm:gsub(" ", "")
 	end
 	return name
 end
@@ -214,6 +214,11 @@ local function OnCombatLogEventUnfiltered()
 		if sourceGUID == playerGUID and ns.ClaimGoodNewsResurrect then
 			ns.ClaimGoodNewsResurrect(destGUID, spellID)
 		end
+		return
+	end
+
+	-- Everything below is a stranger's buff or cure: nothing to do while only Good News is on.
+	if not ns.IsDetectingBuffs() then
 		return
 	end
 
@@ -325,7 +330,7 @@ local function ResolveAuraCaster(aura)
 			end
 			-- Whispers need "Name-Realm" across realms, and a realm name has no spaces there.
 			if realm and ns.IsPlain(realm) and realm ~= "" then
-				name = name .. "-" .. realm:gsub("%s", "")
+				name = name .. "-" .. realm:gsub(" ", "")
 			end
 			return casterGUID, name, nil, casterGUID
 		end
@@ -429,10 +434,6 @@ local function LogAuraUpdate(updateInfo)
 end
 
 --[[
-    Core registers UNIT_AURA on WoW Forever and Retail only, and for the player
-    only: it is their buff detection, which only ever cares about auras on you.
-]]
---[[
     Each helpful aura on you, as the AuraData the game hands back, or nothing
     while they can't be read. Read straight from the client, so it is right
     after a loading screen or a fight.
@@ -454,9 +455,9 @@ local function ForEachHelpfulAura(callback)
 	return true
 end
 
--- Remember the helpful auras on you now, while they can be read.
+-- Remember the helpful auras on you now, while they can be read and a feature is watching for buffs.
 function ns.ReadKnownAuras()
-	if not USES_UNIT_AURA then
+	if not USES_UNIT_AURA or not ns.IsDetectingBuffs() then
 		return
 	end
 	local known = {}
@@ -464,6 +465,17 @@ function ns.ReadKnownAuras()
 		known[instanceID] = true
 	end) then
 		knownAuras, knownAurasRead = known, true
+	end
+end
+
+--[[
+    Core calls this as buff detection switches back on: what was remembered
+    before is out of date, and a buff that landed meanwhile thanks nobody late.
+]]
+function ns.RestartBuffDetection()
+	knownAuras, knownAurasRead, catchUpPending = {}, false, false
+	if isReady then
+		ns.ReadKnownAuras()
 	end
 end
 
@@ -501,11 +513,12 @@ end
 
 -- Core's PLAYER_REGEN_ENABLED handler calls this on every flavor; only WoW Forever and Retail need it.
 function ns.OnBuffTrackingCombatEnd()
-	if USES_UNIT_AURA then
+	if USES_UNIT_AURA and ns.IsDetectingBuffs() then
 		CatchUpCombatAuras()
 	end
 end
 
+-- Handles only the auras on you, read this way on WoW Forever and Retail; Core handles your target's.
 local function OnUnitAura(unit, updateInfo)
 	if not ns.IsPlain(unit) or unit ~= "player" then
 		return

@@ -3,16 +3,16 @@ local Data = ns.Data
 local L = ns.L
 
 --[[
-    Return the Favor's list: the strangers outside your group who just buffed
+    Drive-By Buffs' list: the strangers outside your group who just buffed
     you, with the buffs of yours each one is still missing. Praise hands every
-    stranger's buff here (ns.NoteFavor) as it hands it to the Return Buff macro,
+    stranger's buff here (ns.NoteFavor) as it hands it to the Drive-By Buffs macro,
     so the window hears the same buffs on every client, WoW Forever included.
     Each stranger is kept for the profile's `seconds` from their latest buff,
     up to Data.RETURN_FAVOR_MAX of them. Features/Return-Favor-Window.lua draws
     the list; lifted from Good to Go's Buff Duty (Buff-Duty-Favors.lua and
     Buff-Duty-Outsiders.lua), trimmed to strangers alone.
 
-    Which buffs it offers: this character's Return Buff choices
+    Which buffs it offers: the buffs this character can cast
     (ns.GetBuffBackChoices) left ticked under Buffs to Offer, kept per
     character since each class has its own buffs; the macro picks from the
     same list. Each player is offered only the ones that suit their class and
@@ -104,20 +104,37 @@ end
 
 --[[
     The close button hides the window until the next login or reload, as Good
-    to Go's Buff Duty does, saving nothing. The list stays, so the Return Buff
-    macro keeps working.
+    to Go's Buff Duty does, saving nothing. The mini-map menu's Window row, the
+    window's own switch and Drive-By Buffs' switch each bring it back sooner.
+    The list stays, so the macro keeps working.
 ]]
 local closedForSession = false
 
 function ns.CloseReturnFavorWindow()
 	closedForSession = true
 	ns.RequestReturnFavorRefresh()
+	ns.RefreshSettings()
 end
 
--- Whether the window may show at all: switched on, not closed this session, and Good to Go not listing the same players.
+function ns.IsReturnFavorWindowClosed()
+	return closedForSession
+end
+
+function ns.ReopenReturnFavorWindow()
+	closedForSession = false
+	ns.RequestReturnFavorRefresh()
+end
+
+--[[
+    Whether the window may show at all: Drive-By Buffs and the window's own
+    switch both on, not closed this session, and Good to Go not listing the
+    same players.
+]]
 function ns.IsReturnFavorWindowOn()
-	local settings = Settings()
-	return settings and settings.windowEnabled and not closedForSession and not ns.IsGoodToGoListingFavors() or false
+	return ns.IsFeatureOn("buffBack")
+		and Settings().windowEnabled
+		and not closedForSession
+		and not ns.IsGoodToGoListingFavors()
 end
 
 --------------------------------------------------------------------------------
@@ -132,9 +149,9 @@ function ns.GetReturnFavorStrangers()
 end
 
 --[[
-    Praise's hook, for every buff a stranger puts on you, whether or not Give
-    Thanks is on. Kept for `seconds` from their latest buff; over the cap, the
-    stranger who buffed you longest ago makes room.
+    Praise's hook, for every buff a stranger puts on you while Drive-By Buffs
+    is on, whether or not Give Thanks is. Kept for `seconds` from their latest
+    buff; over the cap, the stranger who buffed you longest ago makes room.
 ]]
 function ns.NoteFavor(guid, name)
 	local settings = Settings()
@@ -204,6 +221,11 @@ function ns.NoteReturnFavorCast(spec)
 	lastCast = { guid = spec.guid, choiceId = spec.choiceId, name = C_Spell.GetSpellName(spec.spellId), at = GetTime() }
 end
 
+-- Diagnostics reads this: the last cast an icon made, or nil when none is waiting to go off.
+function ns.GetReturnFavorLastCast()
+	return lastCast
+end
+
 --[[
     Your cast going off, from Core's UNIT_SPELLCAST_SUCCEEDED handler. Matched
     by name, so whichever rank went off counts.
@@ -226,6 +248,28 @@ function ns.OnReturnFavorCastSucceeded(unit, spellID)
 		favor.given[cast.choiceId] = true
 		ns.RequestReturnFavorRefresh()
 	end
+end
+
+--------------------------------------------------------------------------------
+-- Switching On and Off
+--------------------------------------------------------------------------------
+
+--[[
+    Drive-By Buffs' one switch, for the macro and the window alike (its
+    ns.FEATURES row). Off, the macro is deleted, the window closes and everyone
+    held for either is forgotten; in combat both wait for combat to end.
+]]
+function ns.SetReturnFavorOn(value)
+	ns.SetFeatureOn("buffBack", value)
+	if value then
+		closedForSession = false
+	else
+		wipe(favors)
+		lastCast = nil
+		ns.ForgetBuffBackTarget()
+	end
+	ns.ReconcileBuffBack()
+	ns.RequestReturnFavorRefresh()
 end
 
 --------------------------------------------------------------------------------
@@ -393,13 +437,13 @@ function ns.BuildReturnFavorRows()
 end
 
 --------------------------------------------------------------------------------
--- Return Buff Macro
+-- Drive-By Buffs Macro
 --------------------------------------------------------------------------------
 
 -- Every slot an action bar can hold, on every client.
 local ACTION_SLOTS = 180
 
--- Whether the Return Buff macro sits on any action bar slot.
+-- Whether the Drive-By Buffs macro sits on any action bar slot.
 function ns.IsReturnBuffMacroOnBars()
 	for slot = 1, ACTION_SLOTS do
 		local kind = GetActionInfo(slot)
@@ -410,23 +454,26 @@ function ns.IsReturnBuffMacroOnBars()
 	return false
 end
 
+-- Whether the window and the mini-map menu show Put Drive-By Buffs on Your Bars: until it's on one, while Show Macro Reminder is on.
+function ns.ShowsReturnBuffMacroRow()
+	local settings = Settings()
+	return settings and settings.macroReminder and not ns.IsReturnBuffMacroOnBars() or false
+end
+
 --[[
-    The window's Use Return Buff Macro line, as Good to Go's Use Buff Duty
-    Macro: turns the macro on if it's off, makes it, and puts it on the cursor
-    for a bar. Macros can't be made or picked up in combat, so a click then
-    does nothing.
+    Put Drive-By Buffs on Your Bars, as Good to Go's Put Buff Duty on Your
+    Bars: puts the macro on the cursor for a bar, making it first if it's
+    missing. Macros can't be picked up in combat, so a click then does nothing.
 ]]
 function ns.PickUpReturnBuffMacro()
 	if InCombatLockdown() then
 		return
 	end
-	local settings = ns.db.profile.buffBack
-	if not settings.enabled then
-		settings.enabled = true
-		ns.ReconcileBuffBack()
-		ns.RefreshSettings()
-	end
 	local index = GetMacroIndexByName(Data.BUFF_BACK_MACRO)
+	if index == 0 then
+		ns.ReconcileBuffBack()
+		index = GetMacroIndexByName(Data.BUFF_BACK_MACRO)
+	end
 	if index == 0 then
 		if ns.IsBuffBackBlockedByMacroCap() then
 			ns:PrintMessage(L["RETURN_BUFF_NO_MACRO_ROOM"]:format(Data.MAX_GLOBAL_MACROS, Data.BUFF_BACK_MACRO))

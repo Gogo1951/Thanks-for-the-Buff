@@ -20,19 +20,19 @@ Sample Messages
 
 **Stranger Buffs You, Message To Katz:** Thanks for the [Power Word: Fortitude] // TFTB
 
-### Return the Favor
+### Drive-By Buffs
 
 <img width="800" alt="README-Infographic-Return-Buff" src="https://github.com/user-attachments/assets/e8e8fddf-fd9d-4a5d-a817-9ab93dda1481" />
 
 * **One Click, Right Back** // A stranger buffs you, and a small window lists them with the buffs they're missing. One click casts yours on them, no targeting needed.
 * **Your Target Too** // Target any friendly player who's missing one of your buffs, and they're on the list too.
 * **Right Buff, Right Rank** // Pick which of your buffs to offer. Each player gets only the ones that suit their class, scaled down for a lowbie still leveling.
-* **One-Press Macro** // Rather use your action bar? The Return Buff macro casts your buff on the last stranger who buffed you.
-* **Your Rules** // The macro starts off until you turn it on, and the window hides with one switch.
+* **One-Press Macro** // Rather use your action bar? The Drive-By Buffs macro casts your buff on the last stranger who buffed you.
+* **Off Until You Want It** // Starts off. One switch turns on the macro and the window, and you can hide the window if you only want the macro.
 
 Sample Messages
 
-**Stranger Buffs You, Self:** TFTB // Katz buffed you with [Power Word: Fortitude]! Press your "- Return Buff" macro to buff them back.
+**Stranger Buffs You, Self:** TFTB // Katz buffed you with [Power Word: Fortitude]! Press your "- Drive-By Buffs" macro to buff them back.
 
 ### Wave to Friends
 
@@ -69,8 +69,8 @@ Sample Messages
 1. Install the add-on, ideally using [CurseForge](https://www.curseforge.com/wow/addons/thanks-for-the-buff-revisited) or [Wago](https://addons.wago.io/addons/thanks-for-the-buff).
 2. Type `/tftb`, or pick TFTB Options in the mini-map menu, to open the Options Interface.
 3. Under Give Thanks, pick your emotes from the Emotes List, and turn on the Give Thanks Whisper if you'd like to whisper too.
-4. Turn on Return the Favor, Good News, and Wave to Friends if you'd like them.
-5. Open your Macros window and drag `- Thank`, and `- Return Buff` if you turned it on, onto your action bar.
+4. Turn on Drive-By Buffs, Good News, and Wave to Friends if you'd like them.
+5. Open your Macros window and drag `- Thank`, and `- Drive-By Buffs` if you turned it on, onto your action bar.
 6. _"Manners maketh the raid."_
 
 ## Tips & Tricks
@@ -82,7 +82,7 @@ Sample Messages
 | Left-Click, or rest your cursor on it | Opens the mini-map menu |
 | Right-Click | Turns Give Thanks on or off |
 
-The menu switches Give Thanks, Return the Favor, Good News, and Wave to Friends on or off, picks your emotes and the buffs you offer, and ignores a recent buff in one click, without opening the options.
+The menu switches Give Thanks, Drive-By Buffs, Good News, and Wave to Friends on or off, picks the buffs you offer, and ignores a recent buff in one click, without opening the options.
 
 ### Good to Know
 

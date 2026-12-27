@@ -55,13 +55,13 @@
 ### Per-character Ignored Buffs and Buff Back on a shared profile
 
 - **Departs from:** SAVED VARIABLES → The Two Models, "an add-on uses Per-Character if and only if it stores something that genuinely differs from character to character".
-- **Instead:** Every setting rides the one shared profile, and only each character's own Ignored Buffs list, Buff Back buff and target, and Return the Favor window's Buffs to Offer are kept per character.
+- **Instead:** Every setting rides the one shared profile, and only each character's own Ignored Buffs list, Buff Back buff and target, and the Drive-By Buffs window's Buffs to Offer are kept per character.
 - **Why:** A player who wants different settings switches profiles, while a buff worth ignoring belongs to the character who keeps receiving it, and each class has its own buffs to cast back and offer.
 
 ### Optional macros start off
 
 - **Departs from:** DATA → Default-Settings.lua, "A macro the add-on writes starts on, never off."
-- **Instead:** Only Thank You Button 1's macro starts on; the Return Buff macro and Thank You Buttons 2 to 5 start off until the player turns each one on.
+- **Instead:** Only Thank You Button 1's macro starts on; the Drive-By Buffs macro and Thank You Buttons 2 to 5 start off until the player turns each one on.
 - **Why:** These macros either need the player's own setup before they do anything or rewrite themselves on their own, so each is made only when the player asks for it.
 
 ## Rejected Ideas
@@ -76,6 +76,10 @@
 - **Buff totals**, lifetime counts of buffs received in the Give Thanks menu or a print at each milestone. Kept as is on the UX Review wireframe.
 - **Three Good News messages, one picked at random.** Kept as is on the UX Review wireframe.
 - **A "Group, Friends and Guild" choice for who gets Good News.** Kept as is on the UX Review wireframe.
+- **Gifts**, thanking strangers who trade you something for nothing. Kept as is on the UX Review wireframe.
+- **Not in Town**, holding back the Give Thanks whisper or emote while you're resting. Kept as is on the UX Review wireframe.
+- **A Thank You Button that thanks your whole group.** Kept as is on the UX Review wireframe.
+- **An emote when you buff someone back** with Drive-By Buffs. Kept as is on the UX Review wireframe.
 
 ## Tabled
 

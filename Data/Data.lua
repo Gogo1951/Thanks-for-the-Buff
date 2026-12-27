@@ -172,23 +172,23 @@ Data.THANK_YOU_BUTTONS = {
 }
 
 --[[
-    The Return Buff macro: account-wide, like the Thank You macros, so it never
-    takes one of a character's own slots; each character rewrites it with its own
-    buff and target as it logs in. It wears the icon of the buff it would
+    The Drive-By Buffs macro: account-wide, like the Thank You macros, so it
+    never takes one of a character's own slots; each character rewrites it with
+    its own buff and target as it logs in. It wears the icon of the buff it would
     cast, or the Thank You macro's ribbon (Data.THANK_YOU_DEFAULT_ICON) when
-    the game has none for it.
+    the game has none for it. The name is 16 characters, the most the game takes.
 ]]
-Data.BUFF_BACK_MACRO = "- Return Buff"
+Data.BUFF_BACK_MACRO = "- Drive-By Buffs"
 
 --[[
-    Return Buff casts a rank the player who buffed you can take: a rank lands
+    The macro casts a rank the player who buffed you can take: a rank lands
     only on a player no more than RETURN_BUFF_RANK_GAP levels below the level
     it's learned at (Wrath and earlier).
 ]]
 Data.RETURN_BUFF_RANK_GAP = 10
 
 --[[
-    The Return the Favor window (Features/Return-Favor.lua): how long a
+    The Drive-By Buffs window (Features/Return-Favor.lua): how long a
     stranger stays listed after their last buff, in seconds, the choices
     Good to Go's Buff Duty offers; at most RETURN_FAVOR_MAX of them at once,
     the one who buffed you longest ago making room; and its icons' size, the
@@ -237,26 +237,26 @@ Data.THANK_YOU_DEFAULT_ICON = 134411
 ]]
 
 --[[
-    Praise Cooldown: the gap between any two praises, whoever buffed you. 0 is
+    Thanks Cooldown: the gap between any two thanks, whoever buffed you. 0 is
     Off. It runs to 5 Minutes so the old list's 89 and 144 seconds move up, not
     down.
 ]]
 Data.PRAISE_COOLDOWN_CHOICES = { 0, 1, 2, 3, 5, 10, 15, 30, 60, 120, 300 }
 
 --[[
-    Same-Player Praise Cooldown's Once per Session: each player is thanked once
+    Same-Player Cooldown's Once per Session: each player is thanked once
     until the next /reload or login. Give Thanks uses 0 for Off, so it can't
     borrow Wave's 0.
 ]]
 Data.ONCE_PER_SESSION = -1
 
--- Same-Player Praise Cooldown: the gap between two praises of the same player. 0 is Off; Once per Session is last.
+-- Same-Player Cooldown: the gap between two thanks to the same player. 0 is Off; Once per Session is last.
 Data.SOURCE_COOLDOWN_CHOICES = { 0, 1, 2, 3, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, Data.ONCE_PER_SESSION }
 
 -- Minimum Buff Duration: a buff shorter than this is not reacted to. 0 is Off.
 Data.MIN_DURATION_CHOICES = { 0, 5, 10, 15, 30, 60, 120, 300 }
 
--- Praise Delay lengths. Its switch is the Off; the menu lists Off first (Features/Minimap-Menu.lua).
+-- Thanks Delay lengths. Its switch is the Off; the menu lists Off last (Features/Minimap-Menu.lua).
 Data.PRAISE_DELAY_CHOICES = { 1, 2, 3, 5 }
 
 --[[

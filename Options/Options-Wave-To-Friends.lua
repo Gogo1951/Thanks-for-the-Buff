@@ -53,7 +53,7 @@ end
 local function SplitEntries(text)
 	local entries = {}
 	for entry in (text or ""):gmatch("[^,;\n]+") do
-		entry = entry:match("^%s*(.-)%s*$")
+		entry = ns.TrimText(entry)
 		if entry ~= "" then
 			entries[#entries + 1] = entry
 		end
@@ -88,7 +88,7 @@ local function SortedRows(list, labelOf)
 		rows[#rows + 1] = { key = key, value = value, label = labelOf(key, value) }
 	end
 	table.sort(rows, function(a, b)
-		return a.label:lower() < b.label:lower()
+		return ns.LowerAscii(a.label) < ns.LowerAscii(b.label)
 	end)
 	return rows
 end
@@ -264,7 +264,7 @@ local function BuildGuildsTab()
 				for _, name in ipairs(SplitEntries(value)) do
 					local key = ns.NormalizeGuildName(name)
 					if key and not guilds[key] then
-						guilds[key] = (name:gsub("%s+", " "))
+						guilds[key] = ns.CollapseSpaces(name)
 					end
 				end
 				ns.RefreshSettings()

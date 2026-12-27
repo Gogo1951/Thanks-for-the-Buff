@@ -6,13 +6,13 @@ local Kit = ns.MenuKit
 local GetColor = ns.GetColor
 
 --[[
-    The Return the Favor window, "Return the Favor // TFTB": one row per
+    The Drive-By Buffs window, "Drive-By Buffs // TFTB": one row per
     stranger who just buffed you (Features/Return-Favor.lua), their first name
     in class color and an icon for each offered buff they're missing. A click
     casts it on them; a right-click takes a stranger off the list (your
     target's row has none). Under the rows,
-    Use Return Buff Macro until that macro is on a bar, then the Options line
-    with Buffs to Offer. Lifted from Good to Go's Buff Duty window
+    Put Drive-By Buffs on Your Bars until the macro is on one, then the Options
+    line with Buffs to Offer and Show Macro Reminder. Lifted from Good to Go's Buff Duty window
     (Buff-Duty-Frame.lua, Buff-Duty-Icons.lua, Buff-Duty-Position.lua) and
     drawn on the menu plate by Menu-Kit's window calls (Style Guide → WINDOWS).
 
@@ -21,13 +21,14 @@ local GetColor = ns.GetColor
     combat only. So the window hides as combat starts (a state driver on the
     anchor) and redraws when it ends, and nothing here redraws in combat.
 
-    The Return Buff macro keeps working whatever the window does; the window
-    shows only while someone is listed, the switch is on, it hasn't been
+    The Drive-By Buffs macro keeps working whatever the window does; the window
+    shows only while someone is listed, Drive-By Buffs and the window's own
+    switch are both on, it hasn't been
     closed this session, and Good to Go's Buff Duty isn't listing the same
     strangers (ns.IsReturnFavorWindowOn).
 ]]
 
--- The title's Short Name: "Return the Favor // TFTB" (Kit.WindowTitle).
+-- The title's Short Name: "Drive-By Buffs // TFTB" (Kit.WindowTitle).
 Kit.SetText({ shortName = L["ADDON_SHORT_NAME"] })
 
 local ICON_SIZE = Data.RETURN_FAVOR_ICON_SIZE
@@ -133,7 +134,7 @@ local function ShowOptionsWhenActive()
 	footer:SetShown(show)
 end
 
--- The Options flyout: Buffs to Offer, one switch per buff this character knows, then TFTB Options.
+-- The Options flyout: Buffs to Offer, one switch per buff this character knows, then Show Macro Reminder and TFTB Options.
 local function OptionsEntries()
 	local entries = { Kit.Section(L["RETURN_FAVOR_BUFFS"]) }
 	local _, sorting = ns.GetBuffBackChoices()
@@ -152,6 +153,18 @@ local function OptionsEntries()
 			end,
 		}
 	end
+	local settings = ns.db.profile.returnFavor
+	entries[#entries + 1] = Kit.Spacer()
+	entries[#entries + 1] = {
+		kind = "toggle",
+		left = L["RETURN_FAVOR_MACRO_REMINDER"],
+		on = settings.macroReminder,
+		tooltip = Kit.OptionTooltip(L["RETURN_FAVOR_MACRO_REMINDER"], L["RETURN_FAVOR_MACRO_REMINDER_DESCRIPTION"]),
+		onClick = function()
+			settings.macroReminder = not settings.macroReminder
+			ns.RequestReturnFavorRefresh()
+		end,
+	}
 	Kit.OptionsRow(entries, L["MENU_OPTIONS"])
 	return entries
 end
@@ -417,28 +430,30 @@ local function UpdateIconState()
 	UpdateRange()
 end
 
-local cooldownEvents = CreateFrame("Frame")
-cooldownEvents:RegisterEvent("SPELL_UPDATE_COOLDOWN")
-cooldownEvents:SetScript("OnEvent", UpdateCooldowns)
+ns.SetEventHandler("SPELL_UPDATE_COOLDOWN", UpdateCooldowns)
 
 --------------------------------------------------------------------------------
 -- Render
 --------------------------------------------------------------------------------
 
--- What the window shows, as one string: an unchanged list keeps its buttons where they are.
+--[[
+    What the window shows, as one string: an unchanged list keeps its buttons
+    where they are. A player moving between being your target and being a
+    listed stranger counts as a change, since their icons' macro differs.
+]]
 local function Signature(list, showMacroRow)
 	local parts = { showMacroRow and "macro" or "" }
 	for _, entry in ipairs(list) do
 		parts[#parts + 1] = entry.guid .. "=" .. (entry.class or "")
 		for _, spec in ipairs(entry.icons) do
-			parts[#parts + 1] = spec.choiceId .. ":" .. spec.castText
+			parts[#parts + 1] = spec.choiceId .. ":" .. spec.macrotext
 		end
 	end
 	return table.concat(parts, "|")
 end
 
 local function Render(list)
-	local showMacroRow = not ns.IsReturnBuffMacroOnBars()
+	local showMacroRow = ns.ShowsReturnBuffMacroRow()
 	local signature = Signature(list, showMacroRow)
 	if signature == lastSignature and content:IsShown() then
 		return
@@ -533,7 +548,7 @@ local function HideWindow()
 	heldWidth = 0
 end
 
--- The close button: the window hides until the next login or reload, and the list stays (ns.CloseReturnFavorWindow).
+-- The close button: the window hides until the next login or reload, or until it's switched back on, and the list stays (ns.CloseReturnFavorWindow).
 local function OnClose()
 	if InCombatLockdown() then
 		return
@@ -586,8 +601,8 @@ local function CreateWindow()
 	title = Kit.AddWindowHeader(content, L["TAB_RETURN_BUFF"], OnClose)
 
 	--[[
-	    Use Return Buff Macro: a row above Options, flush with it, shown until
-	    the macro is on a bar. A click puts the macro on the cursor
+	    Put Drive-By Buffs on Your Bars: a row above Options, flush with it,
+	    shown while ns.ShowsReturnBuffMacroRow says so. A click puts the macro on the cursor
 	    (ns.PickUpReturnBuffMacro) and makes the window active. Like the
 	    window's other lines it lights only while the window is active.
 	]]
@@ -652,6 +667,11 @@ function Refresh()
 	StartTicker()
 end
 
+-- Diagnostics reads this: whether the window is on screen now.
+function ns.IsReturnFavorWindowShown()
+	return content ~= nil and content:IsVisible() and true or false
+end
+
 -- Every trigger funnels through here, so a burst of them costs one redraw.
 function ns.RequestReturnFavorRefresh()
 	if refreshQueued then
@@ -664,9 +684,11 @@ function ns.RequestReturnFavorRefresh()
 	end)
 end
 
--- Core's PLAYER_REGEN_ENABLED handler: the redraw combat held back.
+-- Core's PLAYER_REGEN_ENABLED handler: the redraw combat held back, or the hide, when it was switched off in combat.
 function ns.OnReturnFavorCombatEnd()
-	ns.RequestReturnFavorRefresh()
+	if ns.IsReturnFavorWindowOn() or (content and content:IsShown()) then
+		ns.RequestReturnFavorRefresh()
+	end
 end
 
 -- A profile switch, copy or reset: the window takes the new profile's place and switch.

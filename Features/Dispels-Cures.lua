@@ -110,6 +110,10 @@ end
 -- Debuffs On You
 --------------------------------------------------------------------------------
 
+local function IsOn()
+	return ns.IsFeatureOn("strangers") and ns.db.profile.strangers.dispelsEnabled
+end
+
 -- Remember every debuff on you that a cure can clear. Buff-Tracking only calls in while auras can be read.
 local function ReadDebuffs()
 	local known = {}
@@ -149,6 +153,9 @@ end
     combat. The debuffs that left are noted before the list is read again.
 ]]
 function ns.OnCureAuraUpdate(updateInfo)
+	if not IsOn() then
+		return
+	end
 	if not ns.IsPlain(updateInfo) or not updateInfo then
 		ReadDebuffs()
 		return
@@ -182,6 +189,9 @@ end
     Called from Core's one UNIT_SPELLCAST_SUCCEEDED handler.
 ]]
 function ns.OnCureCastSucceeded(unit, castGUID, spellID)
+	if not IsOn() then
+		return
+	end
 	if not (ns.IsPlain(unit) and ns.IsPlain(castGUID) and ns.IsPlain(spellID)) then
 		return
 	end
@@ -189,11 +199,7 @@ function ns.OnCureCastSucceeded(unit, castGUID, spellID)
 	if not types or not castGUID or seenCasts[castGUID] then
 		return
 	end
-	if not ns.db or not ns.IsBuffTrackingReady() or InCombatLockdown() then
-		return
-	end
-	local db = ns.db.profile.strangers
-	if not (db.enabled and db.dispelsEnabled) then
+	if not ns.IsBuffTrackingReady() or InCombatLockdown() then
 		return
 	end
 
